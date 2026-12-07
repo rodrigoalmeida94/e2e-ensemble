@@ -1,0 +1,64 @@
+# Interactive paper page
+
+A condensed, interactive summary of *Uncertainty-Aware End-to-End AI Weather
+Forecasting: Disentangling Observation and Model Contributions*. The main results
+figures are redrawn as interactive charts, including the spatial maps. It is a
+plain static site with no build step and no external requests.
+
+```
+index.html          hand-written page text (edit this for wording)
+css/paper.css       layout and typography
+fonts/              Inter variable font (SIL OFL, fonts/OFL.txt), subset to the page's characters
+js/figures.js       interactive figures (incl. Fig. 1 schematic) + card sparklines
+js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative")
+data/figdata.js     curves, confidence bands, significance flags (~25 kB)
+data/mapdata.js     quantised spatial fields + coastlines (~8 MB, loaded lazily)
+figures/            PNG/PDF of the published figures, social-card.png, abstract-*.png (map tiles, globe)
+favicon.svg/.png    tab icon (+ apple-touch-icon.png, 180 px)
+logos/              institute logos
+vendor/             partial Plotly 2.35.2 bundle (MIT)
+build/export_data.py       regenerates data/ and the figure PNG/PDFs
+build/social_card.html     source of the social preview image
+build/make_social_card.py  renders social-card.png, favicon.png and apple-touch-icon.png
+build/make_abstract_tiles.py  renders the abstract's map tiles from data/mapdata.js
+```
+
+The page follows the reader's light/dark setting (`prefers-color-scheme`); the
+plot colours are read once at load.
+
+## Publish on GitHub Pages
+
+Push the contents of this folder to a repository (or to a `docs/` folder or a
+`gh-pages` branch) and enable Pages for it. `.nojekyll` is included so the files
+are served as they are.
+
+## Preview locally
+
+```bash
+python -m http.server -d paper_page 8000   # then open http://localhost:8000
+```
+
+Opening `index.html` directly from disk also works.
+
+## Regenerate the data
+
+The export reads the evaluation caches of the uq-e2e repository through
+`uq_e2e.paper_figures` (Nature mode, the same run keys and bootstrap settings as
+the manuscript figures), so run it from the repository root:
+
+```bash
+uv run python paper_page/build/export_data.py              # everything (~15 s)
+uv run python paper_page/build/export_data.py --no-maps    # curves only
+```
+
+## Before publishing
+
+The page is published from <https://github.com/rodrigoalmeida94/e2e-ensemble> at
+<https://rodrigoalmeida94.github.io/e2e-ensemble/>; the social-image URLs, `og:url` and the canonical link in
+`index.html` point there, so change them if the page moves. Bump the `?v=` query on the CSS and script links in `index.html` when those files change, so
+returning visitors get the new versions. Re-render the social card after
+changing its text:
+
+```bash
+uv run python paper_page/build/make_social_card.py
+```

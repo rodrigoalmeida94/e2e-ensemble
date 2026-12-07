@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions</title>
+<meta name="description" content="Interactive summary of: Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions (Almeida et al.).">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<!-- Social preview: LinkedIn, X and Slack ignore relative image paths, so the image URLs are absolute. -->
+<link rel="canonical" href="https://rodrigoalmeida94.github.io/e2e-ensemble/">
+<meta property="og:url" content="https://rodrigoalmeida94.github.io/e2e-ensemble/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions">
+<meta property="og:description" content="A probabilistic Aardvark Weather: better mean forecasts, a near-calibrated ensemble, and uncertainty split into observation and model contributions.">
+<meta property="og:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png">
+<meta property="og:image:alt" content="Uncertainty-Aware End-to-End AI Weather Forecasting: summary card of the paper">
+<meta property="og:site_name" content="uq-e2e paper page">
+<meta property="og:locale" content="en_GB">
+<meta property="article:author" content="Rodrigo Almeida">
+<meta property="article:published_time" content="2026">
+<meta name="twitter:title" content="Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions">
+<meta name="twitter:description" content="A probabilistic Aardvark Weather: better mean forecasts, a near-calibrated ensemble, and uncertainty split into observation and model contributions.">
+<meta name="twitter:image:alt" content="Uncertainty-Aware End-to-End AI Weather Forecasting: summary card of the paper">
+<meta name="author" content="Rodrigo Almeida, Noelia Otero, Jost Arndt, Simon Baur, Wojciech Samek, Jackie Ma">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Google Scholar / Zotero (Highwire Press tags) -->
+<meta name="citation_title" content="Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions">
+<meta name="citation_author" content="Almeida, Rodrigo">
+<meta name="citation_author" content="Otero, Noelia">
+<meta name="citation_author" content="Arndt, Jost">
+<meta name="citation_author" content="Baur, Simon">
+<meta name="citation_author" content="Samek, Wojciech">
+<meta name="citation_author" content="Ma, Jackie">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_arxiv_id" content="2608.30795">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2608.30795">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2608.30795">
+<!-- schema.org (search engines, some link previews) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions",
+  "description": "A probabilistic Aardvark Weather: better mean forecasts, a near-calibrated ensemble, and uncertainty split into observation and model contributions.",
+  "datePublished": "2026",
+  "image": "https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png",
+  "author": [
+    {"@type": "Person", "name": "Rodrigo Almeida", "url": "https://rodrigoalmeida.pt", "sameAs": "https://orcid.org/0009-0002-6218-8785"},
+    {"@type": "Person", "name": "Noelia Otero"},
+    {"@type": "Person", "name": "Jost Arndt"},
+    {"@type": "Person", "name": "Simon Baur"},
+    {"@type": "Person", "name": "Wojciech Samek"},
+    {"@type": "Person", "name": "Jackie Ma"}
+  ],
+  "sameAs": ["https://arxiv.org/abs/2608.30795"],
+  "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
+}
+</script>
+<link rel="stylesheet" href="css/paper.css?v=20261204u">
+<script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
+<script defer src="data/figdata.js?v=20261204u"></script>
+<script defer src="js/figures.js?v=20261204u"></script>
+<script defer src="js/abstract.js?v=20261204u"></script>
+</head>
+<body>
+
+<div class="page" id="top">
+  <article>
+    <!-- ── header ─────────────────────────────────────────────── -->
+    <header class="article-header">
+      <div class="meta-line">
+        <span class="badge">Article</span>
+        <span>Preprint · <a href="https://arxiv.org/abs/2608.30795">arXiv:2608.30795</a></span>
+      </div>
+      <h1>Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions</h1>
+      <p class="authors">
+        <a class="author-link" href="https://rodrigoalmeida.pt">Rodrigo Almeida</a><sup>1</sup><a class="orcid" href="https://orcid.org/0009-0002-6218-8785" title="ORCID 0009-0002-6218-8785" aria-label="ORCID iD of Rodrigo Almeida: 0009-0002-6218-8785"><svg viewBox="0 0 256 256" width="15" height="15" aria-hidden="true"><path fill="#A6CE39" d="M256 128c0 70.7-57.3 128-128 128S0 198.7 0 128 57.3 0 128 0s128 57.3 128 128z"/><path fill="#fff" d="M86.3 186.2H70.9V79.1h15.4v107.1zM108.9 79.1h41.6c39.6 0 57 28.3 57 53.6 0 27.5-21.5 53.6-56.8 53.6h-41.8V79.1zm15.4 93.3h24.5c34.9 0 42.9-26.5 42.9-39.7 0-21.5-13.7-39.7-43.7-39.7h-23.7v79.4zM88.7 56.8c0 5.5-4.5 10.1-10.1 10.1s-10.1-4.6-10.1-10.1c0-5.6 4.5-10.1 10.1-10.1s10.1 4.6 10.1 10.1z"/></svg></a><a class="mail" href="mailto:rodrigo.almeida@hhi.fraunhofer.de" title="Email Rodrigo Almeida" aria-label="Email Rodrigo Almeida"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>, Noelia Otero<sup>1</sup>, Jost Arndt<sup>1</sup>,
+        Simon Baur<sup>1</sup>, Wojciech Samek<sup>1,2,3</sup>, Jackie Ma<sup>1</sup>
+      </p>
+      <ol class="affils">
+        <li><sup>1</sup>Applied Machine Learning Group, Fraunhofer Heinrich-Hertz Institute, Berlin, Germany</li>
+        <li><sup>2</sup>Department of Electrical Engineering and Computer Science, Technische Universität Berlin, Germany</li>
+        <li><sup>3</sup>BIFOLD, Berlin Institute for the Foundations of Learning and Data, Germany</li>
+      </ol>
+      <div class="logos" aria-label="Affiliations">
+        <a href="https://www.hhi.fraunhofer.de/" title="Fraunhofer Heinrich-Hertz Institute"><img src="logos/hhi.svg" alt="Fraunhofer HHI"></a>
+        <a href="https://www.tu.berlin/" title="Technische Universität Berlin"><img src="logos/tu-berlin.svg" alt="TU Berlin"></a>
+        <a href="https://www.bifold.berlin/" title="BIFOLD"><img src="logos/bifold.svg" alt="BIFOLD"></a>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://arxiv.org/abs/2608.30795"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Paper</a>
+        <a class="btn" href="https://doi.org/10.5281/zenodo.24534696"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>Code</a>
+        <a class="btn" href="https://doi.org/10.57967/hf/11853"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>Weights &amp; Data</a>
+        <a class="btn" href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></svg>Cite</a>
+      </div>
+    </header>
+
+    <!-- ── visual abstract ────────────────────────────────────── -->
+    <figure class="visual-abstract" id="visual-abstract">
+      <div class="va-wrap">
+        <div class="va-scroll"><div id="visual-abstract-host"></div></div>
+        <div class="va-foot" hidden>
+          <div class="va-controls" role="group" aria-label="Animation controls">
+            <button type="button" class="va-ctl" data-act="prev" aria-label="Previous step" data-tip="Previous step">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M13 3 6 8l7 5z"/></svg></button>
+            <button type="button" class="va-ctl" data-act="play" aria-label="Pause animation" data-tip="Pause">
+              <svg viewBox="0 0 16 16" aria-hidden="true" class="ic-pause"><path d="M5 3h2v10H5zM9 3h2v10H9z"/></svg>
+              <svg viewBox="0 0 16 16" aria-hidden="true" class="ic-play"><path d="M5 3l8 5-8 5z"/></svg></button>
+            <button type="button" class="va-ctl" data-act="next" aria-label="Next step" data-tip="Next step">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10M3 3l7 5-7 5z"/></svg></button>
+          </div>
+        </div>
+        <button class="va-info" type="button" aria-label="About this animation" aria-expanded="false"
+                aria-describedby="va-tip">i</button>
+        <div class="va-tip" id="va-tip" role="tooltip"><strong>The paper in one loop.</strong> The globe shows the nine observation streams at real
+        locations: HadISD stations, IGRA radiosonde sites and ICOADS ship and buoy reports, the
+        sun-synchronous polar orbits (98.7°, about 820 km) of the MetOp and NOAA satellites that carry
+        IASI, ASCAT, AMSU-A, AMSU-B/MHS and HIRS, and the geostationary satellites behind GridSat (ring
+        not to scale). They feed a stochastic <span class="enc">encoder</span> that produces an ensemble
+        of seven analyses, each a stack of six variables; the <span class="drop">processor</span> rolls each one out on its own, seven
+        times with fresh Monte Carlo dropout masks (49 members), over days 1 to 10 (the blue band is the spread of the seven analyses), and the day-1 spread is split by source. Then IASI is withheld, the same inference runs again without it, and only the observation share grows
+        (Fig. 4b); the bar then steps to days 5 and 10, where the model share dominates. The buttons under the banner step through the story. The map tiles show the model's real encoder spread, one colour per variable.</div>
+      </div>
+    </figure>
+
+    <!-- ── abstract ───────────────────────────────────────────── -->
+    <section class="abstract" id="abstract">
+      <h2>TL;DR</h2>
+      <p>End-to-end AI weather models such as Aardvark Weather<sup class="cite"><a href="#ref-1">1</a></sup> forecast directly from raw satellite,
+        station, ship and balloon observations, skipping the data assimilation step of numerical
+        weather prediction. They are deterministic and say nothing about how confident they are.
+        We make Aardvark probabilistic by attaching one random source to each of its two main
+        components: learned noise in the <span class="enc">observation encoder</span> and Monte Carlo
+        dropout in the <span class="drop">forecast processor</span>. A nested ensemble then splits
+        the forecast spread into the share that enters through the observations and the share that
+        enters through the learned dynamics.</p>
+      <p>The short probabilistic finetuning makes the mean forecast <em>better</em>, not worse, yields
+        an ensemble that is close to calibrated through the medium range, and lets the system state
+        where its uncertainty comes from, which we test by withholding observation streams.</p>
+    </section>
+
+    <!-- ── highlights ─────────────────────────────────────────── -->
+    <section class="findings wide" id="highlights" aria-label="Headline results">
+      <a class="finding k-rmse" href="#fig-skill" data-panel="skill-a">
+        <div class="num">−11<small>%</small></div>
+        <p>Lower ensemble-mean RMSE than Aardvark</p>
+        <div class="spark-host" data-spark="rmse"></div>
+        <span class="go">Fig. 2a →</span>
+      </a>
+      <a class="finding k-ssr" href="#fig-skill" data-panel="skill-d">
+        <div class="num">0.96</div>
+        <p>Spread–skill ratio, days 1–10 (1 = calibrated)</p>
+        <div class="spark-host" data-spark="ssr"></div>
+        <span class="go">Fig. 2d →</span>
+      </a>
+      <a class="finding k-enc" href="#fig-decomposition" data-panel="decomposition-b">
+        <div class="num">+84<small>%</small></div>
+        <p>Encoder-branch variance without IASI data</p>
+        <div class="spark-host" data-spark="iasi"></div>
+        <span class="go">Fig. 4b →</span>
+      </a>
+    </section>
+
+    <!-- ── approach ───────────────────────────────────────────── -->
+    <h2 id="approach">Approach: one random source per component</h2>
+    <p>Aardvark is a chain of three learned stages: an <strong>encoder</strong> that assimilates
+      nine observation streams into a gridded analysis, a <strong>processor</strong> that steps this
+      state forward one day at a time, and a <strong>decoder</strong> that maps the forecast to
+      weather stations. We uplift it into a stochastic map without training a new model from
+      scratch:</p>
+    <ul>
+      <li><span class="enc">Encoder branch.</span> Learned, input-dependent Gaussian noise injected
+        into the encoder through conditional layer norms<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-3">3</a></sup>, aimed at the uncertainty inherited from
+        the observing system.</li>
+      <li><span class="drop">Dropout branch.</span> Monte Carlo dropout (<span class="math">p</span>&nbsp;=&nbsp;0.05)
+        kept active in the processor<sup class="cite"><a href="#ref-4">4</a></sup>, aimed at the uncertainty of the learned dynamics.</li>
+    </ul>
+    <p>Both are finetuned from the published deterministic weights with a fair CRPS objective, first
+      separately and then jointly end to end. At inference, <span class="math">M</span>&nbsp;=&nbsp;7 encoder
+      draws are each rolled out under <span class="math">N</span>&nbsp;=&nbsp;7 dropout masks, giving a
+      49-member nested ensemble. The nesting is what makes the spread decomposable, through the law of
+      total variance<sup class="cite"><a href="#ref-5">5</a></sup>:</p>
+    <div class="eq" role="math" aria-label="U total equals U enc plus U drop">
+      <span class="brace tot">Var[<i>y</i> | <b>x</b>]<small>U<sub>tot</sub></small></span> =
+      <span class="brace enc">Var<sub><b>a</b></sub>[ E<sub>ω</sub>[<i>y</i> | <b>x</b>, <b>a</b>] ]<small>U<sub>enc</sub>, between draws</small></span> +
+      <span class="brace drop">E<sub><b>a</b></sub>[ Var<sub>ω</sub>[<i>y</i> | <b>x</b>, <b>a</b>] ]<small>U<sub>drop</sub>, within draws</small></span>
+    </div>
+    <p>The two terms are estimated with unbiased one-way ANOVA estimators, which remove the dropout
+      noise that would otherwise leak into the encoder estimate.</p>
+
+    <figure class="fig interactive wide" id="fig-method" data-fig="method">
+      <div class="fig-head">
+        <span class="fig-title">Figure 1 | The E2E ensemble.</span>
+        <div class="fig-tabs"><button class="on" data-view="live">Interactive</button><button data-view="static">Published</button></div>
+      </div>
+      <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
+      <div class="fig-static" hidden><img loading="lazy" src="figures/fig_methodology_slim_v2.png"
+           alt="Architecture of the E2E ensemble: noise at the encoder, MC dropout in the processor, deterministic decoder, and the nested 7 by 7 ensemble."></div>
+      <figcaption><strong>a</strong>, The pipeline: learned noise <b>a</b> enters at the
+        <span class="enc">encoder</span>, Monte Carlo dropout masks ω perturb the
+        <span class="drop">processor</span>, and the decoder stays deterministic, so each random source
+        belongs to exactly one component. Click a component for details, or pick a training stage to see
+        which components it trains and against which target. <strong>b</strong>, The nested ensemble
+        (schematic simulation of the 7 × 7 design): each of the 7 encoder draws shifts the analysis
+        and fans the forecast into a group; 7 dropout rollouts, with masks redrawn at every step, scatter
+        around the group's mean. Change the two noise levels, hover a group to highlight it and move the
+        lead-time slider: the bar shows the ANOVA split of the ensemble variance at that lead into the between-group
+        (<span class="enc">encoder</span>) and within-group (<span class="drop">dropout</span>) part.
+        <a href="figures/fig_methodology_slim_v2.pdf">[PDF]</a></figcaption>
+    </figure>
+
+    <!-- ── results ────────────────────────────────────────────── -->
+    <h2 id="results">Better mean forecasts, more decision value</h2>
+    <p class="key">The ensemble mean is <b>11 % more accurate</b> than deterministic Aardvark, the ensemble adds decision value for extremes at every lead, and it is close to calibrated without any post-processing.</p>
+    <figure class="fig interactive wide" id="fig-skill" data-fig="skill">
+      <div class="fig-head">
+        <span class="fig-title">Figure 2 | Skill and calibration on the global grid.</span>
+        <div class="fig-tabs"><button class="on" data-view="live">Interactive</button><button data-view="static">Published</button></div>
+      </div>
+      <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
+      <div class="fig-static" hidden><img loading="lazy" src="figures/nature_e2e_skill_calibration_v2.png" alt="Published Figure: skill and calibration"></div>
+      <figcaption><strong>a</strong>, Change in ensemble-mean RMSE relative to Aardvark per variable
+        (thick line: mean; hover for absolute values). <strong>b</strong>, Difference in maximum relative
+        economic value (REV) between the ensemble and Aardvark for events above the 90th or below the
+        10th climatological percentile. <strong>c</strong>, CRPS of the ensemble relative to the
+        operational IFS ENS (positive = IFS better). <strong>d</strong>, Spread–skill ratio; switch
+        between the variable mean, single variables and the two branches. Shaded bands: 95 %
+        moving-block bootstrap intervals over initializations; hollow markers: difference to the
+        reference not significant at the 5 % level (Diebold–Mariano). Lead 0 is the encoder analysis.
+        <a href="figures/nature_e2e_skill_calibration_v2.pdf">[PDF]</a></figcaption>
+    </figure>
+
+    <details class="more">
+      <summary>More detail</summary>
+      <p>Verified against ERA5<sup class="cite"><a href="#ref-6">6</a></sup> over the 337 initializations of the held-out year 2018, the ensemble
+      mean beats deterministic Aardvark for all six headline variables at every lead time: the RMSE
+      drops by 8 % at day 1, 14 % at day 10 and 11 % on average, already 14 % at the analysis itself
+        (Fig. 2a). The gain comes from averaging sharp, CRPS-trained members, so the probabilistic
+      output comes on top of deterministic skill rather than at its expense.</p>
+      <p>For decisions the advantage is larger. For events beyond the local 10th and 90th
+      climatological percentiles, the ensemble's peak relative economic value<sup class="cite"><a href="#ref-7">7</a></sup> exceeds the
+      deterministic forecast's by 0.15 at analysis time and 0.17 to 0.31 at forecast leads; by day
+      10 the ensemble still holds 0.32 of a perfect forecast's value against 0.07 (Fig. 2b). The
+      operational IFS ensemble remains ahead, by 71 % in CRPS at day 1 narrowing to 9 to 17 % at
+      day 10 (Fig. 2c), most for the mass fields that operational systems constrain with aircraft,
+      radio-occultation and radiosonde data the encoder barely sees.</p>
+      <p>The ensemble is close to calibrated without any post-processing: its spread–skill ratio is
+      1.03 at day 1 and drifts slowly to 0.93 at day 10, whereas IFS ENS starts over-dispersive
+        (Fig. 2d). The analysis ensemble at lead 0 is under-dispersive (0.60); once the dropout branch
+      is active, that deficit is not carried through the rollout.</p>
+    </details>
+
+    <h2 id="stations">Station forecasts at least as good as Aardvark</h2>
+    <p class="key">At weather stations the end-to-end ensemble is <b>at least as accurate as Aardvark at every lead</b>, and 10 to 17 % better for 10-m wind speed.</p>
+    <figure class="fig interactive wide" id="fig-stations" data-fig="stations">
+      <div class="fig-head">
+        <span class="fig-title">Figure 3 | Verification at HadISD stations.</span>
+        <div class="fig-tabs"><button class="on" data-view="live">Interactive</button><button data-view="static">Published</button></div>
+      </div>
+      <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
+      <div class="fig-static" hidden><img loading="lazy" src="figures/nature_station_verification_v2.png" alt="Published Figure: station verification"></div>
+      <figcaption><strong>a</strong>, Ensemble-mean RMSE of the E2E ensemble (green, 95 % band) and RMSE
+        of Aardvark (grey) for the selected variable. <strong>b</strong>, Spread of the
+        <span class="enc">encoder</span> and <span class="drop">dropout</span> branches and the
+        <span class="tot">total</span>; variances add, spreads do not. <strong>c</strong>, Station
+        spread–skill ratio for both variables. <strong>d</strong>, Per-station scores for 2-m
+        temperature; pick the metric and lead time, hover for values.
+        <a href="figures/nature_station_verification_v2.pdf">[PDF]</a></figcaption>
+    </figure>
+
+    <details class="more">
+      <summary>More detail</summary>
+      <p>At HadISD<sup class="cite"><a href="#ref-8">8</a></sup> weather stations, the station-objective end-to-end finetune (encoder, processor and
+      station decoder trained jointly, one per variable) is at least as accurate as the deterministic
+      model at every lead: tied for 2-m temperature at the analysis and day 1, 5 to 9 % lower RMSE at
+      days 4 to 10, and 10 to 17 % lower for 10-m wind speed throughout (Fig. 3a). Station spread is
+      mildly under-dispersive (spread–skill 0.84 to 0.93 for temperature), nearly everywhere rather
+      than in a few regions (Fig. 3d). As on the grid, the dropout branch dominates the station spread
+      and grows with lead time, while the encoder branch stays roughly flat (Fig. 3b).</p>
+    </details>
+
+    <h2 id="attribution">Where the uncertainty comes from</h2>
+    <p class="key">The encoder share falls from <b>all of the variance at analysis time to about a seventh at day 1</b>, and withholding the IASI sounder moves the encoder branch, not the dropout branch.</p>
+    <figure class="fig interactive wide" id="fig-decomposition" data-fig="decomposition">
+      <div class="fig-head">
+        <span class="fig-title">Figure 4 | Variance attributed to the encoder and dropout branches.</span>
+        <div class="fig-tabs"><button class="on" data-view="live">Interactive</button><button data-view="static">Published</button></div>
+      </div>
+      <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
+      <div class="fig-static" hidden><img loading="lazy" src="figures/nature_e2e_decomposition_v2.png" alt="Published Figure: variance decomposition"></div>
+      <figcaption><strong>a</strong>, Uncertainty budget: encoder and dropout variance stacked, normalized
+        by the day-10 total of each variable. <strong>b</strong>, Observation denial: relative change of
+        the encoder, dropout and total variance when one stream is withheld (variable mean, 24 paired
+        initializations, 95 % bands, hollow = not significant). <strong>c</strong>, Maps of the encoder
+        spread, the dropout spread and the dropout fraction ρ<sub>drop</sub> =
+        U<sub>drop</sub>/(U<sub>enc</sub>+U<sub>drop</sub>) for any variable and lead time; colour
+        scales span the 2nd to 98th percentile of each map. Lead 0 is the analysis, where all spread
+        is encoder spread. The rectilinear texture in the ρ map reflects the different patch sizes of the
+        encoder and processor transformers.
+        <a href="figures/nature_e2e_decomposition_v2.pdf">[PDF]</a></figcaption>
+    </figure>
+
+    <details class="more">
+      <summary>More detail</summary>
+      <p>The decomposition behaves the way the two branches were designed to. The total variance grows
+      4.5-fold (T2M) to 27-fold (Z500) from day 1 to day 10, but the encoder component grows far less:
+      its share falls from all of the variance at the analysis to about a seventh at day 1 and 4 % at
+      day 10 (Fig. 4a). Model uncertainty accumulates along the rollout, as in numerical weather
+      prediction, but it dominates earlier than the NWP intuition would suggest.</p>
+      <p>A mechanistic test in the style of observing-system experiments<sup class="cite"><a href="#ref-9">9</a></sup> supports reading the encoder
+      branch as observation-driven. Withholding a single stream at encoding time and re-running the
+      ensemble mainly moves the encoder component: denying the IASI sounder raises it by 66 to 84 % at
+      days 1 to 4 and still by 42 % at day 10, while the dropout component changes by at most 10 %
+        (Fig. 4b). Denying the radiosondes leaves every component within about 1 %. Pick any of the
+      nine streams in the figure.</p>
+      <p>Spatially, the encoder spread at analysis time is largest where assimilation is hard:
+      high-latitude land, sea-ice margins and steep orography. The day-1 dropout spread follows the
+      storm tracks and high-latitude land (Fig. 4c).</p>
+    </details>
+    <p class="callout"><strong>A lower bound, not a recovery.</strong> The split is an attribution to
+      model components. Because the processor was trained on stochastic analyses, part of its dropout
+      spread can absorb analysis uncertainty: a control processor trained on deterministic analyses
+      raises the day-1 encoder share from 0.14 to 0.25, with the two agreeing within 0.02 from day 5.
+      The encoder share is therefore best read as a lower bound on the observation contribution.</p>
+
+    <!-- ── discussion ─────────────────────────────────────────── -->
+    <h2 id="discussion">What it means</h2>
+    <p><strong>Cheap uncertainty, no loss of skill.</strong> A few days of finetuning on top of a
+      pretrained deterministic model are enough: the probabilistic uplift improves the mean forecast,
+      starting with the analysis state.</p>
+    <p><strong>Uncertainty with an address.</strong> A single noise source<sup class="cite"><a href="#ref-3">3</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-10">10</a></sup> can be tuned to a calibrated
+      total spread, but it only says how uncertain a forecast is, not why. Splitting the spread by
+      component points to different remedies: better or more observations for the encoder share,
+      more data or better architectures for the dropout share.</p>
+    <p><strong>Observing-network questions at inference cost.</strong> Where a classical denial study
+      reruns a full assimilation and forecast cycle, here withholding a stream means re-encoding and
+      re-running the ensemble, a few hours on one GPU. Questions such as “which stream's loss would
+      most inflate day-3 uncertainty?” become routine, a step toward observation-driven digital twins
+      of the atmosphere.</p>
+    <p><strong>Limitations.</strong> The decoder is deterministic (station forecasts are mildly
+      under-dispersive), the dropout rate is fixed rather than learned, verification covers one test
+      year and one backbone, and the backbone is lean (1.5° grid, nine observation streams). The
+      aleatoric/epistemic reading of the two branches is an approximation aligned with the model's
+      components.</p>
+
+    <!-- ── methods ────────────────────────────────────────────── -->
+    <h2 id="methods">Methods in brief</h2>
+    <p><strong>Data.</strong> The public Aardvark dataset<sup class="cite"><a href="#ref-12">12</a></sup>: HadISD stations, ICOADS marine reports, IGRA
+      radiosondes, AMSU-A/B, HIRS and IASI radiances, ASCAT winds and GridSat imagery (about 0.73 TB),
+      with ERA5 as training target and gridded truth. Training 2007 to 2017, validation 2019, test 2018,
+      verification at 00 UTC.</p>
+    <p><strong>Training.</strong> All components start from the published Aardvark weights. Encoder
+      (7 noise members) and processor (dropout active, leads 1 to 10 in sequence) are finetuned with a
+      fair CRPS, about 65 A100-hours for a full chain; the chain is then finetuned end to end against
+      either the gridded or the station target (about 100 B200-hours each). The figures show the
+      gridded-objective system on the grid and the station-objective systems at stations.</p>
+    <p><strong>Verification.</strong> WeatherBench 2<sup class="cite"><a href="#ref-11">11</a></sup> protocol on the 1.5° grid for T2M, T850, U10, V10,
+      Z500 and MSLP; fair CRPS; unbiased spread–skill ratio; relative economic value for 10th/90th
+      percentile events. Scores are aggregated per initialization; confidence intervals come from a
+      circular moving-block bootstrap and paired differences are tested with Diebold–Mariano at the
+      5 % level.</p>
+    <p><strong>Observation denial.</strong> A stream is withheld by zeroing its gridded encoder
+      embedding, which is what the encoder sees wherever a stream has no data. Baseline and denial
+      share all random draws per initialization, so changes are paired.</p>
+
+    <!-- ── cite ───────────────────────────────────────────────── -->
+    <h2 id="cite">Cite &amp; resources</h2>
+    <div class="resources">
+      <a class="resource" href="https://arxiv.org/abs/2608.30795">
+        <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6v13.6H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4.8h4.8M9 12h7M9 15.5h7M9 19h4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="res-title">Paper</span>
+        <span class="res-desc">The full preprint with methods and supplementary material</span>
+        <span class="res-id">arXiv:2608.30795</span>
+      </a>
+      <a class="resource" href="https://doi.org/10.5281/zenodo.24534696">
+        <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="res-title">Code</span>
+        <span class="res-desc">Training, evaluation and figure code, archived on Zenodo</span>
+        <span class="res-id">doi:10.5281/zenodo.24534696</span>
+      </a>
+      <a class="resource" href="https://doi.org/10.57967/hf/11853">
+        <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span class="res-title">Weights &amp; data</span>
+        <span class="res-desc">Finetuned model weights and evaluation data on Hugging Face</span>
+        <span class="res-id">doi:10.57967/hf/11853</span>
+      </a>
+    </div>
+<div class="bib-wrap">
+<button class="bib-copy" type="button" aria-label="Copy BibTeX" data-tip="Copy BibTeX"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10.5h-.4A1.6 1.6 0 0 1 1.5 8.9V3.1A1.6 1.6 0 0 1 3.1 1.5h5.8a1.6 1.6 0 0 1 1.6 1.6v.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<pre class="bib">@article{almeida2026uncertainty,
+  title   = {Uncertainty-Aware End-to-End {AI} Weather Forecasting:
+             Disentangling Observation and Model Contributions},
+  author  = {Almeida, Rodrigo and Otero, Noelia and Arndt, Jost and
+             Baur, Simon and Samek, Wojciech and Ma, Jackie},
+  journal = {arXiv preprint arXiv:2608.30795},
+  year    = {2026}
+}</pre>
+</div>
+
+    <!-- ── acknowledgments ───────────────────────────────────── -->
+    <h2 id="acknowledgments">Acknowledgments</h2>
+    <p>This work was funded by the European Union's Horizon Europe programme (MedEWSa, grant
+      101121192; ARTEMis, grant 101225852).</p>
+
+    <!-- ── references ─────────────────────────────────────────── -->
+    <h2 id="references">References</h2>
+    <ol class="refs">
+      <li id="ref-1">Allen, A. <em>et al.</em> End-to-end data-driven weather prediction. <em>Nature</em> <strong>641</strong>, 1172–1179 (2025). <a href="https://doi.org/10.1038/s41586-025-08897-0">doi:10.1038/s41586-025-08897-0</a></li>
+      <li id="ref-2">Kendall, A. &amp; Gal, Y. What uncertainties do we need in Bayesian deep learning for computer vision? In <em>Advances in Neural Information Processing Systems (NeurIPS)</em> (2017). <a href="https://proceedings.neurips.cc/paper/2017/hash/2650d6089a6d640c5e85b2b88265dc2b-Abstract.html">proceedings.neurips.cc</a></li>
+      <li id="ref-3">Lang, S. <em>et al.</em> AIFS-CRPS: Ensemble forecasting using a model trained with a loss function based on the continuous ranked probability score. <em>npj Artificial Intelligence</em> <strong>2</strong>, 18 (2026). <a href="https://doi.org/10.1038/s44387-026-00073-7">doi:10.1038/s44387-026-00073-7</a></li>
+      <li id="ref-4">Gal, Y. &amp; Ghahramani, Z. Dropout as a Bayesian approximation: Representing model uncertainty in deep learning. In <em>Proceedings of the 33rd International Conference on Machine Learning (ICML)</em> (2016). <a href="https://proceedings.mlr.press/v48/gal16.html">proceedings.mlr.press</a></li>
+      <li id="ref-5">Depeweg, S., Hernández-Lobato, J. M., Doshi-Velez, F. &amp; Udluft, S. Decomposition of uncertainty in Bayesian deep learning for efficient and risk-sensitive learning. In <em>Proceedings of the 35th International Conference on Machine Learning (ICML)</em>, PMLR 80 (2018). <a href="https://proceedings.mlr.press/v80/depeweg18a.html">proceedings.mlr.press</a></li>
+      <li id="ref-6">Hersbach, H. <em>et al.</em> The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em> <strong>146</strong>, 1999–2049 (2020). <a href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a></li>
+      <li id="ref-7">Richardson, D. S. Skill and relative economic value of the ECMWF ensemble prediction system. <em>Quarterly Journal of the Royal Meteorological Society</em> <strong>126</strong>, 649–667 (2000). <a href="https://doi.org/10.1002/qj.49712656313">doi:10.1002/qj.49712656313</a></li>
+      <li id="ref-8">Dunn, R. J. H. <em>et al.</em> HadISD: a quality-controlled global synoptic report database for selected variables at long-term stations from 1973–2011. <em>Climate of the Past</em> <strong>8</strong>, 1649–1679 (2012). <a href="https://doi.org/10.5194/cp-8-1649-2012">doi:10.5194/cp-8-1649-2012</a></li>
+      <li id="ref-9">Bouttier, F. &amp; Kelly, G. Observing-system experiments in the ECMWF 4D-Var data assimilation system. <em>Quarterly Journal of the Royal Meteorological Society</em> <strong>127</strong>, 1469–1488 (2001). <a href="https://doi.org/10.1002/qj.49712757419">doi:10.1002/qj.49712757419</a></li>
+      <li id="ref-10">Price, I. <em>et al.</em> Probabilistic weather forecasting with machine learning. <em>Nature</em> <strong>637</strong>, 84–90 (2025). <a href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a></li>
+      <li id="ref-11">Rasp, S. <em>et al.</em> WeatherBench 2: A benchmark for the next generation of data-driven global weather models. <em>Journal of Advances in Modeling Earth Systems</em> <strong>16</strong>, e2023MS004019 (2024). <a href="https://doi.org/10.1029/2023MS004019">doi:10.1029/2023MS004019</a></li>
+      <li id="ref-12">Vaughan, A. aardvark-weather (revision 1a29cb4). Hugging Face dataset (2025). <a href="https://doi.org/10.57967/hf/4274">doi:10.57967/hf/4274</a></li>
+    </ol>
+    <p class="legend-note">Key references only; the full list is in the <a href="https://arxiv.org/abs/2608.30795">paper</a>.</p>
+
+    <footer>
+      <div class="footer-row">
+        <span>© 2026 <a class="author-link" href="https://rodrigoalmeida.pt">Rodrigo Almeida</a> et al. All rights reserved.<a class="mail" href="mailto:rodrigo.almeida@hhi.fraunhofer.de" title="Email Rodrigo Almeida" aria-label="Email Rodrigo Almeida"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a></span>
+        <a class="soon" href="https://github.com/rodrigoalmeida94/e2e-ensemble" title="Page source on GitHub">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Page source on GitHub
+        </a>
+      </div>
+    </footer>
+  </article>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1b1f23"/>
+  <defs><clipPath id="g"><circle cx="16" cy="32" r="11"/></clipPath></defs>
+  <!-- the Earth: ocean, a stylised Europe/Africa, a light graticule -->
+  <circle cx="16" cy="32" r="11" fill="#1f5fa8"/>
+  <g clip-path="url(#g)">
+    <path d="M13 21 C17 20 22 22 21 26 C24 28 25 32 22 35 C21 39 18 44 16 44 C14 40 15 36 12 34 C9 32 10 28 12 27 C11 24 11 22 13 21 Z" fill="#5fa55a"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1">
+      <ellipse cx="16" cy="32" rx="5" ry="11"/><path d="M5 32 H27 M6.5 26 H25.5 M6.5 38 H25.5"/>
+    </g>
+  </g>
+  <circle cx="16" cy="32" r="11" fill="none" stroke="#9fcdf2" stroke-opacity=".6" stroke-width="1.2"/>
+  <g fill="none" stroke-linecap="round" stroke-width="4">
+    <path d="M28 32 L34 32" stroke="#4c9fe0"/>
+    <path d="M34 32 L55 16" stroke="#f05d5d"/>
+    <path d="M34 32 L55 32" stroke="#f05d5d"/>
+    <path d="M34 32 L55 48" stroke="#f05d5d"/>
+  </g>
+  <circle cx="34" cy="32" r="4.5" fill="#4c9fe0"/>
+</svg>

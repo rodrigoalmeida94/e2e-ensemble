@@ -1,0 +1,44 @@
+"""Render the page's social preview image and PNG favicon with headless Chromium.
+
+Run from the repository root:  uv run python paper_page/build/make_social_card.py
+Outputs figures/social-card.png (1200 x 630, from build/social_card.html, which embeds a
+frozen frame of the visual abstract, so re-run it after changing js/abstract.js) and
+favicon.png (64 x 64) and apple-touch-icon.png (180 x 180), both from favicon.svg. Needs the Playwright Chromium browser.
+"""
+
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+PAGE_DIR = Path(__file__).resolve().parents[1]
+CARD_SIZE = {"width": 1200, "height": 630}
+FAVICON_PX = 64
+TOUCH_ICON_PX = 180  # iOS home screen / share sheets
+CARD_FRAME_S = 14.0  # time in the 20.5 s abstract loop shown on the card (run 2 drawn over run 1's ghost, after the IASI denial)
+
+
+def main() -> None:
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport=CARD_SIZE)
+        page.goto((PAGE_DIR / "build" / "social_card.html").as_uri())
+        page.wait_for_load_state("networkidle")
+        page.evaluate("document.fonts.ready")   # the vendored Inter, as on the page
+        # freeze the visual abstract on one frame (the IASI denial, everything drawn) and let the
+        # satellites, which follow the SVG clock, catch up before the screenshot
+        page.evaluate(f"""() => {{ const s = document.querySelector('#visual-abstract-host svg');
+                                    s.pauseAnimations(); s.setCurrentTime({CARD_FRAME_S}); }}""")
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(PAGE_DIR / "figures" / "social-card.png"))
+        icon = browser.new_page(viewport={"width": FAVICON_PX, "height": FAVICON_PX})
+        # the SVG has only a viewBox, so opened directly it fills the 64 px viewport
+        icon.goto((PAGE_DIR / "favicon.svg").as_uri())
+        icon.screenshot(path=str(PAGE_DIR / "favicon.png"), omit_background=True)
+        touch = browser.new_page(viewport={"width": TOUCH_ICON_PX, "height": TOUCH_ICON_PX})
+        touch.goto((PAGE_DIR / "favicon.svg").as_uri())
+        touch.screenshot(path=str(PAGE_DIR / "apple-touch-icon.png"), omit_background=True)
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()
