@@ -1,7 +1,7 @@
 """Render the page's social preview image and PNG favicon with headless Chromium.
 
 Run from the repository root:  uv run python paper_page/build/make_social_card.py
-Outputs figures/social-card.png (1200 x 630, from build/social_card.html, which embeds a
+Outputs figures/social-card.png (2400 x 1260: the 1200 x 630 card at 2x pixel density, from build/social_card.html, which embeds a
 frozen frame of the visual abstract, so re-run it after changing js/abstract.js) and
 favicon.png (64 x 64) and apple-touch-icon.png (180 x 180), both from favicon.svg. Needs the Playwright Chromium browser.
 """
@@ -12,15 +12,18 @@ from playwright.sync_api import sync_playwright
 
 PAGE_DIR = Path(__file__).resolve().parents[1]
 CARD_SIZE = {"width": 1200, "height": 630}
+# render at 2x: previews are shown on high-density screens, where a 1:1 render of the abstract's small
+# labels and hairlines is upscaled and looks pixelated (X and LinkedIn accept up to 5 MB)
+CARD_SCALE = 2
 FAVICON_PX = 64
 TOUCH_ICON_PX = 180  # iOS home screen / share sheets
-CARD_FRAME_S = 14.0  # time in the 20.5 s abstract loop shown on the card (run 2 drawn over run 1's ghost, after the IASI denial)
+CARD_FRAME_S = 14.0  # time in the 18.3 s abstract loop shown on the card (run 2 drawn over run 1's ghost, after the IASI denial)
 
 
 def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport=CARD_SIZE)
+        page = browser.new_page(viewport=CARD_SIZE, device_scale_factor=CARD_SCALE)
         page.goto((PAGE_DIR / "build" / "social_card.html").as_uri())
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")   # the vendored Inter, as on the page
