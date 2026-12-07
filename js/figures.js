@@ -258,7 +258,7 @@
         S.rmse[v].y.map((y, i) => y < 0 && (S.rmse[v].sig ? S.rmse[v].sig[i] : true)));
       noteA.innerHTML = `<span><b>${better.filter(Boolean).length} of ${sigs.length || better.length}</b> variable–lead pairs significantly better than Aardvark</span>`;
       const gap = meanOf((v) => S.crps_ifs[v].y, sel), i1 = Lf.indexOf(1), i10 = Lf.indexOf(10);
-      noteC.innerHTML = `<span>IFS ENS ahead by <b>${Math.round(gap[i1])} %</b> at day 1, <b>${Math.round(gap[i10])} %</b> at day 10</span>`;
+      noteC.innerHTML = `<span>IFS ENS ahead by <b>${Math.round(gap[i1])} %</b> at day 1, <b>${Math.round(gap[i10])} %</b> at day 10</span>`;
       // (a) RMSE change
       let tr = [];
       sel.forEach((v) => {
@@ -580,7 +580,7 @@
 
   const PIPE_INFO = {
     obs: ["Observations <b>x</b>", "Nine raw observation streams of one assimilation window: HadISD stations, ICOADS ships and buoys, IGRA radiosondes, AMSU-A/B, HIRS and IASI radiances, ASCAT winds and GridSat imagery (about 0.73 TB in total)."],
-    enc: ["Encoder (stochastic)", "A vision transformer (30.7 M parameters) that assimilates the observations into a gridded analysis <b>z</b><sub>0</sub>. We make it stochastic with learned, input-dependent Gaussian noise: per-patch noise <b>a</b> is mapped to an embedding and re-injected at every block through zero-initialised conditional layer norms. Its amplitude is learned only through the CRPS of the sampled analyses."],
+    enc: ["Encoder (stochastic)", "A vision transformer (30.7 M parameters) that assimilates the observations into a gridded analysis <b>z</b><sub>0</sub>. We make it stochastic with learned, input-dependent Gaussian noise: per-patch noise <b>a</b> is mapped to an embedding and re-injected at every block through zero-initialized conditional layer norms. Its amplitude is learned only through the CRPS of the sampled analyses."],
     noise: ["Encoder noise <b>a</b>", "The observation-side random source. One draw per outer ensemble member, frozen for that member's whole rollout. Its spread across draws is what the encoder branch U<sub>enc</sub> measures."],
     proc: ["Processor (stochastic)", "A vision transformer (54 M parameters per step) that advances the state one day at a time, predicting the change to the previous state, for τ = 1 to 10 days. Monte Carlo dropout (p = 0.05) stays active at inference."],
     drop: ["Dropout masks ω", "The model-side random source. Masks are redrawn at every daily step and for every member, so the perturbation accumulates along the rollout, much like stochastic physics in NWP ensembles. Its within-group spread is the dropout branch U<sub>drop</sub>."],
