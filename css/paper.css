@@ -121,6 +121,8 @@ input[type=range] { width: 9rem; accent-color: var(--ink); }
 .panel { position: relative; min-height: 18rem; }
 .panel .letter { position: absolute; left: .1rem; top: .1rem; font: 700 1rem var(--sans); z-index: 2; }
 .panel.map { min-height: 15rem; }
+/* a lone map would otherwise span the whole figure: keep it at about two panels' width, centred */
+.panel.map.solo { justify-self: center; width: 100%; max-width: 44rem; }
 .fig-loading { font: .85rem var(--sans); color: var(--muted); padding: 3rem; text-align: center; background: var(--bg-soft); }
 .legend-note { font: .76rem var(--sans); color: var(--muted); margin: .2rem 0 0; }
 .legend-note .sw { display: inline-block; width: .9rem; height: .55rem; vertical-align: middle; margin: 0 .25rem 0 .7rem; }
@@ -137,11 +139,11 @@ footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem;
 
 @media (max-width: 1000px) {
   .panels.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panels.cols-3 { grid-template-columns: 1fr; }
+  .panels.cols-3 { gap: .3rem .6rem; }
 }
 @media (max-width: 620px) {
   h1 { font-size: 1.6rem; }
-  .panels.cols-4, .panels.cols-2 { grid-template-columns: 1fr; }
+  .panels.cols-4, .panels.cols-3, .panels.cols-2 { grid-template-columns: 1fr; }
 }
 @media print {
   .controls, .fig-tabs, .fig-info, .fig-tip { display: none; }

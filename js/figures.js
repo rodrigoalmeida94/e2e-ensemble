@@ -392,7 +392,7 @@
     drawCurves();
 
     // (d) station map, loaded with the map bundle
-    const mp = el("div", { class: "panel map" });
+    const mp = el("div", { class: "panel map solo" });
     const mctrl = el("div", { class: "controls" });
     const mplot = el("div", { class: "plot" });
     mp.append(mctrl, mplot);
