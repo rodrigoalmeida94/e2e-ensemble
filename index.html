@@ -67,11 +67,11 @@
   "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
 }
 </script>
-<link rel="stylesheet" href="css/paper.css?v=20261207b">
+<link rel="stylesheet" href="css/paper.css?v=20261207c">
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
-<script defer src="data/figdata.js?v=20261207b"></script>
-<script defer src="js/figures.js?v=20261207b"></script>
-<script defer src="js/abstract.js?v=20261207b"></script>
+<script defer src="data/figdata.js?v=20261207c"></script>
+<script defer src="js/figures.js?v=20261207c"></script>
+<script defer src="js/abstract.js?v=20261207c"></script>
 </head>
 <body>
 
@@ -217,7 +217,8 @@
         and fans the forecast into a group; 7 dropout rollouts, with masks redrawn at every step, scatter
         around the group's mean. Change the two noise levels, hover a group to highlight it and move the
         lead-time slider: the bar shows the ANOVA split of the ensemble variance at that lead into the between-group
-        (<span class="enc">encoder</span>) and within-group (<span class="drop">dropout</span>) part.
+        (<span class="enc">encoder</span>) and within-group (<span class="drop">dropout</span>) part,
+        scaled by the total variance at day 10 (a full bar), as in Fig. 4a.
         <a href="figures/fig_methodology_slim_v2.pdf">[PDF]</a></figcaption>
     </figure>
 

@@ -768,13 +768,22 @@
 
     // variance bar
     const BX = 880, BW = 48, BTOP = 50, BH = HGT - 100;
+    // the bar frame is the day-10 total, the same normalization as the uncertainty budget of Fig. 4a
     svg("rect", { x: BX, y: BTOP, width: BW, height: BH, fill: "#f4f6f7", stroke: "#ccc" }, gTop);
+    [[0, "0"], [0.5, "0.5"], [1, "1"]].forEach(([f, txt]) => {
+      const y = BTOP + BH * (1 - f);
+      svg("line", { x1: BX - 4, x2: BX, y1: y, y2: y, stroke: "#999" }, gTop);
+      svg("text", { x: BX - 7, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "#555" }, gTop, txt);
+    });
     const barEnc = svg("rect", { x: BX, width: BW, fill: C.enc }, gTop);
     const barDrop = svg("rect", { x: BX, width: BW, fill: C.drop }, gTop);
     const barLab = svg("text", { x: BX + BW / 2, y: BTOP - 10, "text-anchor": "middle", "font-size": 12, "font-weight": 700 }, gTop);
     const encLab = svg("text", { x: BX + BW + 6, "font-size": 11, fill: C.enc, "font-weight": 600 }, gTop);
     const dropLab = svg("text", { x: BX + BW + 6, "font-size": 11, fill: C.drop, "font-weight": 600 }, gTop);
-    svgText(gTop, BX + BW / 2, BTOP + BH + 16, "U_{tot} at lead", { "text-anchor": "middle", "font-size": 11, fill: C.tot, "font-weight": 600 });
+    // the frame's top edge marks the day-10 total
+    svg("line", { x1: BX - 4, x2: BX + BW, y1: BTOP, y2: BTOP, stroke: C.tot, "stroke-width": 2, "stroke-dasharray": "4 3" }, gTop);
+    svgText(gTop, BX + BW / 2, BTOP + BH + 16, "Variance /", { "text-anchor": "middle", "font-size": 11, fill: "#555" });
+    svgText(gTop, BX + BW / 2, BTOP + BH + 30, "U_{tot}(10 d)", { "text-anchor": "middle", "font-size": 11, fill: C.tot, "font-weight": 600 });
 
     let Y = null, maxAll = 1, scaleSet = false, animate = true;
     const ys = (v) => YC - (v / maxAll) * AMP;
@@ -830,16 +839,13 @@
       const msw = N > 1 ? ssw / (M * (N - 1)) : 0;
       const msb = N * gm.reduce((a, b) => a + (b - grand) ** 2, 0) / (M - 1);
       const uEnc = Math.max(0, (msb - msw) / N), uDrop = msw, tot = uEnc + uDrop || 1;
-      // bar height relative to the largest total over leads, so growth with lead is visible
-      let maxTot = 0;
-      for (let k = 0; k <= 10; k++) {
-        const v = Y.map((grp) => grp.map((tr) => tr[k]));
-        const g = v.map((r) => r.reduce((a, b) => a + b, 0) / N), gr = g.reduce((a, b) => a + b, 0) / M;
-        let w = 0; v.forEach((r, i) => r.forEach((q) => { w += (q - g[i]) ** 2; }));
-        const mw = N > 1 ? w / (M * (N - 1)) : 0, mb = N * g.reduce((a, b) => a + (b - gr) ** 2, 0) / (M - 1);
-        maxTot = Math.max(maxTot, Math.max(0, (mb - mw) / N) + mw);
-      }
-      const hTot = BH * (uEnc + uDrop) / (maxTot || 1), hEnc = hTot * uEnc / tot;
+      // bar height relative to the day-10 total, as in Fig. 4a, so a full bar is U_tot(10 d)
+      const v10 = Y.map((grp) => grp.map((tr) => tr[10]));
+      const g10 = v10.map((r) => r.reduce((a, b) => a + b, 0) / N), gr10 = g10.reduce((a, b) => a + b, 0) / M;
+      let w10 = 0; v10.forEach((r, i) => r.forEach((q) => { w10 += (q - g10[i]) ** 2; }));
+      const mw10 = N > 1 ? w10 / (M * (N - 1)) : 0, mb10 = N * g10.reduce((a, b) => a + (b - gr10) ** 2, 0) / (M - 1);
+      const tot10 = Math.max(0, (mb10 - mw10) / N) + mw10;
+      const hTot = Math.min(BH, BH * (uEnc + uDrop) / (tot10 || 1)), hEnc = hTot * uEnc / tot;
       const yBot = BTOP + BH;
       barEnc.setAttribute("y", yBot - hEnc); barEnc.setAttribute("height", hEnc);
       barDrop.setAttribute("y", yBot - hTot); barDrop.setAttribute("height", hTot - hEnc);
