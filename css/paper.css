@@ -133,6 +133,7 @@ input[type=range] { width: 9rem; accent-color: var(--ink); }
 pre.bib { font: .78rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg-soft); padding: 1rem;
           overflow-x: auto; border-radius: 10px; }
 footer .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; }
+footer .footer-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.1rem; }
 footer .soon { display: inline-flex; align-items: center; gap: .35rem; }
 footer .soon em { font-style: normal; opacity: .75; }
 footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; font: .8rem var(--sans); color: var(--muted); }
@@ -467,3 +468,11 @@ a.author-link:hover { color: var(--link); text-decoration-color: currentColor; }
   .method-svg [stroke="#2b3138"], .method-svg [stroke="#333"] { stroke: var(--ink); }
   .method-svg [stroke="#999"], .method-svg [stroke="#ccc"] { stroke: #5d666d; }
 }
+
+/* ── imprint and privacy page (legal.html) ─────────────── */
+.legal article { max-width: 44rem; }
+.legal .back { font: .85rem var(--sans); margin: 2rem 0 0; }
+.legal section { padding-top: 1.2rem; }
+.legal h1 { font-size: 1.6rem; margin: .6rem 0 .8rem; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+.legal h2 { font-size: 1.05rem; margin: 1.4rem 0 .3rem; }
+.legal p { margin: 0 0 .8rem; }

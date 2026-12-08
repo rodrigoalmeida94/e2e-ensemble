@@ -7,6 +7,7 @@ plain static site with no build step and no external requests.
 
 ```
 index.html          hand-written page text (edit this for wording)
+legal.html          imprint and privacy notice (linked from the footer)
 css/paper.css       layout and typography
 fonts/              Inter variable font (SIL OFL, fonts/OFL.txt), subset to the page's characters
 js/figures.js       interactive figures (incl. Fig. 1 schematic) + card sparklines
