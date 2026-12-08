@@ -998,6 +998,29 @@
       fig.classList.add("flash");
     }));
 
+    // after a headline card has sent the reader down to its figure, a floating button brings them back
+    // to the cards; it hides again once the cards are on screen
+    const cards = document.getElementById("highlights");
+    if (cards && "IntersectionObserver" in window) {
+      const back = el("button", { type: "button", class: "back-to-top", "aria-label": "Back to the headline results" });
+      back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to highlights';
+      document.body.append(back);
+      let from = null, cardsVisible = true;
+      const update = () => back.classList.toggle("show", !!from && !cardsVisible);
+      new IntersectionObserver(([en]) => {
+        cardsVisible = en.isIntersecting;
+        update();
+      }).observe(cards);
+      document.querySelectorAll("a.finding").forEach((a) => a.addEventListener("click", () => { from = a; update(); }));
+      back.addEventListener("click", () => {
+        const card = from;
+        from = null;
+        update();
+        cards.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.focus({ preventScroll: true });
+      });
+    }
+
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 })();

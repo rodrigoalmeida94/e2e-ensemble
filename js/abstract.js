@@ -619,7 +619,7 @@
     // runOrbits places them (the polar orbiters' tags move with their satellites)
     const tags = [...SATS.map((s0) => [s0.id, s0.name]), ...GEOS.map((g, i) => [`geo${i}`, g.name])].map(([id, name]) =>
       `<line id="vac-lead-${id}" class="vac-leader" opacity="0"/>
-       <text id="vac-tag-${id}" class="vac-tag" text-anchor="middle" dominant-baseline="central" opacity="0">${name}</text>`).join("");
+       <text id="vac-tag-${id}" class="vac-tag" text-anchor="middle" dominant-baseline="central" opacity="0"${id.startsWith("geo") ? ' data-z="obs"' : ""}>${name}</text>`).join("");
 
     // the four stage headings light up in turn as the story reaches them (in both runs); the rest are dimmed
     const DIM = 0.35, FADE = 0.25;
@@ -704,14 +704,14 @@
           <path d="M ${LA.r} 0 A ${LA.r} ${LA.r} 0 1 1 ${arrowAt(LA.r, -0.75).end}" fill="none"/>
           <path d="${arrowAt(LA.r, -0.75).head}" class="vac-loop-head"/></g></g>`;
     const procBox = `
-      <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="15" class="vac-box" stroke="#d62728"/>
+      <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="15" class="vac-box" stroke="#d62728" data-z="proc"/>
       ${lanes}
       <text x="${proc.x + proc.w / 2}" y="${PB.y + PB.h - 31}" text-anchor="middle" class="vac-box-title" fill="#d62728">Processor</text>
       <text x="${proc.x + proc.w / 2 - 9}" y="${PB.y + PB.h - 12}" text-anchor="middle" class="vac-box-sub">MC dropout</text>
       ${loopArrow}`;
 
-    const box = (b, color, title, sub) => `
-      <rect x="${b.x}" y="${Y - 35}" width="${b.w}" height="70" rx="15" class="vac-box" stroke="${color}"/>
+    const box = (b, color, title, sub, z) => `
+      <rect x="${b.x}" y="${Y - 35}" width="${b.w}" height="70" rx="15" class="vac-box" stroke="${color}" data-z="${z}"/>
       <text x="${b.x + b.w / 2}" y="${Y - 2}" text-anchor="middle" class="vac-box-title" fill="${color}">${title}</text>
       <text x="${b.x + b.w / 2}" y="${Y + 20}" text-anchor="middle" class="vac-box-sub">${sub}</text>`;
     // the ensemble analysis: 7 encoder draws stacked vertically, each a "cube" of the six
@@ -731,9 +731,9 @@
         ${tl("opacity", [[t0, 0], [t0 + 0.3, 1], [B.reEnc, 1], [B.reEnc + 0.1, 0.15], [t2, 0.15], [t2 + 0.3, 1], [B.reset, 1], [B.end, 0]])}
         <path d="M${ex} ${Y} C${ex + 14} ${Y} ${lx - 14} ${my} ${lx} ${my}" class="vac-link"/>
         <path d="M${rx} ${my} H${px}" class="vac-link"/>
-        ${layers}</g>`;
+        <g data-z="tiles">${layers}</g></g>`;
     }).join("") + `<text x="${cube.x + cube.w / 2}" y="${memberY(6) + cube.h / 2 + 22}" text-anchor="middle"
-        class="vac-small" opacity="0">${tl("opacity", [[B.tiles + 0.3, 0], [B.tiles + 0.6, 1], [B.reset, 1], [B.end, 0]])}7 members</text>`;
+        class="vac-small" opacity="0" data-z="tiles">${tl("opacity", [[B.tiles + 0.3, 0], [B.tiles + 0.6, 1], [B.reset, 1], [B.end, 0]])}7 members</text>`;
     const encH = (f) => (bar.h * f).toFixed(1), encY = (f) => (bar.y + bar.h * (1 - f)).toFixed(1);
     const LY = G.cy + G.r + 47;   // legend rows under the globe (below the satellite tags): every stream by name
     // the stream legend: four rows, each centred on the globe by runOrbits once the text is measured;
@@ -755,7 +755,7 @@
       return `<g class="vac-litem">${hl}${icon}<text x="9" y="0">${text}</text>${strike}</g>`;
     };
     const legend = `
-      <g class="vac-legend" id="vac-legend">
+      <g class="vac-legend" id="vac-legend" data-z="obs">
         ${row(0, [item('<circle cy="-5" r="3.5" class="vac-st"/>', "HadISD stations"),
                   item('<g transform="translate(0 1)" class="vac-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>', "IGRA radiosondes")])}
         ${row(1, [item('<path transform="translate(0 -5)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="vac-ship"/>', "ICOADS ships &amp; buoys"),
@@ -788,15 +788,15 @@
   <path d="M${G.cx + G.r + 46} ${Y} H${bar.x - 12}" class="vac-line"/>
 
   <!-- far side of the orbits, then the lit globe, then the near side -->
-  <path d="${geoRing.back}" class="vac-geo vac-back"/>
-  ${leo.map((o, i) => `<path d="${o.back}" class="vac-orbit vac-back" stroke="${SATS[i].color}"/>`).join("")}
+  <path d="${geoRing.back}" class="vac-geo vac-back" data-z="obs"/>
+  ${leo.map((o, i) => `<path d="${o.back}" class="vac-orbit vac-back" stroke="${SATS[i].color}" data-z="obs"/>`).join("")}
   <circle cx="${G.cx}" cy="${G.cy}" r="${G.r + 7}" fill="url(#vac-glow)"/>
   <image href="figures/abstract-globe.png" x="${G.cx - G.r}" y="${G.cy - G.r}" width="${2 * G.r}" height="${2 * G.r}"
-         clip-path="url(#vac-globe)"/>
+         clip-path="url(#vac-globe)" data-z="obs"/>
   <circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" fill="url(#vac-light)"/>
   ${ships}${stations}${sondes}
-  <path d="${geoRing.front}" class="vac-geo"/>
-  ${leo.map((o, i) => `<path d="${o.front}" class="vac-orbit" stroke="${SATS[i].color}"/>`).join("")}
+  <path d="${geoRing.front}" class="vac-geo" data-z="obs"/>
+  ${leo.map((o, i) => `<path d="${o.front}" class="vac-orbit" stroke="${SATS[i].color}" data-z="obs"/>`).join("")}
   ${geoSats}
   ${SATS.map(satIcon).join("")}
   ${tags}
@@ -804,17 +804,17 @@
 
   <!-- beats: observations into the encoder, analyses to the processor, ensemble to the bar -->
   ${obsFlow}
-  ${box(enc, "#1f77b4", "Encoder", "Learned noise")}
+  ${box(enc, "#1f77b4", "Encoder", "Learned noise", "enc")}
   ${pulse(enc, "#1f77b4", [B.enc + 0.1, B.reEnc + 0.1])}
   ${tileStack}
   ${procBox}
   ${pulse(proc, "#d62728", [R1, R2].map((r) => r.pass.reduce((a, b) => a + b, 0) / r.pass.length), PB.y, PB.h)}
   ${toProc}
-  <g>${fanSvg}</g>
+  <g data-z="fan">${fanSvg}</g>
   ${toBar}
 
   <!-- spread by source, vertical: observations (encoder, blue) at the bottom, model (dropout, red) above -->
-  <g opacity="0">${tl("opacity", [[B.bar, 0], [B.bar + 0.3, 1], [B.reset, 1], [B.end, 0]])}
+  <g opacity="0" data-z="bar">${tl("opacity", [[B.bar, 0], [B.bar + 0.3, 1], [B.reset, 1], [B.end, 0]])}
     <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="8" fill="#d62728"/>
     <rect x="${bar.x}" width="${bar.w}" rx="8" fill="#1f77b4" y="${encY(e0)}" height="${encH(e0)}">
       ${[["y", encY], ["height", encH]].map(([a, f]) => tl(a, [[B.denyHit, f(e0)], [B.denyHit + 0.5, f(LD[1].e1)],
@@ -846,7 +846,50 @@
       <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 72}" class="vac-small">IASI withheld</text></g>
   </g>
   ${denyRing}
+  ${hoverZones({ LD })}
 </svg>`;
+  }
+
+  /** The story told per component: transparent hit areas over each part of the banner, each carrying
+   *  the text that the hover tooltip shows. Drawn last, so they sit on top; wireZones sizes each one to
+   *  the drawn elements tagged with its key (data-z), since the legend's layout depends on the font. */
+  function hoverZones({ LD }) {
+    const pc = (v) => `${Math.round(100 * v)}&nbsp;%`;
+    const L1 = LD[1], L5 = LD[5], L10 = LD[10];
+    const zones = [
+      { z: "obs", color: "#e0a93b", title: "Nine observation streams",
+        text: `Raw observations at their real locations: HadISD weather stations, IGRA radiosondes and ICOADS ships
+          and buoys, plus IASI, ASCAT, AMSU-A, MHS and HIRS on the MetOp satellites, AMSU-A, AMSU-B and HIRS on the
+          NOAA polar orbiters (sun-synchronous, 98.7°, about 820 km) and GridSat imagery from geostationary
+          satellites (ring not to scale). In the second run IASI, the infrared sounder on MetOp, is withheld.` },
+      { z: "enc", color: "#1f77b4", title: "Encoder: learned noise",
+        text: `The encoder maps the raw observations straight onto a global grid, with no data assimilation step.
+          A learned noise input makes it stochastic: every draw gives a different, equally plausible analysis.
+          This is the <span class="enc">observation branch</span> of the uncertainty.` },
+      { z: "tiles", color: "#1f77b4", title: "Ensemble analysis",
+        text: `Seven encoder draws, each a stack of six variables (Z500, MSLP, V10, U10, T850 and T2M).
+          The tiles are the model’s real encoder spread, one colour per variable. When IASI is withheld the
+          same inference runs again and the analyses spread further apart.` },
+      { z: "proc", color: "#d62728", title: "Processor: Monte Carlo dropout",
+        text: `The processor rolls every analysis forward one day at a time, out to day 10. Each analysis gets
+          seven passes with fresh random dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49 members. This is the
+          <span class="drop">model branch</span> of the uncertainty.` },
+      { z: "fan", color: "#d62728", title: "49-member ensemble",
+        text: `Red lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
+          with lead time. After IASI is withheld the new ensemble (hollow dots) starts wider than the first one,
+          which stays behind faintly for comparison.` },
+      { z: "bar", color: "#1f77b4", title: "Spread by source",
+        text: `A nested analysis of variance splits the spread into its two branches. At day 1,
+          ${pc(L1.e0)} comes from the <span class="enc">encoder</span> (observations) and ${pc(1 - L1.e0)} from
+          <span class="drop">dropout</span> (model). Withholding IASI raises the encoder variance by
+          ${Math.round(L1.d)}&nbsp;% at day 1, ${Math.round(L5.d)}&nbsp;% at day 5 and ${Math.round(L10.d)}&nbsp;% at day 10,
+          while the model share barely moves; the tick marks the share with all streams. By day 10 the encoder
+          holds only ${pc(L10.e0)} (day 5: ${pc(L5.e0)}): observations matter most in the first days.` },
+    ];
+    return `<g class="vac-zones">${zones.map((z) => `
+      <rect class="vac-zone" data-zone="${z.z}" rx="12"
+        style="--zc:${z.color}" tabindex="0" role="button" aria-label="${z.title}"
+        data-title="${z.title}" data-text="${z.text.replace(/\s+/g, " ").replace(/"/g, "&quot;")}"/>`).join("")}</g>`;
   }
 
   /** Move the polar orbiters along their tracks, driven by the SVG clock so pausing and seeking work;
@@ -953,6 +996,72 @@
     frame();
   }
 
+  /** Hover (or focus, or tap) a component of the banner to read its part of the story in a tooltip that
+   *  sits just above the component, inside the abstract's box. */
+  function wireZones(svgEl) {
+    const wrap = svgEl.closest(".va-wrap"), zones = svgEl.querySelectorAll(".vac-zone");
+    if (!wrap || !zones.length) return;
+    const tip = document.createElement("div");
+    tip.className = "va-ztip";
+    tip.setAttribute("role", "tooltip");
+    tip.id = "va-ztip";
+    wrap.append(tip);
+    // fit every zone to the union of its elements' boxes (none of them carries its own transform)
+    const PAD = 7;
+    const fit = () => zones.forEach((z) => {
+      const els = [...svgEl.querySelectorAll(`[data-z="${z.dataset.zone}"]`)];
+      if (!els.length) return;
+      const bb = els.map((e) => e.getBBox()).filter((b) => b.width || b.height);
+      // padded, but kept inside the banner (the GOES-E tag sits right at its left edge)
+      const vb = svgEl.viewBox.baseVal;
+      const x0 = Math.max(vb.x + 1, Math.min(...bb.map((b) => b.x)) - PAD), y0 = Math.max(vb.y + 1, Math.min(...bb.map((b) => b.y)) - PAD);
+      const x1 = Math.min(vb.x + vb.width - 1, Math.max(...bb.map((b) => b.x + b.width)) + PAD);
+      const y1 = Math.min(vb.y + vb.height - 1, Math.max(...bb.map((b) => b.y + b.height)) + PAD);
+      Object.entries({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 })
+        .forEach(([k, v]) => z.setAttribute(k, v.toFixed(1)));
+    });
+    fit();
+    if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit));
+    let active = null;
+    const place = (z) => {
+      const wr = wrap.getBoundingClientRect(), zr = z.getBoundingClientRect();
+      const w = tip.offsetWidth, h = tip.offsetHeight, m = 8;
+      // beside the component (right if there is room, else left), so the part being read stays visible
+      const zl = zr.left - wr.left, zrt = zr.right - wr.left, gap = 6;
+      let left = zrt + gap + w <= wr.width - m ? zrt + gap : zl - gap - w >= m ? zl - gap - w : (zl + zrt - w) / 2;
+      left = Math.max(m, Math.min(wr.width - w - m, left));
+      const top = Math.max(m, Math.min(wr.height - h - m, zr.top - wr.top + 0.12 * zr.height));
+      tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+    };
+    const open = (z) => {
+      if (active === z) return;
+      if (active) active.classList.remove("on");
+      active = z;
+      z.classList.add("on");
+      z.setAttribute("aria-describedby", tip.id);
+      tip.innerHTML = `<strong>${z.dataset.title}.</strong> ${z.dataset.text}`;
+      tip.classList.add("open");
+      place(z);
+    };
+    const close = () => {
+      if (!active) return;
+      active.classList.remove("on");
+      active.removeAttribute("aria-describedby");
+      active = null;
+      tip.classList.remove("open");
+    };
+    zones.forEach((z) => {
+      z.addEventListener("pointerenter", () => open(z));
+      z.addEventListener("focus", () => open(z));
+      z.addEventListener("blur", close);
+      z.addEventListener("click", (ev) => { ev.stopPropagation(); active === z ? close() : open(z); });
+    });
+    svgEl.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") close(); });
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
+    svgEl.closest(".va-scroll")?.addEventListener("scroll", () => active && place(active));
+  }
+
   function init() {
     const host = document.getElementById("visual-abstract-host");
     if (!host) return;
@@ -966,6 +1075,7 @@
     }
     host.innerHTML = STYLE === "clean" ? buildClean() : build();
     const svgEl = host.querySelector("svg");
+    wireZones(svgEl);
     const foot = document.querySelector(".va-foot"), ctl = document.querySelector(".va-controls");
     const scroller = host.closest(".va-scroll");
     const CH = STYLE === "clean" ? chapters() : [];

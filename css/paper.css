@@ -383,6 +383,30 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 .vac-unit { fill: var(--surface); stroke: var(--muted); stroke-width: .8; }
 .vac-leader { stroke: var(--muted); stroke-width: .9; }
 
+/* hover zones on the clean banner: each component carries its part of the story in a tooltip */
+.vac-zone { fill: var(--zc); fill-opacity: 0; stroke: var(--zc); stroke-opacity: 0; stroke-width: 1.5;
+            stroke-dasharray: 5 4; cursor: help; outline: none; transition: fill-opacity .15s, stroke-opacity .15s; }
+.vac-zone.on { fill-opacity: .05; stroke-opacity: .55; }
+.va-ztip { position: absolute; left: 0; top: 0; width: min(21rem, calc(100% - 1rem)); z-index: 5; pointer-events: none;
+           font: .82rem/1.5 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
+           border-radius: 12px; padding: .65rem .85rem; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+           opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.va-ztip.open { opacity: 1; visibility: visible; }
+.va-hint { font-style: italic; color: var(--muted); }
+@media print { .va-ztip { display: none; } }
+
+/* back button: appears after a headline card sends the reader down to its figure */
+.back-to-top { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 20; display: inline-flex; align-items: center;
+               gap: .4rem; padding: .55rem .95rem .55rem .75rem; border-radius: 999px; cursor: pointer;
+               font: 600 .85rem var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
+               box-shadow: 0 4px 16px rgba(0,0,0,.16); opacity: 0; visibility: hidden; transform: translateY(8px);
+               transition: opacity .2s, transform .2s, visibility .2s; }
+.back-to-top svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2;
+                   stroke-linecap: round; stroke-linejoin: round; }
+.back-to-top.show { opacity: 1; visibility: visible; transform: none; }
+.back-to-top:hover, .back-to-top:focus-visible { color: var(--link); border-color: var(--link); }
+@media print { .back-to-top { display: none; } }
+
 /* figure legends: the same "i" tooltip, in the figure header next to the view toggle */
 .fig-head { position: relative; }
 .fig-head .fig-info { position: static; align-self: center; flex: none; }
