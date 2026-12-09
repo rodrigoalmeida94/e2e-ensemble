@@ -32,6 +32,12 @@ the wrong theme). It sets `<html data-theme>`, which the dark rules in `css/pape
 key on, and fires a `themechange` event on which `js/figures.js` redraws the figures
 already built (their controls return to the defaults).
 
+`build/format_html.py` tidies `index.html` for hand editing: repeated inline icons live once in the
+`<svg id="icon-sprite">` at the top of `<body>` (use them as `<svg ...><use href="#i-orcid"/></svg>`),
+and long lines are wrapped where HTML ignores the whitespace. Re-run it after pasting long markup:
+`uv run python paper_page/build/format_html.py`.
+
+
 ## Publish on GitHub Pages
 
 Push the contents of this folder to a repository (or to a `docs/` folder or a
