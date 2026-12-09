@@ -8,6 +8,7 @@
   --ink: #222;
   --muted: #5f6b73;
   --rule: #d5d9dc;
+  --sel: #3b4650; --sel-ink: #fff; --track: #d3d8dc;   /* chosen option, slider track */
   --bg-soft: #f4f6f7;
   --link: #025e8d;
   --accent: #c41e3a;
@@ -99,22 +100,59 @@ figcaption strong { color: var(--ink); }
 .fig-tabs button { font: 600 .78rem var(--sans); padding: .3rem .7rem; border: 0; background: var(--surface); cursor: pointer;
                    color: var(--muted); }
 .fig-tabs button.on { background: var(--ink); color: var(--bg); }
-.controls { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: center; font: .82rem var(--sans);
-            background: var(--bg-soft); padding: .55rem .8rem; border-radius: 10px; margin-bottom: .6rem; }
-.controls label { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; align-items: center; font: .82rem var(--sans);
+            background: var(--bg-soft); padding: .5rem .75rem; border-radius: 12px; margin-bottom: .6rem; }
+.controls > span { display: inline-flex; align-items: center; gap: .1rem; }
+/* Fig. 1b: the three sliders share one row, each taking a third, the tracks absorb the width */
+.controls.one-line { flex-wrap: nowrap; gap: 1.6rem; }
+.controls.one-line label { flex: 1 1 0; min-width: 0; }
+.controls.one-line input[type=range] { flex: 1 1 auto; width: auto; min-width: 3rem; }
+.controls.one-line label { white-space: nowrap; }
+@media (max-width: 620px) { .controls.one-line { flex-wrap: wrap; } .controls.one-line label { flex-basis: 100%; } }
+/* two controls in one group (Fig. 4a: dropdown + switch) need air between them */
+.controls select + .seg, .controls .seg + select { margin-left: .75rem; }
+.controls label { display: inline-flex; align-items: center; gap: .6rem; color: var(--muted); }
 .controls .group-label { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: .7rem;
                          letter-spacing: .06em; margin-right: .2rem; }
 .chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
 .chip { font: 600 .76rem var(--sans); padding: .2rem .55rem; border-radius: 999px; border: 1.5px solid var(--c, #999);
         color: var(--c, #333); background: var(--surface); cursor: pointer; }
 .chip.on { background: var(--c, #333); color: #fff; }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--surface); }
-.seg button { font: 600 .76rem var(--sans); border: 0; background: var(--surface); padding: .25rem .6rem; cursor: pointer; color: var(--ink); }
-.seg button.on { background: #3b4650; color: #fff; }
-select { font: .8rem var(--sans); padding: .18rem .3rem; border: 1px solid var(--rule); border-radius: 10px;
-         background: var(--surface); color: var(--ink); }
-input[type=range] { width: 9rem; accent-color: var(--ink); }
-.val { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 2.6rem; display: inline-block; }
+/* segmented switch: a pill track, the chosen option a darker pill inside it */
+.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px;
+       background: var(--surface); }
+.seg button { font: 600 .76rem var(--sans); border: 0; border-radius: 999px; background: transparent;
+              padding: .24rem .72rem; cursor: pointer; color: var(--muted); transition: background .15s, color .15s; }
+.seg button:hover:not(.on) { color: var(--ink); background: var(--bg-soft); }
+.seg button.on { background: var(--sel); color: var(--sel-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.seg button:focus-visible, .chip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+/* dropdown: same height and pill shape as the switch, drawn chevron */
+select { -webkit-appearance: none; appearance: none; font: 600 .76rem var(--sans); color: var(--ink); cursor: pointer;
+         padding: .3rem 1.8rem .3rem .75rem; border: 1px solid var(--rule); border-radius: 999px;
+         background-color: var(--surface);
+         background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                           linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+         background-position: calc(100% - .95rem) 55%, calc(100% - .68rem) 55%;
+         background-size: .27rem .27rem; background-repeat: no-repeat; transition: border-color .15s; }
+select:hover { border-color: var(--muted); }
+select:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+/* slider: thin track filled up to the thumb (--p, 0 to 1, set by figures.js) */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 9rem; height: 1.2rem; margin: 0;
+                    background: transparent; cursor: pointer; --p: .5; }
+input[type=range]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(to right, var(--sel) calc(7px + (100% - 14px) * var(--p)), var(--track) 0); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--sel); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .12s; }
+input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--track); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--sel); }
+input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--surface);
+                                      border: 2px solid var(--sel); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+input[type=range]:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 4px; }
+.val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); min-width: 2.4rem; display: inline-block; }
 .panels { display: grid; gap: .3rem 1rem; }
 .panels.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .panels.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -122,8 +160,6 @@ input[type=range] { width: 9rem; accent-color: var(--ink); }
 .panel { position: relative; min-height: 18rem; }
 .panel .letter { position: absolute; left: .1rem; top: .1rem; font: 700 1rem var(--sans); z-index: 2; }
 .panel.map { min-height: 15rem; }
-/* a lone map would otherwise span the whole figure: keep it at about two panels' width, centred */
-.panel.map.solo { justify-self: center; width: 100%; max-width: 44rem; }
 .fig-loading { font: .85rem var(--sans); color: var(--muted); padding: 3rem; text-align: center; background: var(--bg-soft); }
 .legend-note { font: .76rem var(--sans); color: var(--muted); margin: .2rem 0 0; }
 .legend-note .sw { display: inline-block; width: .9rem; height: .55rem; vertical-align: middle; margin: 0 .25rem 0 .7rem; }
@@ -238,8 +274,8 @@ sup.cite a { color: var(--link); }
   .method-svg .flow, .method-svg .grad, .method-svg .node.trained .node-box { animation: none; }
 }
 
-/* control bars scoped to one subplot */
-.panel-ctrl { margin-bottom: .35rem; min-height: 2.5rem; padding: .4rem .7rem; }
+/* control bars scoped to one subplot: no box, the switch sits on the page like the note beside it */
+.panel-ctrl { margin-bottom: .6rem; min-height: 2.5rem; padding: .4rem .2rem; background: none; border-radius: 0; }
 .panel-ctrl.empty { visibility: hidden; }
 
 /* ── layout: narrow running text, wide header, cards and figures ── */
@@ -493,7 +529,8 @@ a.author-link:hover { color: var(--link); text-decoration-color: currentColor; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #e3e6e8; --muted: #9aa4ab; --rule: #31373d; --bg-soft: #1f2428; --link: #6db3e6; --accent: #ff7088;
+  --ink: #e3e6e8; --muted: #9aa4ab; --rule: #31373d; --bg-soft: #1f2428;
+  --sel: #e3e6e8; --sel-ink: #15181b; --track: #3d454c; --link: #6db3e6; --accent: #ff7088;
   --enc: #4c9fe0; --drop: #f05d5d; --tot: #4fc04f; --bg: #15181b; --surface: #15181b; --hover: #282e33;
 }
 [data-theme="dark"] .callout { background: #2a2416; border-color: #5b4a1f; }
@@ -502,7 +539,6 @@ a.author-link:hover { color: var(--link); text-decoration-color: currentColor; }
 [data-theme="dark"] .va-stars { display: inline; opacity: .7; }
 [data-theme="dark"] .va-atmo { fill: #3d7fc4; opacity: .3; }
 [data-theme="dark"] .logos a { background: #fff; border-radius: 8px; padding: .3rem .55rem; }
-[data-theme="dark"] .seg button.on { background: #e3e6e8; color: #15181b; }
 [data-theme="dark"] figure.fig img { border-color: var(--rule); }
 /* Figure 1 SVG: presentation attributes are overridden by these rules */
 [data-theme="dark"] .method-svg rect[fill="#fff"], [data-theme="dark"] .method-svg rect[fill="#f4f6f7"] { fill: var(--bg-soft); }

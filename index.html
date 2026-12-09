@@ -67,12 +67,12 @@
   "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
 }
 </script>
-<link rel="stylesheet" href="css/paper.css?v=20261209k">
+<link rel="stylesheet" href="css/paper.css?v=20261209p">
 <script src="js/theme.js?v=20261209b"></script>
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
 <script defer src="data/figdata.js?v=20261207c"></script>
 <script defer src="js/text.js?v=20261209b"></script>
-<script defer src="js/figures.js?v=20261209k"></script>
+<script defer src="js/figures.js?v=20261209o"></script>
 <script defer src="js/abstract.js?v=20261209b"></script>
 </head>
 <body>
@@ -609,6 +609,7 @@
         <span data-key="y-c">Spread–skill ratio</span>
         <span data-key="calibrated">1 = calibrated</span>
         <span data-key="metric-ssr">Spread–skill</span>
+        <span data-key="unit-ssr">ratio</span>
         <span data-key="metric-rmse">RMSE</span>
         <span data-key="metric-crps">CRPS</span>
         <span data-key="metric-spread">Spread</span>
@@ -692,8 +693,8 @@
         <span data-key="hover-delta">{name}: %{y:.2f}%<extra></extra></span>
         <span data-key="title-b">{stream} withheld</span>
         <span data-key="y-b">Δ variance (%)</span>
-        <span data-key="slider-encoder-lead">Encoder map lead</span>
-        <span data-key="slider-dropout-lead">Dropout / ρ lead</span>
+        <span data-key="slider-map-lead">Lead time</span>
+        <span data-key="no-dropout-at-0">No dropout at the analysis (lead 0)</span>
         <span data-key="hover-map">%{z:.2f} {unit}<br>%{y:.1f}°N %{x:.1f}°E<extra></extra></span>
         <span data-key="title-c-encoder">Encoder spread, {var}, {lead} d</span>
         <span data-key="title-c-dropout">Dropout spread, {var}, {lead} d</span>

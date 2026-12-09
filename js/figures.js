@@ -132,7 +132,9 @@
     const lab = el("label", {}, `${label} `);
     const inp = el("input", { type: "range", min, max, step: 1, value });
     const out = el("span", { class: "val" }, fmtv(value));
-    inp.addEventListener("input", () => { out.textContent = fmtv(+inp.value); onInput(+inp.value); });
+    const fill = () => inp.style.setProperty("--p", (inp.value - min) / (max - min || 1));   // filled track
+    fill();
+    inp.addEventListener("input", () => { fill(); out.textContent = fmtv(+inp.value); onInput(+inp.value); });
     lab.append(inp, out);
     container.appendChild(lab);
     return inp;
@@ -398,8 +400,8 @@
     drawCurves();
 
     // (d) station map, loaded with the map bundle
-    const mp = el("div", { class: "panel map solo" });
-    const mctrl = el("div", { class: "controls" });
+    const mp = el("div", { class: "panel map" });
+    const mctrl = el("div", { class: "controls panel-ctrl" });
     const mplot = el("div", { class: "plot" });
     mp.append(mctrl, mplot);
     mp.style.gridColumn = "1 / -1";
@@ -428,12 +430,16 @@
         const tr = [coastTrace(), {
           type: "scattergl", mode: "markers", x: SM.lon, y: SM.lat,
           marker: { size: 4, color: vals, colorscale: m.cs, reversescale: !!m.rev, cmin: lo, cmax: hi,
-                    colorbar: { thickness: 10, len: 0.8, title: { text: m.unit, side: "right" } } },
+                    colorbar: { thickness: 10, len: 0.82, x: 1, xanchor: "left", xpad: 8, outlinewidth: 0,
+                                tickfont: { size: 10 }, title: { text: m.unit || p("unit-ssr"), side: "top",
+                                font: { size: 11 } } } },
           hovertemplate: p("hover-map", { metric: m.label, unit: m.unit }) }];
         const lay = mapLayout(`<b>d</b>  ${p("title-d", { metric: m.label, lead: SM.leads[li] })}`);
         lay.yaxis.range = [-60, 85];
-        lay.margin.r = 80;
-        lay.height = Math.round((mplot.clientWidth || 800) * 0.4) + 50;
+        lay.margin.r = 70;
+        // height that fits the 360 x 145 degree map exactly, so no empty band above or below it
+        const w = (mplot.clientWidth || 800) - lay.margin.l - lay.margin.r;
+        lay.height = Math.round(w * 145 / 360) + lay.margin.t + lay.margin.b;
         react(mplot, tr, lay);
       }
       draw();
@@ -519,35 +525,47 @@
       const G = M.grid;
       mplots.innerHTML = "";
       const divs = [0, 1, 2].map(() => { const d = el("div", { class: "plot" }); mplots.appendChild(d); return d; });
-      let mv = "t2m", encLead = 0, fcLead = 1;
+      let mv = "t2m", lead = 1;
       const gv = group(mctrl, h("group-variable"));
       const vsel = el("select");
       V.forEach((v) => vsel.appendChild(el("option", { value: v }, disp(v))));
       vsel.addEventListener("change", () => { mv = vsel.value; draw(); });
       gv.appendChild(vsel);
-      slider(group(mctrl, ""), h("slider-encoder-lead"), 0, 10, 0, (x) => { encLead = x; draw(); }, (x) => tPage("days-short", { n: x }));
-      slider(group(mctrl, ""), h("slider-dropout-lead"), 1, 10, 1, (x) => { fcLead = x; draw(); }, (x) => tPage("days-short", { n: x }));
+      slider(group(mctrl, ""), h("slider-map-lead"), 0, 10, lead, (x) => { lead = x; draw(); }, (x) => tPage("days-short", { n: x }));
       const shape = [G.lat.length, G.lon.length];
       const scales = { t2m: "YlOrRd", t850: "Hot", u10: "YlGnBu", v10: "YlGnBu", z500: "Blues", mslp: "Purples" };
+      const CB_H = 9, CB_LEN = 0.7, CB_Y = -0.03;   // horizontal colour bar: px, plot fraction, paper y
       function one(div, q, t, cs, unit, rev) {
+        if (!q) {   // dropout acts only in the processor: no dropout map at the analysis (lead 0)
+          const lay = mapLayout(t);
+          lay.margin.b = 52;
+          lay.height = Math.round((div.clientWidth || 300) * 0.5) + 90;
+          lay.annotations = [{ xref: "paper", yref: "paper", x: 0.5, y: 0.5, text: p("no-dropout-at-0"),
+                               showarrow: false, font: { size: 11, color: T.muted } }];
+          react(div, [], lay);
+          return;
+        }
         const flat = decode(q);
         const [lo, hi] = robust(flat);
         const tr = [{ type: "heatmap", x: G.lon, y: G.lat, z: to2d(flat, shape), zmin: lo, zmax: hi,
                       colorscale: cs, reversescale: !!rev, zsmooth: false,
-                      colorbar: { thickness: 9, len: 0.75, orientation: "h", y: -0.02, yanchor: "top",
-                                  title: { text: unit, side: "right" }, tickfont: { size: 9 } },
+                      colorbar: { thickness: CB_H, len: CB_LEN, orientation: "h", x: 0.5, xanchor: "center",
+                                  y: CB_Y, yanchor: "top", ypad: 0, outlinewidth: 0, tickfont: { size: 9 } },
                       hovertemplate: p("hover-map", { unit }) },
                     coastTrace()];
         const lay = mapLayout(t);
         lay.margin.b = 52;
+        lay.annotations = [{ xref: "paper", yref: "paper", x: 0.5 + CB_LEN / 2, xanchor: "left", xshift: 6,
+                             y: CB_Y, yanchor: "middle", yshift: -CB_H / 2, text: unit, showarrow: false,
+                             font: { size: 11, color: T.ink } }];
         lay.height = Math.round((div.clientWidth || 300) * 0.5) + 90;
         react(div, tr, lay);
       }
       function draw() {
         const m = G.maps[mv], u = D().meta.units[mv];
-        one(divs[0], m.enc[encLead], `<b>c</b>  ${p("title-c-encoder", { var: disp(mv), lead: encLead })}`, scales[mv], u, true);
-        one(divs[1], m.drop[fcLead], p("title-c-dropout", { var: disp(mv), lead: fcLead }), scales[mv], u, true);
-        one(divs[2], m.rho[fcLead], p("title-c-rho", { lead: fcLead }), "Viridis", p("rho-unit"), false);
+        one(divs[0], m.enc[lead], `<b>c</b>  ${p("title-c-encoder", { var: disp(mv), lead })}`, scales[mv], u, true);
+        one(divs[1], m.drop[lead], p("title-c-dropout", { var: disp(mv), lead }), scales[mv], u, true);
+        one(divs[2], m.rho[lead], p("title-c-rho", { lead }), "Viridis", p("rho-unit"), false);
       }
       draw();
     });
@@ -735,7 +753,7 @@
     const C = { enc: "#1f77b4", drop: "#d62728", tot: "#2ca02c" };
     const wrap = el("div", { class: "method-b" });
     host.appendChild(wrap);
-    const ctrl = el("div", { class: "controls" });
+    const ctrl = el("div", { class: "controls one-line" });
     wrap.appendChild(ctrl);
     const st = { M: 7, N: 7, se: 6, sd: 10, lead: 1 };   // se 0.6: the 7 analyses stay apart, encoder share 27% at 1 d
     let seed = 11;
