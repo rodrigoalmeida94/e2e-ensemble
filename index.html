@@ -367,11 +367,11 @@
       <div class="fig-static" hidden><img loading="lazy" src="figures/fig_methodology_slim_v2.png"
            alt="Architecture of the E2E ensemble: noise at the encoder, MC dropout in the processor,
              deterministic decoder, and the nested 7 by 7 ensemble."></div>
-      <figcaption><strong>a</strong>, The pipeline: learned noise <b>a</b> enters at the
+      <figcaption><strong>a</strong> The pipeline: learned noise <b>a</b> enters at the
         <span class="enc">encoder</span>, Monte Carlo dropout masks ω perturb the
         <span class="drop">processor</span>, and the decoder stays deterministic, so each random source
         belongs to exactly one component. Click a component for details, or pick a training stage to see
-        which components it trains and against which target. <strong>b</strong>, The nested ensemble
+        which components it trains and against which target. <strong>b</strong> The nested ensemble
         (schematic simulation of the 7 × 7 design): each of the 7 encoder draws shifts the analysis
         and fans the forecast into a group; 7 dropout rollouts, with masks redrawn at every step, scatter
         around the group's mean. Change the two noise levels, hover a group to highlight it and move the
@@ -479,12 +479,12 @@
 
     <!-- ── results ────────────────────────────────────────────── -->
     <h2 id="results">Better mean forecasts, more decision value</h2>
-    <p class="key">The ensemble mean is <b>11 % more accurate</b> than deterministic Aardvark, the ensemble
+    <p class="key">The ensemble mean is <b>11 % more accurate</b> than the deterministic Aardvark, the ensemble
       adds decision value for extremes at every lead, and it is close to calibrated without any
       post-processing.</p>
     <figure class="fig interactive wide" id="fig-skill" data-fig="skill">
       <div class="fig-head">
-        <span class="fig-title">Figure 2 | Skill and calibration on the global grid.</span>
+        <span class="fig-title">Figure 2 | Skill and calibration on the grid.</span>
         <div class="fig-tabs">
           <button class="on" data-view="live">Interactive</button>
           <button data-view="static">Published</button>
@@ -492,22 +492,22 @@
       </div>
       <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
       <div class="fig-static" hidden><img loading="lazy" src="figures/nature_e2e_skill_calibration_v2.png" alt="Published Figure: skill and calibration"></div>
-      <figcaption><strong>a</strong>, Change in ensemble-mean RMSE relative to Aardvark per variable
-        (thick line: mean; hover for absolute values). <strong>b</strong>, Difference in maximum relative
+      <figcaption><strong>a</strong> Change in ensemble-mean RMSE relative to Aardvark per variable. 
+        <strong>b</strong> Difference in maximum relative
         economic value (REV) between the ensemble and Aardvark for events above the 90th or below the
-        10th climatological percentile. <strong>c</strong>, CRPS of the ensemble relative to the
-        operational IFS ENS (positive = IFS better). <strong>d</strong>, Spread–skill ratio; switch
-        between the variable mean, single variables and the two branches. Shaded bands: 95 %
-        moving-block bootstrap intervals over initializations; hollow markers: difference to the
-        reference not significant at the 5 % level (Diebold–Mariano). Lead 0 is the encoder analysis.
+        10th climatological percentile. <strong>c</strong> CRPS of the E2E ensemble relative to the
+        operational IFS ENS (positive = IFS better). <strong>d</strong> Spread–skill ratio:
+        switch between variable mean, single variables and the two branches. Shaded bands: 95 %
+        confidence intervals; hollow markers: difference to the
+        reference not significant at the 5 % level. Lead 0 is the encoder analysis.
         <a href="figures/nature_e2e_skill_calibration_v2.pdf">[PDF]</a></figcaption>
       <template class="ui-text" data-scope="skill">
         <!-- Figure 2 labels.
              {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
         <span data-key="group-variables">Variables</span>
         <span data-key="group-events">Events</span>
-        <span data-key="events-above">Above 90th</span>
-        <span data-key="events-below">Below 10th</span>
+        <span data-key="events-above">Above 90th pct.</span>
+        <span data-key="events-below">Below 10th pct.</span>
         <span data-key="group-show">Show</span>
         <span data-key="show-mean">Variable mean</span>
         <span data-key="show-vars">Per variable</span>
@@ -552,24 +552,22 @@
 
     <details class="more">
       <summary>More detail</summary>
-      <p>Verified against ERA5<sup class="cite"><a href="#ref-6">6</a></sup> over the 337 initializations of
-        the held-out year 2018, the ensemble
-      mean beats deterministic Aardvark for all six headline variables at every lead time: the RMSE
-      drops by 8 % at day 1, 14 % at day 10 and 11 % on average, already 14 % at the analysis itself
-        (Fig. 2a). The gain comes from averaging sharp, CRPS-trained members, so the probabilistic
-      output comes on top of deterministic skill rather than at its expense.</p>
-      <p>For decisions the advantage is larger. For events beyond the local 10th and 90th
+      <p>Verified against ERA5<sup class="cite"><a href="#ref-6">6</a></sup> over the initializations of
+        the held-out year 2018, the E2E ensemble
+      mean beats the deterministic Aardvark for all six headline variables at every lead time: the RMSE
+      drops by 8% at day 1, 14% at day 10 and 11% on average, already 14% at the analysis itself
+        (Fig. 2a).</p>
+      <p>For decision making the advantage is larger. For events beyond the 10th and 90th
       climatological percentiles, the ensemble's peak relative economic
         value<sup class="cite"><a href="#ref-7">7</a></sup> exceeds the
       deterministic forecast's by 0.15 at analysis time and 0.17 to 0.31 at forecast leads; by day
-      10 the ensemble still holds 0.32 of a perfect forecast's value against 0.07 (Fig. 2b). The
-      operational IFS ensemble remains ahead, by 71 % in CRPS at day 1 narrowing to 9 to 17 % at
+      10 the ensemble still holds 0.32 of a perfect forecast's value against 0.07 for Aardvark (Fig. 2b). The
+      operational IFS ensemble remains ahead, by 71% in CRPS at day 1 narrowing to 9 to 17% at
       day 10 (Fig. 2c), most for the mass fields that operational systems constrain with aircraft,
-      radio-occultation and radiosonde data the encoder barely sees.</p>
-      <p>The ensemble is close to calibrated without any post-processing: its spread–skill ratio is
+      radio-occultation and radiosonde data the encoder has no access to.</p>
+      <p>The E2E ensemble is close to calibrated without any post-processing: its spread–skill ratio is
       1.03 at day 1 and drifts slowly to 0.93 at day 10, whereas IFS ENS starts over-dispersive
-        (Fig. 2d). The analysis ensemble at lead 0 is under-dispersive (0.60); once the dropout branch
-      is active, that deficit is not carried through the rollout.</p>
+        (Fig. 2d).</p>
     </details>
 
     <h2 id="stations">Station forecasts at least as good as Aardvark</h2>
@@ -585,11 +583,11 @@
       </div>
       <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
       <div class="fig-static" hidden><img loading="lazy" src="figures/nature_station_verification_v2.png" alt="Published Figure: station verification"></div>
-      <figcaption><strong>a</strong>, Ensemble-mean RMSE of the E2E ensemble (green, 95 % band) and RMSE
-        of Aardvark (grey) for the selected variable. <strong>b</strong>, Spread of the
+      <figcaption><strong>a</strong> Ensemble-mean RMSE of the E2E ensemble and RMSE
+        of Aardvark for the selected variable. <strong>b</strong> Spread of the
         <span class="enc">encoder</span> and <span class="drop">dropout</span> branches and the
-        <span class="tot">total</span>; variances add, spreads do not. <strong>c</strong>, Station
-        spread–skill ratio for both variables. <strong>d</strong>, Per-station scores for 2-m
+        <span class="tot">total</span>. <strong>c</strong> Station
+        spread–skill ratio for both variables. <strong>d</strong> Per-station scores for 2-m
         temperature; pick the metric and lead time, hover for values.
         <a href="figures/nature_station_verification_v2.pdf">[PDF]</a></figcaption>
       <template class="ui-text" data-scope="stations">
@@ -648,15 +646,14 @@
       </div>
       <div class="fig-live"><div class="fig-loading">Loading interactive figure…</div></div>
       <div class="fig-static" hidden><img loading="lazy" src="figures/nature_e2e_decomposition_v2.png" alt="Published Figure: variance decomposition"></div>
-      <figcaption><strong>a</strong>, Uncertainty budget: encoder and dropout variance stacked, normalized
-        by the day-10 total of each variable. <strong>b</strong>, Observation denial: relative change of
-        the encoder, dropout and total variance when one stream is withheld (variable mean, 24 paired
-        initializations, 95 % bands, hollow = not significant). <strong>c</strong>, Maps of the encoder
+      <figcaption><strong>a</strong> Uncertainty budget: encoder and dropout variance stacked, normalized
+        by the day-10 total of each variable. <strong>b</strong> Observation denial: relative change of
+        the encoder, dropout and total variance when one stream is withheld. <strong>c</strong> Maps of the encoder
         spread, the dropout spread and the dropout fraction ρ<sub>drop</sub> =
         U<sub>drop</sub>/(U<sub>enc</sub>+U<sub>drop</sub>) for any variable and lead time; color
         scales span the 2nd to 98th percentile of each map. Lead 0 is the analysis, where all spread
-        is encoder spread. The rectilinear texture in the ρ map reflects the different patch sizes of the
-        encoder and processor transformers.
+        is encoder spread. The rectilinear texture in the map reflects the different patch sizes of the
+        encoder and processor.
         <a href="figures/nature_e2e_decomposition_v2.pdf">[PDF]</a></figcaption>
       <template class="ui-text" data-scope="decomposition">
         <!-- Figure 4 labels.
@@ -707,34 +704,33 @@
 
     <details class="more">
       <summary>More detail</summary>
-      <p>The decomposition behaves the way the two branches were designed to. The total variance grows
+      <p>The decomposition behaves the way the two branches were designed for. The total variance grows
       4.5-fold (T2M) to 27-fold (Z500) from day 1 to day 10, but the encoder component grows far less:
-      its share falls from all of the variance at the analysis to about a seventh at day 1 and 4 % at
-      day 10 (Fig. 4a). Model uncertainty accumulates along the rollout, as in numerical weather
+      its share falls from all of the variance at the analysis to about a seventh at day 1 and 4% at
+      day 10 (Fig. 4a). Dropout uncertainty accumulates along the rollout, as in numerical weather
       prediction, but it dominates earlier than the NWP intuition would suggest.</p>
       <p>A mechanistic test in the style of observing-system
         experiments<sup class="cite"><a href="#ref-9">9</a></sup> supports reading the encoder
       branch as observation-driven. Withholding a single stream at encoding time and re-running the
       ensemble mainly moves the encoder component: denying the IASI sounder raises it by 66 to 84 % at
       days 1 to 4 and still by 42 % at day 10, while the dropout component changes by at most 10 %
-        (Fig. 4b). Denying the radiosondes leaves every component within about 1 %. Pick any of the
-      nine streams in the figure.</p>
+        (Fig. 4b). Denying the radiosondes leaves every component within about 1 %.</p>
       <p>Spatially, the encoder spread at analysis time is largest where assimilation is hard:
       high-latitude land, sea-ice margins and steep orography. The day-1 dropout spread follows the
       storm tracks and high-latitude land (Fig. 4c).</p>
     </details>
-    <p class="callout"><strong>A lower bound, not a recovery.</strong> The split is an attribution to
-      model components. Because the processor was trained on stochastic analyses, part of its dropout
+    <p class="callout"><strong>An approximate lower bound, not an uncertainty type recovery.</strong> The uncertainty split is an attribution to
+      model components, which can approximate observation and model uncertainty sources. Because the processor was trained on stochastic analyses, part of its dropout
       spread can absorb analysis uncertainty: a control processor trained on deterministic analyses
       raises the day-1 encoder share from 0.14 to 0.25, with the two agreeing within 0.02 from day 5.
       The encoder share is therefore best read as a lower bound on the observation contribution.</p>
 
     <!-- ── discussion ─────────────────────────────────────────── -->
     <h2 id="discussion">What it means</h2>
-    <p><strong>Cheap uncertainty, no loss of skill.</strong> A few days of finetuning on top of a
-      pretrained deterministic model are enough: the probabilistic uplift improves the mean forecast,
+    <p><strong>Relatively cheap uncertainty, no loss of skill.</strong> Finetuning on top of a
+      pretrained deterministic model is sufficient: the probabilistic uplift improves the mean forecast,
       starting with the analysis state.</p>
-    <p><strong>Uncertainty with an address.</strong> A single noise
+    <p><strong>Uncertainty with a source.</strong> A single noise
       source<sup class="cite"><a href="#ref-3">3</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-10">10</a></sup>
       can be tuned to a calibrated
       total spread, but it only says how uncertain a forecast is, not why. Splitting the spread by
@@ -743,7 +739,7 @@
     <p><strong>Observing-network questions at inference cost.</strong> Where a classical denial study
       reruns a full assimilation and forecast cycle, here withholding a stream means re-encoding and
       re-running the ensemble, a few hours on one GPU. Questions such as “which stream's loss would
-      most inflate day-3 uncertainty?” become routine, a step toward observation-driven digital twins
+      most inflate day-3 uncertainty?” become cheaper to answer: a step toward observation-driven digital twins
       of the atmosphere.</p>
     <p><strong>Limitations.</strong> The decoder is deterministic (station forecasts are mildly
       under-dispersive), the dropout rate is fixed rather than learned, verification covers one test
@@ -762,13 +758,11 @@
       (7 noise members) and processor (dropout active, leads 1 to 10 in sequence) are finetuned with a
       fair CRPS, about 65 A100-hours for a full chain; the chain is then finetuned end-to-end against
       either the gridded or the station target (about 100 B200-hours each). The figures show the
-      gridded-objective system on the grid and the station-objective systems at stations.</p>
+      gridded-objective system on the grid and the station-objective systems at stations. No additional data or training optimizations were performed.</p>
     <p><strong>Verification.</strong> WeatherBench 2<sup class="cite"><a href="#ref-11">11</a></sup> protocol
       on the 1.5° grid for T2M, T850, U10, V10,
       Z500 and MSLP; fair CRPS; unbiased spread–skill ratio; relative economic value for 10th/90th
-      percentile events. Scores are aggregated per initialization; confidence intervals come from a
-      circular moving-block bootstrap and paired differences are tested with Diebold–Mariano at the
-      5 % level.</p>
+      percentile events. Scores are aggregated per initialization.</p>
     <p><strong>Observation denial.</strong> A stream is withheld by zeroing its gridded encoder
       embedding, which is what the encoder sees wherever a stream has no data. Baseline and denial
       share all random draws per initialization, so changes are paired.</p>
