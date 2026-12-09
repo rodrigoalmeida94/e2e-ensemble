@@ -15,6 +15,8 @@
   // "clean": a calm banner with a realistic globe, one beat at a time (default);
   // "illustrative": the busier scene with orbits, particles, ship and balloon.
   const STYLE = "clean";
+  // reader-facing text of the banner is in index.html (js/text.js): h = HTML, t = plain text
+  const [h, , t] = window.UIText ? UIText.scope("abstract") : [(k) => k, null, (k) => k];
   const CYCLE = 18.3;         // seconds per loop; the IASI orbit and the denial share it
   const DENY = [0.6, 0.66, 0.92, 0.98];   // fractions of the cycle: fade out, gone, back
   const ENC_SHARE = [0.15, 0.25];         // encoder share of the bar: normal, IASI withheld (illustrative style)
@@ -497,7 +499,7 @@
           <line x1="${dayX(0)}" x2="${dayX(10)}" y1="${Y + 80}" y2="${Y + 80}"/>
           ${Array.from({ length: 11 }, (_, d) => `<line x1="${dayX(d)}" x2="${dayX(d)}" y1="${Y + 80}" y2="${Y + (d % 5 && d !== 1 ? 83 : 85)}"/>`).join("")}
           ${[0, 1, 5, 10].map((d) => `<text x="${dayX(d)}" y="${Y + 99}" text-anchor="middle" class="vac-small">${d}</text>`).join("")}
-          <text x="${dayX(5)}" y="${Y + 118}" text-anchor="middle" class="vac-small">Days (0 = analysis)</text></g>`
+          <text x="${dayX(5)}" y="${Y + 118}" text-anchor="middle" class="vac-small">${h("axis-days")}</text></g>`
       + initDots(R1) + initDots(R2) + cursor;
 
     // the ensemble flows into the bar: one dot from the end of every other rollout, each landing at
@@ -640,7 +642,7 @@
       return tl("opacity", pts);
     };
     const label = (x, text, cls, k) =>
-      `<text x="${x}" y="34" text-anchor="middle" class="vac-stage ${cls}" opacity="${k ? DIM : 1}">${stageAnim(k)}${text}</text>`;
+      `<text x="${x}" y="34" text-anchor="middle" class="vac-stage ${cls}" opacity="${k ? DIM : 1}">${stageAnim(k)}${h(text)}</text>`;
     const procWave = (run, depart, hollow) => run.means.map((m, i) => {
       const [x0, y0] = memberAt(i), [x2, y2] = m[0];
       const t0 = depart + 0.03 * i, t1 = run.arrive[i];
@@ -698,7 +700,7 @@
     spins.forEach(([a, b], k) => { const base = 720 * k; rot.push([a, base], [b, base + 720]); });
     rot.push([B.end, 1440]);
     const loopArrow = `<g class="vac-loop" transform="translate(${LA.x} ${LA.y})">
-        <title>Applied once per day, 10 times</title>
+        <title>${h("loop-title")}</title>
         <g><animateTransform attributeName="transform" type="rotate" dur="${CYCLE}s" repeatCount="indefinite"
             values="${[...rot, [CYCLE, 1440]].map((q) => q[1]).join(";")}" keyTimes="${[...rot, [CYCLE, 1440]].map((q) => +(q[0] / CYCLE).toFixed(4)).join(";")}"/>
           <path d="M ${LA.r} 0 A ${LA.r} ${LA.r} 0 1 1 ${arrowAt(LA.r, -0.75).end}" fill="none"/>
@@ -706,8 +708,8 @@
     const procBox = `
       <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="15" class="vac-box" stroke="#d62728" data-z="proc"/>
       ${lanes}
-      <text x="${proc.x + proc.w / 2}" y="${PB.y + PB.h - 31}" text-anchor="middle" class="vac-box-title" fill="#d62728">Processor</text>
-      <text x="${proc.x + proc.w / 2 - 9}" y="${PB.y + PB.h - 12}" text-anchor="middle" class="vac-box-sub">MC dropout</text>
+      <text x="${proc.x + proc.w / 2}" y="${PB.y + PB.h - 31}" text-anchor="middle" class="vac-box-title" fill="#d62728">${h("box-processor")}</text>
+      <text x="${proc.x + proc.w / 2 - 9}" y="${PB.y + PB.h - 12}" text-anchor="middle" class="vac-box-sub">${h("box-processor-sub")}</text>
       ${loopArrow}`;
 
     const box = (b, color, title, sub, z) => `
@@ -733,7 +735,7 @@
         <path d="M${rx} ${my} H${px}" class="vac-link"/>
         <g data-z="tiles">${layers}</g></g>`;
     }).join("") + `<text x="${cube.x + cube.w / 2}" y="${memberY(6) + cube.h / 2 + 22}" text-anchor="middle"
-        class="vac-small" opacity="0" data-z="tiles">${tl("opacity", [[B.tiles + 0.3, 0], [B.tiles + 0.6, 1], [B.reset, 1], [B.end, 0]])}7 members</text>`;
+        class="vac-small" opacity="0" data-z="tiles">${tl("opacity", [[B.tiles + 0.3, 0], [B.tiles + 0.6, 1], [B.reset, 1], [B.end, 0]])}${h("members")}</text>`;
     const encH = (f) => (bar.h * f).toFixed(1), encY = (f) => (bar.y + bar.h * (1 - f)).toFixed(1);
     const LY = G.cy + G.r + 47;   // legend rows under the globe (below the satellite tags): every stream by name
     // the stream legend: four rows, each centred on the globe by runOrbits once the text is measured;
@@ -756,16 +758,16 @@
     };
     const legend = `
       <g class="vac-legend" id="vac-legend" data-z="obs">
-        ${row(0, [item('<circle cy="-5" r="3.5" class="vac-st"/>', "HadISD stations"),
-                  item('<g transform="translate(0 1)" class="vac-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>', "IGRA radiosondes")])}
-        ${row(1, [item('<path transform="translate(0 -5)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="vac-ship"/>', "ICOADS ships &amp; buoys"),
-                  item('<line x1="-5" x2="5" y1="-5" y2="-5" class="vac-geo"/>', "GridSat")])}
+        ${row(0, [item('<circle cy="-5" r="3.5" class="vac-st"/>', h("legend-hadisd")),
+                  item('<g transform="translate(0 1)" class="vac-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>', h("legend-igra"))])}
+        ${row(1, [item('<path transform="translate(0 -5)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="vac-ship"/>', h("legend-icoads")),
+                  item('<line x1="-5" x2="5" y1="-5" y2="-5" class="vac-geo"/>', h("legend-gridsat"))])}
         ${SATS.map((s0, i) => row(2 + i, [satRow(s0)])).join("")}
       </g>`;
 
     return `
 <svg viewBox="${-PAD} ${-PAD} ${W + 2 * PAD} ${H + 2 * PAD}" class="va-svg vac" role="img"
-     aria-label="Visual abstract: the nine observation streams at their real locations and orbits (HadISD stations, IGRA radiosondes, ICOADS ships and buoys, IASI, ASCAT, AMSU-A, MHS and HIRS on MetOp, AMSU-A, AMSU-B and HIRS on NOAA polar orbiters, GridSat from geostationary satellites) enter a stochastic encoder that produces seven noisy analyses; a processor with Monte Carlo dropout rolls them out into a widening ensemble; a bar splits the spread into an observation share and a model share, and withholding IASI grows only the observation share.">
+     aria-label="${h("aria-banner")}">
   <defs>
     <radialGradient id="vac-light" cx="0.34" cy="0.3" r="0.75">
       <stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
@@ -780,10 +782,10 @@
     </g>
   </defs>
 
-  ${label(G.cx, "Nine observation streams", "", 0)}
-  ${label(enc.x + enc.w / 2 + 52, "Ensemble analysis", "enc", 1)}
-  ${label((proc.x + fanX[1]) / 2, "Dropout rollouts", "drop", 2)}
-  ${label(bar.x + 76, "Spread by source", "", 3)}
+  ${label(G.cx, "stage-streams", "", 0)}
+  ${label(enc.x + enc.w / 2 + 52, "stage-analysis", "enc", 1)}
+  ${label((proc.x + fanX[1]) / 2, "stage-rollouts", "drop", 2)}
+  ${label(bar.x + 76, "stage-spread", "", 3)}
 
   <path d="M${G.cx + G.r + 46} ${Y} H${bar.x - 12}" class="vac-line"/>
 
@@ -804,7 +806,7 @@
 
   <!-- beats: observations into the encoder, analyses to the processor, ensemble to the bar -->
   ${obsFlow}
-  ${box(enc, "#1f77b4", "Encoder", "Learned noise", "enc")}
+  ${box(enc, "#1f77b4", h("box-encoder"), h("box-encoder-sub"), "enc")}
   ${pulse(enc, "#1f77b4", [B.enc + 0.1, B.reEnc + 0.1])}
   ${tileStack}
   ${procBox}
@@ -825,10 +827,10 @@
       ${["y1", "y2"].map((a) => tl(a, [[0, encY(e0)], [B.d5, encY(e0)], [B.d5 + 0.6, encY(LD[5].e0)], [B.d10, encY(LD[5].e0)],
           [B.d10 + 0.6, encY(LD[10].e0)], [B.end, encY(LD[10].e0)]])).join("")}
       ${tl("opacity", [[0, 0], [B.denyHit + 0.4, 0], [B.denyHit + 0.7, 1], [B.reset, 1], [B.end, 0]])}</line>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + 18}" class="vac-lab" fill="#d62728">Dropout branch</text>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + 37}" class="vac-small">(≈ model)</text>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 21}" class="vac-lab" fill="#1f77b4">Encoder branch</text>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 2}" class="vac-small">(≈ observations)</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + 18}" class="vac-lab" fill="#d62728">${h("bar-dropout")}</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + 37}" class="vac-small">${h("bar-dropout-sub")}</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 21}" class="vac-lab" fill="#1f77b4">${h("bar-encoder")}</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 2}" class="vac-small">${h("bar-encoder-sub")}</text>
     ${DAYS.map((d, k) => {
       // each day's label and IASI change shows from its step until the next one
       const on = [0, B.d5, B.d10][k], off = [B.d5, B.d10, B.reset][k];
@@ -839,11 +841,11 @@
                                          : k === 2 ? [[0, 0], [on - 0.15, 0], [on + 0.15, 1], [B.reset, 1], [B.end, 0]]
                                                    : [[0, 0], [on - 0.15, 0], [on + 0.15, 1], [off - 0.15, 1], [off + 0.15, 0]]);
       return `<text x="${bar.x + bar.w / 2}" y="${bar.y + bar.h + 22}" text-anchor="middle" class="vac-small vac-day"
-          opacity="${k === 0 ? 1 : 0}">${vis()}Day ${d}</text>
-        <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 52}" class="vac-deny" opacity="0">${dvis}+${pct(LD[d].d)} %</text>`;
+          opacity="${k === 0 ? 1 : 0}">${vis()}${h("bar-day", { n: d })}</text>
+        <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 52}" class="vac-deny" opacity="0">${dvis}${h("bar-increase", { pct: pct(LD[d].d) })}</text>`;
     }).join("")}
     <g opacity="0">${tl("opacity", [[B.denyHit + 0.1, 0], [B.denyHit + 0.5, 1], [B.reset, 1], [B.end, 0]])}
-      <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 72}" class="vac-small">IASI withheld</text></g>
+      <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 72}" class="vac-small">${h("bar-withheld")}</text></g>
   </g>
   ${denyRing}
   ${hoverZones({ LD })}
@@ -1109,8 +1111,8 @@
       if (!ctl) return;
       ctl.classList.toggle("paused", userPaused);
       const play = ctl.querySelector('[data-act="play"]');
-      play.setAttribute("aria-label", userPaused ? "Play animation" : "Pause animation");
-      play.dataset.tip = userPaused ? "Play" : "Pause";
+      play.setAttribute("aria-label", t(userPaused ? "play-aria" : "pause-aria"));
+      play.dataset.tip = t(userPaused ? "play-tip" : "pause-tip");
     };
     if (userPaused) svgEl.setCurrentTime(REST);
     sync();

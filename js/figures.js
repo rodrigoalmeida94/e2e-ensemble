@@ -8,13 +8,15 @@
   "use strict";
 
   const D = () => window.FIGDATA;
+  // all reader-facing text comes from index.html (js/text.js): h = HTML, p = Plotly string, t = plain text
+  const [hPage, pPage, tPage] = UIText.scope("page");
   const SANS = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
   const CFG = { displaylogo: false, responsive: true,
                 modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"],
                 toImageButtonOptions: { format: "svg", scale: 1 } };
   const MARKERS = { o: "circle", s: "square", D: "diamond", "^": "triangle-up",
                     v: "triangle-down", P: "cross", X: "x" };
-  const LEAD_TITLE = "Lead time (days)";
+  const LEAD_TITLE = () => pPage("lead-time-axis");
   // Plot colours follow the page theme (<html data-theme>, set by js/theme.js). T is reassigned on a
   // theme switch and every figure already built is redrawn (see redrawForTheme).
   const THEMES = {
@@ -63,7 +65,7 @@
       hovermode: "x unified",
       hoverlabel: { font: { family: SANS, size: 11, color: T.ink }, bgcolor: T.bg, bordercolor: T.legendLine },
       showlegend: false,
-      xaxis: { title: { text: LEAD_TITLE, standoff: 6 }, dtick: 2, zeroline: false,
+      xaxis: { title: { text: LEAD_TITLE(), standoff: 6 }, dtick: 2, zeroline: false,
                gridcolor: T.grid, linecolor: T.axis, ticks: "outside", ticklen: 3 },
       yaxis: { gridcolor: T.grid, linecolor: T.axis, zeroline: false, ticks: "outside", ticklen: 3 },
     }, extra);
@@ -230,21 +232,22 @@
   // ═══════════════════════════════════════════════════════════════════════════
   function figSkill(host) {
     const S = D().skill, V = D().meta.vars;
+    const [h, p] = UIText.scope("skill");
     const ctrl = el("div", { class: "controls" });
     host.appendChild(ctrl);
     const [pa, pb, pc, pd] = panelGrid(host, 4, 2);
     let vars = new Set(V), tail = "above", ssrMode = "mean";
 
-    const g1 = group(ctrl, "Variables");
+    const g1 = group(ctrl, h("group-variables"));
     chips(g1, V.map((v) => ({ key: v, label: disp(v), color: varColor(v) })), (s) => { vars = s; draw(); });
     const noteA = panelNote(pa);
-    const g2 = group(panelCtrl(pb), "Events");
-    segmented(g2, [{ key: "above", label: "Above 90th" }, { key: "below", label: "Below 10th" }],
+    const g2 = group(panelCtrl(pb), h("group-events"));
+    segmented(g2, [{ key: "above", label: h("events-above") }, { key: "below", label: h("events-below") }],
               (k) => { tail = k; draw(); });
     const noteC = panelNote(pc);
-    const g3 = group(panelCtrl(pd), "Show");
-    segmented(g3, [{ key: "mean", label: "Variable mean" }, { key: "vars", label: "Per variable" },
-                   { key: "branches", label: "Branches" }], (k) => { ssrMode = k; draw(); });
+    const g3 = group(panelCtrl(pd), h("group-show"));
+    segmented(g3, [{ key: "mean", label: h("show-mean") }, { key: "vars", label: h("show-vars") },
+                   { key: "branches", label: h("show-branches") }], (k) => { ssrMode = k; draw(); });
 
     const meanOf = (getter, sel) => {
       const arrs = [...sel].map(getter);
@@ -259,9 +262,9 @@
       // takeaways for the panels without controls, for the selected variables
       const sigs = sel.flatMap((v) => S.rmse[v].sig || []), better = sel.flatMap((v) =>
         S.rmse[v].y.map((y, i) => y < 0 && (S.rmse[v].sig ? S.rmse[v].sig[i] : true)));
-      noteA.innerHTML = `<span><b>${better.filter(Boolean).length} of ${sigs.length || better.length}</b> variable–lead pairs significantly better than Aardvark</span>`;
+      noteA.innerHTML = `<span>${h("note-a", { better: better.filter(Boolean).length, total: sigs.length || better.length })}</span>`;
       const gap = meanOf((v) => S.crps_ifs[v].y, sel), i1 = Lf.indexOf(1), i10 = Lf.indexOf(10);
-      noteC.innerHTML = `<span>IFS ENS ahead by <b>${Math.round(gap[i1])} %</b> at day 1, <b>${Math.round(gap[i10])} %</b> at day 10</span>`;
+      noteC.innerHTML = `<span>${h("note-c", { day1: Math.round(gap[i1]), day10: Math.round(gap[i10]) })}</span>`;
       // (a) RMSE change
       let tr = [];
       sel.forEach((v) => {
@@ -269,16 +272,16 @@
         tr.push(...band(L, d.lo, d.hi, varColor(v), v));
         tr.push(sigLine(L, d.y, d.sig, varColor(v), varSymbol(v), disp(v), {
           customdata: L.map((_, i) => [a.ens[i], a.det[i]]),
-          hovertemplate: `${disp(v)}: %{y:.2f}% (%{customdata[0]:.2f} vs %{customdata[1]:.2f} ${u})<extra></extra>` }));
+          hovertemplate: p("hover-rmse", { var: disp(v), unit: u }) }));
       });
-      tr.push({ x: L, y: meanOf((v) => S.rmse[v].y, sel), name: "Mean", mode: "lines",
-                line: { color: T.ref, width: 3 }, hovertemplate: "Mean: %{y:.2f}%<extra></extra>" });
-      react(pa, tr, baseLayout({ title: title("RMSE vs Aardvark", "a"),
-        yaxis: { ...baseLayout().yaxis, title: { text: "RMSE change (%)", standoff: 4 }, ticksuffix: "" },
+      tr.push({ x: L, y: meanOf((v) => S.rmse[v].y, sel), name: p("mean"), mode: "lines",
+                line: { color: T.ref, width: 3 }, hovertemplate: p("hover-mean-pct") });
+      react(pa, tr, baseLayout({ title: title(p("title-a"), "a"),
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-a"), standoff: 4 }, ticksuffix: "" },
         shapes: [refLine(0)],
-        annotations: [{ xref: "paper", x: 1, y: 0, yanchor: "top", xanchor: "right", text: "Aardvark",
+        annotations: [{ xref: "paper", x: 1, y: 0, yanchor: "top", xanchor: "right", text: p("ref-aardvark"),
                         showarrow: false, font: { size: 10, color: T.muted } },
-                      { xref: "paper", yref: "paper", x: 0.02, y: 0.02, text: "↓ better", showarrow: false,
+                      { xref: "paper", yref: "paper", x: 0.02, y: 0.02, text: p("lower-better"), showarrow: false,
                         xanchor: "left", font: { size: 10, color: T.muted } }] }));
 
       // (b) REV difference
@@ -287,14 +290,14 @@
         const d = S.value[tail][v];
         tr.push(...band(L, d.lo, d.hi, varColor(v), v, 0.13));
         tr.push(sigLine(L, d.y, d.sig, varColor(v), varSymbol(v), disp(v),
-                        { hovertemplate: `${disp(v)}: %{y:.2f}<extra></extra>` }));
+                        { hovertemplate: p("hover-value", { var: disp(v) }) }));
       });
-      tr.push({ x: L, y: meanOf((v) => S.value[tail][v].y, sel), name: "Mean", mode: "lines",
-                line: { color: T.ref, width: 3 }, hovertemplate: "Mean: %{y:.2f}<extra></extra>" });
-      react(pb, tr, baseLayout({ title: title(`Decision value, ${tail === "above" ? "> 90th" : "< 10th"} pct.`, "b"),
-        yaxis: { ...baseLayout().yaxis, title: { text: "Max. REV change", standoff: 4 }, rangemode: "tozero" },
+      tr.push({ x: L, y: meanOf((v) => S.value[tail][v].y, sel), name: p("mean"), mode: "lines",
+                line: { color: T.ref, width: 3 }, hovertemplate: p("hover-mean") });
+      react(pb, tr, baseLayout({ title: title(p(tail === "above" ? "title-b-above" : "title-b-below"), "b"),
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-b"), standoff: 4 }, rangemode: "tozero" },
         shapes: [refLine(0)],
-        annotations: [{ xref: "paper", yref: "paper", x: 0.02, y: 0.98, text: "↑ better", showarrow: false,
+        annotations: [{ xref: "paper", yref: "paper", x: 0.02, y: 0.98, text: p("higher-better"), showarrow: false,
                         xanchor: "left", yanchor: "top", font: { size: 10, color: T.muted } }] }));
 
       // (c) CRPS vs IFS ENS
@@ -304,15 +307,15 @@
         tr.push(...band(Lf, d.lo, d.hi, varColor(v), v, 0.13));
         tr.push(sigLine(Lf, d.y, null, varColor(v), varSymbol(v), disp(v), {
           customdata: Lf.map((_, i) => [d.crps[i], d.ifs[i]]),
-          hovertemplate: `${disp(v)}: %{y:.2f}% (%{customdata[0]:.2f} vs %{customdata[1]:.2f})<extra></extra>` }));
+          hovertemplate: p("hover-crps", { var: disp(v) }) }));
       });
-      tr.push({ x: Lf, y: meanOf((v) => S.crps_ifs[v].y, sel), name: "Mean", mode: "lines",
-                line: { color: T.ref, width: 3 }, hovertemplate: "Mean: %{y:.2f}%<extra></extra>" });
-      react(pc, tr, baseLayout({ title: title("CRPS vs IFS ENS", "c"),
+      tr.push({ x: Lf, y: meanOf((v) => S.crps_ifs[v].y, sel), name: p("mean"), mode: "lines",
+                line: { color: T.ref, width: 3 }, hovertemplate: p("hover-mean-pct") });
+      react(pc, tr, baseLayout({ title: title(p("title-c"), "c"),
         xaxis: { ...baseLayout().xaxis, range: [-0.4, 10.4] },
-        yaxis: { ...baseLayout().yaxis, title: { text: "CRPS change (%)", standoff: 4 } },
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-c"), standoff: 4 } },
         shapes: [refLine(0)],
-        annotations: [{ xref: "paper", x: 1, y: 0, yanchor: "bottom", xanchor: "right", text: "IFS ENS",
+        annotations: [{ xref: "paper", x: 1, y: 0, yanchor: "bottom", xanchor: "right", text: p("ref-ifs"),
                         showarrow: false, font: { size: 10, color: T.muted } }] }));
 
       // (d) spread-skill ratio
@@ -323,32 +326,31 @@
         const e2e = m ? S.ssr.mean.spread : meanOf((v) => S.ssr.per_var[v].spread, sel);
         const ifs = m ? S.ssr.ifs.mean : meanOf((v) => S.ssr.ifs[v], sel);
         const ifsA = m ? S.ssr.ifs_an.mean : meanOf((v) => S.ssr.ifs_an[v], sel);
-        tr.push(sigLine(L, e2e, null, C.tot, "circle", "E2E ensemble", { line: { color: C.tot, width: 2.6 } }));
-        tr.push({ x: L, y: ifs, name: "IFS ENS", mode: "lines+markers", line: { color: T.ref, dash: "dot", width: 2 },
-                  marker: { symbol: "diamond", size: 6, color: T.ref }, hovertemplate: "IFS ENS: %{y:.2f}<extra></extra>" });
-        tr.push({ x: L, y: ifsA, name: "IFS ENS vs own analysis", mode: "lines",
-                  line: { color: T.ref, dash: "dashdot", width: 1.6 }, hovertemplate: "IFS vs analysis: %{y:.2f}<extra></extra>" });
+        tr.push(sigLine(L, e2e, null, C.tot, "circle", p("e2e"), { line: { color: C.tot, width: 2.6 } }));
+        tr.push({ x: L, y: ifs, name: p("ifs"), mode: "lines+markers", line: { color: T.ref, dash: "dot", width: 2 },
+                  marker: { symbol: "diamond", size: 6, color: T.ref }, hovertemplate: p("hover-ifs") });
+        tr.push({ x: L, y: ifsA, name: p("ifs-analysis"), mode: "lines",
+                  line: { color: T.ref, dash: "dashdot", width: 1.6 }, hovertemplate: p("hover-ifs-analysis") });
       } else if (ssrMode === "vars") {
         sel.forEach((v) => tr.push(sigLine(L, S.ssr.per_var[v].spread, null, varColor(v), varSymbol(v), disp(v),
-                                           { hovertemplate: `${disp(v)}: %{y:.2f}<extra></extra>` })));
+                                           { hovertemplate: p("hover-value", { var: disp(v) }) })));
       } else {
         const pick = (k) => (sel.length === V.length ? S.ssr.mean[k] : meanOf((v) => S.ssr.per_var[v][k], sel));
-        tr.push(sigLine(L, pick("spread"), null, C.tot, "circle", "Total"));
-        tr.push(sigLine(L, pick("dropout_spread"), null, C.drop, "triangle-up", "Dropout branch"));
-        tr.push(sigLine(L, pick("encoder_spread"), null, C.enc, "square", "Encoder branch"));
+        tr.push(sigLine(L, pick("spread"), null, C.tot, "circle", p("total")));
+        tr.push(sigLine(L, pick("dropout_spread"), null, C.drop, "triangle-up", p("dropout-branch")));
+        tr.push(sigLine(L, pick("encoder_spread"), null, C.enc, "square", p("encoder-branch")));
       }
-      react(pd, tr, baseLayout({ title: title("Calibration", "d"),
-        yaxis: { ...baseLayout().yaxis, title: { text: "Spread–skill ratio", standoff: 4 },
+      react(pd, tr, baseLayout({ title: title(p("title-d"), "d"),
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-d"), standoff: 4 },
                  range: ssrMode === "branches" ? [0, 1.6] : [0.4, 1.7] },
         showlegend: ssrMode !== "vars",
         legend: LEGEND_IN("tl"),
         shapes: [refLine(1)],
-        annotations: [{ xref: "paper", x: 1, y: 1, yanchor: "bottom", xanchor: "right", text: "1 = calibrated",
+        annotations: [{ xref: "paper", x: 1, y: 1, yanchor: "bottom", xanchor: "right", text: p("calibrated"),
                         showarrow: false, font: { size: 10, color: T.muted } }] }));
     }
     draw();
-    const leg = el("p", { class: "legend-note" },
-      "Click a chip to show or hide a variable; drag in a panel to zoom, double-click to reset.");
+    const leg = el("p", { class: "legend-note" }, h("help"));
     host.appendChild(leg);
   }
 
@@ -357,39 +359,40 @@
   // ═══════════════════════════════════════════════════════════════════════════
   function figStations(host) {
     const S = D().stations, C = D().meta.colors;
+    const [h, p] = UIText.scope("stations");
     const ctrl = el("div", { class: "controls" });
     host.appendChild(ctrl);
     const top = panelGrid(host, 3, 3);
     const mapHost = el("div", { class: "panels cols-2" });
     host.appendChild(mapHost);
     let v = "tas";
-    const g1 = group(ctrl, "Variable");
-    segmented(g1, [{ key: "tas", label: "T2M" }, { key: "ws", label: "WS10" }], (k) => { v = k; drawCurves(); });
+    const g1 = group(ctrl, h("group-variable"));
+    segmented(g1, [{ key: "tas", label: disp("tas") }, { key: "ws", label: disp("ws") }], (k) => { v = k; drawCurves(); });
 
     const unit = (k) => D().meta.units[k];
     function drawCurves() {
       const d = S[v];
       let tr = [...band(d.leads, d.rmse_lo, d.rmse_hi, C.tot, "ens", 0.18),
-        { x: d.leads_det, y: d.rmse_det, name: "Aardvark", mode: "lines+markers",
+        { x: d.leads_det, y: d.rmse_det, name: p("aardvark"), mode: "lines+markers",
           line: { color: C.det, width: 1.8 }, marker: { symbol: "square", size: 6, color: C.det },
-          hovertemplate: "Aardvark: %{y:.2f}<extra></extra>" },
-        sigLine(d.leads, d.rmse, d.rmse_sig, C.tot, "circle", "E2E ensemble",
+          hovertemplate: p("hover-aardvark") },
+        sigLine(d.leads, d.rmse, d.rmse_sig, C.tot, "circle", p("e2e"),
                 { line: { color: C.tot, width: 2.4 } })];
-      react(top[0], tr, baseLayout({ title: title(`RMSE, ${disp(v)}`, "a"), showlegend: true,
+      react(top[0], tr, baseLayout({ title: title(p("title-a", { var: disp(v) }), "a"), showlegend: true,
         legend: LEGEND_IN("tl"),
-        yaxis: { ...baseLayout().yaxis, title: { text: `RMSE (${unit(v)})`, standoff: 4 } } }));
-      tr = [["spread", "Total", C.tot, "circle"], ["drop", "Dropout", C.drop, "triangle-up"],
-            ["enc", "Encoder", C.enc, "square"]].map(([k, n, c, s]) =>
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-a", { unit: unit(v) }), standoff: 4 } } }));
+      tr = [["spread", p("total"), C.tot, "circle"], ["drop", p("dropout"), C.drop, "triangle-up"],
+            ["enc", p("encoder"), C.enc, "square"]].map(([k, n, c, s]) =>
         sigLine(d.leads, d[k], null, c, s, n, { line: { color: c, width: 1.8, dash: "dash" } }));
-      react(top[1], tr, baseLayout({ title: title(`Spread decomposition, ${disp(v)}`, "b"), showlegend: true,
+      react(top[1], tr, baseLayout({ title: title(p("title-b", { var: disp(v) }), "b"), showlegend: true,
         legend: LEGEND_IN("mr"),
-        yaxis: { ...baseLayout().yaxis, title: { text: `Spread (${unit(v)})`, standoff: 4 }, rangemode: "tozero" } }));
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-b", { unit: unit(v) }), standoff: 4 }, rangemode: "tozero" } }));
       const ssrTr = [sigLine(d.leads, d.ssr, null, varColor(v), varSymbol(v), disp(v),
-        { hovertemplate: `${disp(v)}: %{y:.2f}<extra></extra>`, line: { color: varColor(v), width: 2.2 } })];
-      react(top[2], ssrTr, baseLayout({ title: title(`Station calibration, ${disp(v)}`, "c"),
-        yaxis: { ...baseLayout().yaxis, title: { text: "Spread–skill ratio", standoff: 4 }, range: [0, 1.15] },
+        { hovertemplate: p("hover-ssr", { var: disp(v) }), line: { color: varColor(v), width: 2.2 } })];
+      react(top[2], ssrTr, baseLayout({ title: title(p("title-c", { var: disp(v) }), "c"),
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-c"), standoff: 4 }, range: [0, 1.15] },
         shapes: [refLine(1)],
-        annotations: [{ xref: "paper", x: 1, y: 1, yanchor: "bottom", xanchor: "right", text: "1 = calibrated",
+        annotations: [{ xref: "paper", x: 1, y: 1, yanchor: "bottom", xanchor: "right", text: p("calibrated"),
                         showarrow: false, font: { size: 10, color: T.muted } }] }));
     }
     drawCurves();
@@ -401,20 +404,20 @@
     mp.append(mctrl, mplot);
     mp.style.gridColumn = "1 / -1";
     mapHost.appendChild(mp);
-    mplot.appendChild(el("div", { class: "fig-loading" }, "Loading station map…"));
+    mplot.appendChild(el("div", { class: "fig-loading" }, hPage("loading-station-map")));
     loadMaps().then((M) => {
       const SM = M.stations;
       let metric = "ssr", li = SM.leads.indexOf(5);
       const metrics = [
-        { key: "ssr", label: "Spread–skill", cs: "RdBu", fixed: [0, 2], unit: "" },
-        { key: "rmse", label: "RMSE", cs: "Viridis", unit: "K" },
-        { key: "crps", label: "CRPS", cs: "Viridis", unit: "K" },
-        { key: "spread", label: "Spread", cs: "Viridis", unit: "K" },
-        { key: "bias", label: "Bias", cs: "RdBu", sym: true, unit: "K" },
+        { key: "ssr", label: p("metric-ssr"), cs: "RdBu", fixed: [0, 2], unit: "" },
+        { key: "rmse", label: p("metric-rmse"), cs: "Viridis", unit: "K" },
+        { key: "crps", label: p("metric-crps"), cs: "Viridis", unit: "K" },
+        { key: "spread", label: p("metric-spread"), cs: "Viridis", unit: "K" },
+        { key: "bias", label: p("metric-bias"), cs: "RdBu", sym: true, unit: "K" },
       ];
-      segmented(group(mctrl, "T2M metric"), metrics.map((m) => ({ key: m.key, label: m.label })),
+      segmented(group(mctrl, h("group-metric")), metrics.map((m) => ({ key: m.key, label: m.label })),
                 (k) => { metric = k; draw(); }, "ssr");
-      slider(group(mctrl, ""), "Lead (days)", 0, SM.leads.length - 1, li, (i) => { li = i; draw(); },
+      slider(group(mctrl, ""), h("slider-lead"), 0, SM.leads.length - 1, li, (i) => { li = i; draw(); },
              (i) => SM.leads[i]);
       mplot.innerHTML = "";
       function draw() {
@@ -426,8 +429,8 @@
           type: "scattergl", mode: "markers", x: SM.lon, y: SM.lat,
           marker: { size: 4, color: vals, colorscale: m.cs, reversescale: !!m.rev, cmin: lo, cmax: hi,
                     colorbar: { thickness: 10, len: 0.8, title: { text: m.unit, side: "right" } } },
-          hovertemplate: `${m.label}: %{marker.color:.2f} ${m.unit}<br>%{y:.1f}°N %{x:.1f}°E<extra></extra>` }];
-        const lay = mapLayout(`<b>d</b>  HadISD T2M ${m.label}, lead ${SM.leads[li]} d`);
+          hovertemplate: p("hover-map", { metric: m.label, unit: m.unit }) }];
+        const lay = mapLayout(`<b>d</b>  ${p("title-d", { metric: m.label, lead: SM.leads[li] })}`);
         lay.yaxis.range = [-60, 85];
         lay.margin.r = 80;
         lay.height = Math.round((mplot.clientWidth || 800) * 0.4) + 50;
@@ -440,26 +443,25 @@
   // ═══════════════════════════════════════════════════════════════════════════
   // Figure 4: decomposition
   // ═══════════════════════════════════════════════════════════════════════════
-  const STREAMS = { iasi: "IASI (sounder)", ascat: "ASCAT (scatterometer)", hadisd: "HadISD (stations)",
-                    icoads: "ICOADS (marine)", sat: "GridSat (geostationary)", amsua: "AMSU-A",
-                    amsub: "AMSU-B", igra: "IGRA (radiosondes)", hirs: "HIRS" };
+  const streamName = (s) => UIText.plotly("decomposition", `stream-${s}`);
 
   function figDecomposition(host) {
     const X = D().decomposition, C = D().meta.colors, V = D().meta.vars;
+    const [h, p] = UIText.scope("decomposition");
     const [pa, pb] = panelGrid(host, 2, 2);
     let bvar = "mean", bmode = "stack", stream = "iasi";
 
-    const g1 = group(panelCtrl(pa), "Variable");
+    const g1 = group(panelCtrl(pa), h("group-variable"));
     const sel = el("select");
-    sel.append(el("option", { value: "mean" }, "Variable mean"),
+    sel.append(el("option", { value: "mean" }, h("variable-mean")),
                ...V.map((v) => el("option", { value: v }, disp(v))));
     sel.addEventListener("change", () => { bvar = sel.value; drawBudget(); });
     g1.appendChild(sel);
-    segmented(g1, [{ key: "stack", label: "Stacked" }, { key: "share", label: "Shares" }],
+    segmented(g1, [{ key: "stack", label: h("mode-stacked") }, { key: "share", label: h("mode-shares") }],
               (k) => { bmode = k; drawBudget(); });
-    const g2 = group(panelCtrl(pb), "Withheld stream");
+    const g2 = group(panelCtrl(pb), h("group-stream"));
     const ssel = el("select");
-    Object.keys(X.denial).forEach((s) => ssel.appendChild(el("option", { value: s }, STREAMS[s] || s)));
+    Object.keys(X.denial).forEach((s) => ssel.appendChild(el("option", { value: s }, streamName(s))));
     ssel.addEventListener("change", () => { stream = ssel.value; drawDenial(); });
     g2.appendChild(ssel);
 
@@ -469,21 +471,21 @@
       let tr, lay;
       if (bmode === "stack") {
         tr = [
-          { x: L, y: b.enc, name: "U<sub>enc</sub>", mode: "lines", stackgroup: "u", line: { width: 0, color: C.enc },
-            fillcolor: rgba(C.enc, 0.85), hovertemplate: "U_enc: %{y:.2f}<extra></extra>" },
-          { x: L, y: b.drop, name: "U<sub>drop</sub>", mode: "lines", stackgroup: "u", line: { width: 0, color: C.drop },
-            fillcolor: rgba(C.drop, 0.85), hovertemplate: "U_drop: %{y:.2f}<extra></extra>" },
-          { x: L, y: tot, name: "U<sub>tot</sub>", mode: "lines", line: { color: C.tot, width: 2.4 },
-            hovertemplate: "U_tot: %{y:.2f}<extra></extra>" },
+          { x: L, y: b.enc, name: p("u-enc"), mode: "lines", stackgroup: "u", line: { width: 0, color: C.enc },
+            fillcolor: rgba(C.enc, 0.85), hovertemplate: p("hover-u-enc") },
+          { x: L, y: b.drop, name: p("u-drop"), mode: "lines", stackgroup: "u", line: { width: 0, color: C.drop },
+            fillcolor: rgba(C.drop, 0.85), hovertemplate: p("hover-u-drop") },
+          { x: L, y: tot, name: p("u-tot"), mode: "lines", line: { color: C.tot, width: 2.4 },
+            hovertemplate: p("hover-u-tot") },
         ];
-        lay = baseLayout({ title: title(`Uncertainty budget, ${bvar === "mean" ? "Variable mean" : disp(bvar)}`, "a"),
-          yaxis: { ...baseLayout().yaxis, title: { text: "Variance / U<sub>tot</sub>(10 d)", standoff: 4 }, range: [0, 1.03] } });
+        lay = baseLayout({ title: title(p("title-a-stacked", { var: bvar === "mean" ? p("variable-mean") : disp(bvar) }), "a"),
+          yaxis: { ...baseLayout().yaxis, title: { text: p("y-a-stacked"), standoff: 4 }, range: [0, 1.03] } });
       } else {
         const enc = b.enc.map((e, i) => e / tot[i]), drop = b.drop.map((d, i) => d / tot[i]);
-        tr = [sigLine(L, drop, null, C.drop, "triangle-up", "ρ<sub>drop</sub>", { hovertemplate: "Dropout share: %{y:.2f}<extra></extra>" }),
-              sigLine(L, enc, null, C.enc, "square", "Encoder share", { hovertemplate: "Encoder share: %{y:.2f}<extra></extra>" })];
-        lay = baseLayout({ title: title("Share of the total variance", "a"),
-          yaxis: { ...baseLayout().yaxis, title: { text: "Fraction of U<sub>tot</sub>", standoff: 4 }, range: [0, 1.03] } });
+        tr = [sigLine(L, drop, null, C.drop, "triangle-up", p("rho-drop"), { hovertemplate: p("hover-drop-share") }),
+              sigLine(L, enc, null, C.enc, "square", p("encoder-share"), { hovertemplate: p("hover-encoder-share") })];
+        lay = baseLayout({ title: title(p("title-a-shares"), "a"),
+          yaxis: { ...baseLayout().yaxis, title: { text: p("y-a-shares"), standoff: 4 }, range: [0, 1.03] } });
       }
       lay.showlegend = true;
       lay.legend = LEGEND_IN("tl");
@@ -492,14 +494,14 @@
     function drawDenial() {
       const d = X.denial[stream], L = X.ose_leads;
       const tr = [];
-      [["var_enc", "ΔU<sub>enc</sub>", C.enc, "square"], ["var_drop", "ΔU<sub>drop</sub>", C.drop, "triangle-up"],
-       ["var_tot", "ΔU<sub>tot</sub>", C.tot, "circle"]].forEach(([k, n, c, s]) => {
+      [["var_enc", p("delta-u-enc"), C.enc, "square"], ["var_drop", p("delta-u-drop"), C.drop, "triangle-up"],
+       ["var_tot", p("delta-u-tot"), C.tot, "circle"]].forEach(([k, n, c, s]) => {
         tr.push(...band(L, d[k].lo, d[k].hi, c, k, 0.18));
-        tr.push(sigLine(L, d[k].y, d[k].sig, c, s, n, { hovertemplate: `${n}: %{y:.2f}%<extra></extra>` }));
+        tr.push(sigLine(L, d[k].y, d[k].sig, c, s, n, { hovertemplate: p("hover-delta", { name: n }) }));
       });
-      react(pb, tr, baseLayout({ title: title(`${STREAMS[stream] || stream} withheld`, "b"),
+      react(pb, tr, baseLayout({ title: title(p("title-b", { stream: streamName(stream) }), "b"),
         showlegend: true, legend: LEGEND_IN("tr"),
-        yaxis: { ...baseLayout().yaxis, title: { text: "Δ variance (%)", standoff: 4 } },
+        yaxis: { ...baseLayout().yaxis, title: { text: p("y-b"), standoff: 4 } },
         shapes: [refLine(0, "dot", T.muted)] }));
     }
     drawBudget();
@@ -512,19 +514,19 @@
     const mplots = el("div", { class: "panels cols-3" });
     mwrap.append(mctrl, mplots);
     host.appendChild(mwrap);
-    mplots.appendChild(el("div", { class: "fig-loading" }, "Loading maps…"));
+    mplots.appendChild(el("div", { class: "fig-loading" }, hPage("loading-maps")));
     loadMaps().then((M) => {
       const G = M.grid;
       mplots.innerHTML = "";
       const divs = [0, 1, 2].map(() => { const d = el("div", { class: "plot" }); mplots.appendChild(d); return d; });
       let mv = "t2m", encLead = 0, fcLead = 1;
-      const gv = group(mctrl, "Variable");
+      const gv = group(mctrl, h("group-variable"));
       const vsel = el("select");
       V.forEach((v) => vsel.appendChild(el("option", { value: v }, disp(v))));
       vsel.addEventListener("change", () => { mv = vsel.value; draw(); });
       gv.appendChild(vsel);
-      slider(group(mctrl, ""), "Encoder map lead", 0, 10, 0, (x) => { encLead = x; draw(); }, (x) => `${x} d`);
-      slider(group(mctrl, ""), "Dropout / ρ lead", 1, 10, 1, (x) => { fcLead = x; draw(); }, (x) => `${x} d`);
+      slider(group(mctrl, ""), h("slider-encoder-lead"), 0, 10, 0, (x) => { encLead = x; draw(); }, (x) => tPage("days-short", { n: x }));
+      slider(group(mctrl, ""), h("slider-dropout-lead"), 1, 10, 1, (x) => { fcLead = x; draw(); }, (x) => tPage("days-short", { n: x }));
       const shape = [G.lat.length, G.lon.length];
       const scales = { t2m: "YlOrRd", t850: "Hot", u10: "YlGnBu", v10: "YlGnBu", z500: "Blues", mslp: "Purples" };
       function one(div, q, t, cs, unit, rev) {
@@ -534,7 +536,7 @@
                       colorscale: cs, reversescale: !!rev, zsmooth: false,
                       colorbar: { thickness: 9, len: 0.75, orientation: "h", y: -0.02, yanchor: "top",
                                   title: { text: unit, side: "right" }, tickfont: { size: 9 } },
-                      hovertemplate: `%{z:.2f} ${unit}<br>%{y:.1f}°N %{x:.1f}°E<extra></extra>` },
+                      hovertemplate: p("hover-map", { unit }) },
                     coastTrace()];
         const lay = mapLayout(t);
         lay.margin.b = 52;
@@ -543,9 +545,9 @@
       }
       function draw() {
         const m = G.maps[mv], u = D().meta.units[mv];
-        one(divs[0], m.enc[encLead], `<b>c</b>  Encoder spread, ${disp(mv)}, ${encLead} d`, scales[mv], u, true);
-        one(divs[1], m.drop[fcLead], `Dropout spread, ${disp(mv)}, ${fcLead} d`, scales[mv], u, true);
-        one(divs[2], m.rho[fcLead], `Dropout fraction ρ, ${fcLead} d`, "Viridis", "ρ", false);
+        one(divs[0], m.enc[encLead], `<b>c</b>  ${p("title-c-encoder", { var: disp(mv), lead: encLead })}`, scales[mv], u, true);
+        one(divs[1], m.drop[fcLead], p("title-c-dropout", { var: disp(mv), lead: fcLead }), scales[mv], u, true);
+        one(divs[2], m.rho[fcLead], p("title-c-rho", { lead: fcLead }), "Viridis", p("rho-unit"), false);
       }
       draw();
     });
@@ -581,31 +583,24 @@
     return t;
   }
 
-  const PIPE_INFO = {
-    obs: ["Observations <b>x</b>", "Nine raw observation streams of one assimilation window: HadISD stations, ICOADS ships and buoys, IGRA radiosondes, AMSU-A/B, HIRS and IASI radiances, ASCAT winds and GridSat imagery (about 0.73 TB in total)."],
-    enc: ["Encoder (stochastic)", "A vision transformer (30.7 M parameters) that assimilates the observations into a gridded analysis <b>z</b><sub>0</sub>. We make it stochastic with learned, input-dependent Gaussian noise: per-patch noise <b>a</b> is mapped to an embedding and re-injected at every block through zero-initialized conditional layer norms. Its amplitude is learned only through the CRPS of the sampled analyses."],
-    noise: ["Encoder noise <b>a</b>", "The observation-side random source. One draw per outer ensemble member, frozen for that member's whole rollout. Its spread across draws is what the encoder branch U<sub>enc</sub> measures."],
-    proc: ["Processor (stochastic)", "A vision transformer (54 M parameters per step) that advances the state one day at a time, predicting the change to the previous state, for τ = 1 to 10 days. Monte Carlo dropout (p = 0.05) stays active at inference."],
-    drop: ["Dropout masks ω", "The model-side random source. Masks are redrawn at every daily step and for every member, so the perturbation accumulates along the rollout, much like stochastic physics in NWP ensembles. Its within-group spread is the dropout branch U<sub>drop</sub>."],
-    dec: ["Decoder (deterministic)", "A U-Net per variable and lead time (21.1 M parameters each) that maps the forecast state to weather-station locations. It adds no randomness, so the spread split stays a strict two-way split."],
-    out: ["Ensemble ŷ<sup>(i,j)</sup>", "M × N members: member j of encoder draw i. With M = N = 7 the 49-member ensemble is comparable to the 50-member IFS ENS."],
-  };
+  // stage labels, loss targets and texts are in index.html (method: stage-<key>-label / -target / -text)
   const STAGES = {
-    inference: { label: "Inference", train: [], span: null, text: "<strong>Inference.</strong> All weights are fixed. Observations flow through the chain; sampling M encoder draws, each rolled out under N dropout masks, gives the M × N nested ensemble of panel b." },
-    s1: { label: "1 · Finetune encoder", train: ["enc"], span: ["enc", "z0"], target: "Fair CRPS vs ERA5 analysis", text: "<strong>Finetune encoder.</strong> The noise-conditioned encoder is finetuned with a fair CRPS over 7 noise members against the ERA5 analysis, starting from the published deterministic weights (about 4.7 h on 4 A100s)." },
-    s2: { label: "2 · Finetune processor", train: ["proc"], span: ["proc", "zt"], target: "Fair CRPS vs ERA5, days 1–10", text: "<strong>Finetune processor.</strong> With dropout active, the processor is finetuned on analyses from the stochastic encoder, lead by lead from day 1 to day 10 (about 11.5 h on 4 A100s)." },
-    s3: { label: "3 · Joint end-to-end (grid)", train: ["enc", "proc"], span: ["enc", "zt"], target: "Gridded CRPS vs ERA5, days 0–10", text: "<strong>Joint end-to-end, grid.</strong> Encoder and processor are finetuned together through the whole rollout against the gridded CRPS, with both random sources live. This system gives the gridded results (Figs. 2 and 4)." },
-    s4: { label: "4 · Joint end-to-end (stations)", train: ["enc", "proc", "dec"], span: ["enc", "out"], target: "Station CRPS vs HadISD", text: "<strong>Joint end-to-end, stations.</strong> Encoder, processor and station decoder are finetuned together against the station CRPS, one run per variable. This system gives the station results (Fig. 3)." },
+    inference: { train: [], span: null },
+    s1: { train: ["enc"], span: ["enc", "z0"] },
+    s2: { train: ["proc"], span: ["proc", "zt"] },
+    s3: { train: ["enc", "proc"], span: ["enc", "zt"] },
+    s4: { train: ["enc", "proc", "dec"], span: ["enc", "out"] },
   };
 
   function pipelinePanel(host) {
+    const [h, , t] = UIText.scope("method");
     const C = { enc: "#1f77b4", drop: "#d62728", det: "#6b7680", train: "#c41e3a", ink: "#2b3138" };
     const wrap = el("div", { class: "method-a" });
     host.appendChild(wrap);
     const ctrl = el("div", { class: "controls" });
     wrap.appendChild(ctrl);
     const s = svg("svg", { viewBox: "0 0 1000 268", class: "method-svg", role: "img",
-                           "aria-label": "Pipeline: observations, stochastic encoder, stochastic processor, deterministic decoder, ensemble" }, wrap);
+                           "aria-label": t("aria-pipeline") }, wrap);
     const defs = svg("defs", {}, s);
     const marker = (id, color) => {
       const mk = svg("marker", { id, viewBox: "0 0 10 10", refX: 8.5, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: "auto-start-reverse" }, defs);
@@ -630,7 +625,7 @@
       svgText(g, x + w / 2, TOP + 72, math, { "text-anchor": "middle", "font-size": 15, fill: "#fff" });
       const tag = svg("g", { class: "train-tag", opacity: 0 }, g);
       svg("rect", { x: x + w - 62, y: TOP - 11, width: 58, height: 20, rx: 10, fill: C.train, stroke: "#fff", "stroke-width": 2 }, tag);
-      svg("text", { x: x + w - 33, y: TOP + 3, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#fff" }, tag, "Trained");
+      svg("text", { x: x + w - 33, y: TOP + 3, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#fff" }, tag, t("trained-tag"));
       nodes[key] = { g, x, w, tag };
     }
     function source(key, cx, label, color, fillId) {
@@ -645,26 +640,26 @@
     // observations
     const og = svg("g", { class: "node", "data-key": "obs", tabindex: 0 }, s);
     svg("rect", { x: 14, y: Y - 32, width: 70, height: 64, rx: 14, fill: "#fff", stroke: "#6b7680", "stroke-width": 1.6, class: "node-box" }, og);
-    svgText(og, 49, Y + 2, "**x**", { "text-anchor": "middle", "font-size": 20, fill: C.ink });
-    svg("text", { x: 49, y: Y + 20, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#6b7680", "letter-spacing": ".06em" }, og, "OBS");
+    svgText(og, 49, Y + 2, t("obs-symbol"), { "text-anchor": "middle", "font-size": 20, fill: C.ink });
+    svg("text", { x: 49, y: Y + 20, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#6b7680", "letter-spacing": ".06em" }, og, t("obs-label"));
     nodes.obs = { g: og, x: 14, w: 70 };
 
-    box("enc", 122, 206, C.enc, "g-enc", "Encoder", "Stochastic · learned noise", "*z*_{0} = *μ*(**x**) + *σ*(**x**) ⊙ **a**");
-    box("proc", 384, 214, C.drop, "g-drop", "Processor", "Stochastic · MC dropout", "*z*_{t+1} = *P*_{ω}(*z*_{t})");
-    box("dec", 656, 166, C.det, "g-det", "Decoder", "Deterministic", "*ŷ* = *D*(*z*_{τ})");
-    source("noise", 225, "**a** ~ *N*(0, *I*)", C.enc, "g-enc");
-    source("drop", 491, "*ω* ~ *q*(*ω*)", C.drop, "g-drop");
+    box("enc", 122, 206, C.enc, "g-enc", t("box-encoder"), t("box-encoder-kind"), t("box-encoder-math"));
+    box("proc", 384, 214, C.drop, "g-drop", t("box-processor"), t("box-processor-kind"), t("box-processor-math"));
+    box("dec", 656, 166, C.det, "g-det", t("box-decoder"), t("box-decoder-kind"), t("box-decoder-math"));
+    source("noise", 225, t("noise-math"), C.enc, "g-enc");
+    source("drop", 491, t("dropout-math"), C.drop, "g-drop");
 
     // forward data flow (straight, animated)
     line([[86, Y], [120, Y]], "flow", C.ink, "arr-ink");
     line([[330, Y], [382, Y]], "flow", C.ink, "arr-ink");
-    svgText(s, 356, Y - 10, "*z*_{0}", { "text-anchor": "middle", "font-size": 15, fill: C.ink });
+    svgText(s, 356, Y - 10, t("z0-label"), { "text-anchor": "middle", "font-size": 15, fill: C.ink });
     line([[600, Y], [654, Y]], "flow", C.ink, "arr-ink");
-    svgText(s, 627, Y - 10, "*z*_{τ}", { "text-anchor": "middle", "font-size": 15, fill: C.ink });
+    svgText(s, 627, Y - 10, t("ztau-label"), { "text-anchor": "middle", "font-size": 15, fill: C.ink });
     line([[824, Y], [858, Y]], "flow", C.ink, "arr-ink");
     // autoregressive loop: right-angled, back into the processor
     line([[560, TOP], [560, TOP - 24], [422, TOP - 24], [422, TOP - 2]], "flow", C.drop, "arr-drop");
-    svgText(s, 491, TOP - 30, "Repeat *τ* daily steps", { "text-anchor": "middle", "font-size": 12, fill: C.drop });
+    svgText(s, 491, TOP - 30, t("loop-label"), { "text-anchor": "middle", "font-size": 12, fill: C.drop });
 
     // output ensemble
     const outg = svg("g", { class: "node", "data-key": "out", tabindex: 0 }, s);
@@ -672,8 +667,8 @@
       svg("rect", { x: 862 + 6 * k, y: Y - 34 - 6 * k, width: 112, height: 68, rx: 12, fill: "#fff", stroke: "#6b7680", "stroke-width": 1.4,
                     class: k === 0 ? "node-box" : "" }, outg);
     }
-    svgText(outg, 918, Y + 2, "*ŷ*_{τ}^{(i,j)}", { "text-anchor": "middle", "font-size": 19, fill: C.ink });
-    svg("text", { x: 918, y: Y + 22, "text-anchor": "middle", "font-size": 10.5, fill: "#6b7680" }, outg, "M × N members");
+    svgText(outg, 918, Y + 2, t("output-math"), { "text-anchor": "middle", "font-size": 19, fill: C.ink });
+    svg("text", { x: 918, y: Y + 22, "text-anchor": "middle", "font-size": 10.5, fill: "#6b7680" }, outg, t("output-label"));
     nodes.out = { g: outg, x: 862, w: 112 };
     nodes.z0 = { x: 330, w: 52 };
     nodes.zt = { x: 600, w: 54 };
@@ -688,8 +683,7 @@
     const info = el("div", { class: "method-comp" });
     panel.append(stageNote, info);
     const showInfo = (key) => {
-      const [t, d] = PIPE_INFO[key];
-      info.innerHTML = `<strong>${t}.</strong> ${d}`;
+      info.innerHTML = `<strong>${h(`component-${key}-title`)}.</strong> ${h(`component-${key}-text`)}`;
       linkFigRefs(info);
       Object.entries(nodes).forEach(([k, n]) => n.g && n.g.classList.toggle("selected", k === key));
     };
@@ -713,7 +707,7 @@
         const a = nodes[st.span[0]], b = nodes[st.span[1]];
         const xL = a.x + a.w / 2, xR = b.x + b.w / 2, yT = BUSY;
         // loss pill at the output end
-        const label = `Loss: ${st.target}`;
+        const label = t("loss-label", { target: t(`stage-${key}-target`) });
         const pw = 14 + label.length * 6.6;
         const px = Math.min(1000 - pw - 4, Math.max(4, xR - pw / 2));
         // gradient path: from the output end up to the bus, back along it, then down into each trained box
@@ -727,16 +721,17 @@
         svg("text", { x: px + pw / 2, y: yT + 3.5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: C.train }, bus, label);
         bus.setAttribute("opacity", 1);
       } else bus.setAttribute("opacity", 0);
-      stageNote.innerHTML = st.text;
+      stageNote.innerHTML = h(`stage-${key}-text`);
       linkFigRefs(stageNote);
     }
-    segmented(group(ctrl, ""), Object.entries(STAGES).map(([k, v]) => ({ key: k, label: v.label })), setStage, "inference");
+    segmented(group(ctrl, ""), Object.keys(STAGES).map((k) => ({ key: k, label: h(`stage-${k}-label`) })), setStage, "inference");
     wrap.append(panel);
     setStage("inference");
-    info.innerHTML = "<em>Click a component in the diagram for details.</em>";
+    info.innerHTML = h("component-prompt");
   }
 
   function nestedPanel(host) {
+    const [h, , t] = UIText.scope("method"), tx = t;   // drawLead's `t` is the lead time
     const C = { enc: "#1f77b4", drop: "#d62728", tot: "#2ca02c" };
     const wrap = el("div", { class: "method-b" });
     host.appendChild(wrap);
@@ -747,28 +742,28 @@
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     const gauss = () => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
 
-    slider(ctrl, "Encoder noise", 0, 20, st.se, (v) => { st.se = v; simulate(); }, (v) => (v / 10).toFixed(1));
-    slider(ctrl, "Dropout noise", 0, 20, st.sd, (v) => { st.sd = v; simulate(); }, (v) => (v / 10).toFixed(1));
-    const leadIn = slider(ctrl, "Lead time", 0, 10, st.lead, (v) => { st.lead = v; drawLead(); }, (v) => `${v} d`);
+    slider(ctrl, h("slider-encoder-noise"), 0, 20, st.se, (v) => { st.se = v; simulate(); }, (v) => (v / 10).toFixed(1));
+    slider(ctrl, h("slider-dropout-noise"), 0, 20, st.sd, (v) => { st.sd = v; simulate(); }, (v) => (v / 10).toFixed(1));
+    const leadIn = slider(ctrl, h("slider-lead"), 0, 10, st.lead, (v) => { st.lead = v; drawLead(); }, (v) => tPage("days-short", { n: v }));
 
     const W = 1000, HGT = 330, X0 = 50, XA = 220, XE = 820, YC = 165, AMP = 130;
     const dx = (XE - XA) / 10;
     const s = svg("svg", { viewBox: `0 0 ${W} ${HGT}`, class: "method-svg", role: "img",
-                           "aria-label": "Nested ensemble: encoder draws fan into groups, dropout rollouts scatter within groups" }, wrap);
+                           "aria-label": t("aria-nested") }, wrap);
     svgText(s, 6, 18, "b", { "font-weight": 700, "font-size": 18 });
     const clip = svg("clipPath", { id: "nested-clip" }, svg("defs", {}, s));
     svg("rect", { x: 0, y: 30, width: XE + 4, height: HGT - 58 }, clip);
     const gFan = svg("g", { "clip-path": "url(#nested-clip)" }, s), gMem = svg("g", { "clip-path": "url(#nested-clip)" }, s), gSpine = svg("g", {}, s), gTop = svg("g", {}, s);
     // axis
     svg("line", { x1: XA, y1: HGT - 26, x2: XE, y2: HGT - 26, stroke: "#999" }, gTop);
-    for (let t = 0; t <= 10; t += 2) {
-      svg("line", { x1: XA + t * dx, y1: HGT - 26, x2: XA + t * dx, y2: HGT - 21, stroke: "#999" }, gTop);
-      svg("text", { x: XA + t * dx, y: HGT - 8, "text-anchor": "middle", "font-size": 11, fill: "#555" }, gTop, t === 0 ? "0 d (analysis)" : `${t} d`);
+    for (let tk = 0; tk <= 10; tk += 2) {
+      svg("line", { x1: XA + tk * dx, y1: HGT - 26, x2: XA + tk * dx, y2: HGT - 21, stroke: "#999" }, gTop);
+      svg("text", { x: XA + tk * dx, y: HGT - 8, "text-anchor": "middle", "font-size": 11, fill: "#555" }, gTop, tk === 0 ? t("axis-analysis") : tPage("days-short", { n: tk }));
     }
-    svgText(gTop, X0, YC + 5, "x", { "text-anchor": "middle", "font-size": 18, "font-weight": 700 });
+    svgText(gTop, X0, YC + 5, t("nested-x"), { "text-anchor": "middle", "font-size": 18, "font-weight": 700 });
     svg("circle", { cx: X0 + 14, cy: YC, r: 3, fill: "#333" }, gTop);
-    svgText(gTop, (XA + X0) / 2, 22, "Encoder draws a^{(i)} → z_{0}", { "text-anchor": "middle", "font-size": 12, fill: C.enc });
-    svgText(gTop, (XA + XE) / 2, 22, "Dropout rollouts ω^{(i,j)}, masks redrawn every step", { "text-anchor": "middle", "font-size": 12, fill: C.drop });
+    svgText(gTop, (XA + X0) / 2, 22, t("nested-encoder-label"), { "text-anchor": "middle", "font-size": 12, fill: C.enc });
+    svgText(gTop, (XA + XE) / 2, 22, t("nested-dropout-label"), { "text-anchor": "middle", "font-size": 12, fill: C.drop });
     const leadLine = svg("line", { y1: 30, y2: HGT - 26, stroke: "#333", "stroke-width": 1, "stroke-dasharray": "3 3" }, gTop);
 
     // variance bar
@@ -787,8 +782,8 @@
     const dropLab = svg("text", { x: BX + BW + 6, "font-size": 11, fill: C.drop, "font-weight": 600 }, gTop);
     // the frame's top edge marks the day-10 total
     svg("line", { x1: BX - 4, x2: BX + BW, y1: BTOP, y2: BTOP, stroke: C.tot, "stroke-width": 2, "stroke-dasharray": "4 3" }, gTop);
-    svgText(gTop, BX + BW / 2, BTOP + BH + 16, "Variance /", { "text-anchor": "middle", "font-size": 11, fill: "#555" });
-    svgText(gTop, BX + BW / 2, BTOP + BH + 30, "U_{tot}(10 d)", { "text-anchor": "middle", "font-size": 11, fill: C.tot, "font-weight": 600 });
+    svgText(gTop, BX + BW / 2, BTOP + BH + 16, t("bar-label-1"), { "text-anchor": "middle", "font-size": 11, fill: "#555" });
+    svgText(gTop, BX + BW / 2, BTOP + BH + 30, t("bar-label-2"), { "text-anchor": "middle", "font-size": 11, fill: C.tot, "font-weight": 600 });
 
     let Y = null, maxAll = 1, scaleSet = false, animate = true;
     const ys = (v) => YC - (v / maxAll) * AMP;
@@ -860,16 +855,15 @@
       const yBot = BTOP + BH;
       barEnc.setAttribute("y", yBot - hEnc); barEnc.setAttribute("height", hEnc);
       barDrop.setAttribute("y", yBot - hTot); barDrop.setAttribute("height", hTot - hEnc);
-      barLab.textContent = `${t} d`;
+      barLab.textContent = tPage("days-short", { n: t });
       const yEnc = Math.min(yBot - 4, yBot - hEnc / 2 + 4);
-      encLab.setAttribute("y", yEnc); encLab.textContent = `Enc ${Math.round(100 * uEnc / tot)}%`;
+      encLab.setAttribute("y", yEnc); encLab.textContent = tx("bar-encoder", { pct: Math.round(100 * uEnc / tot) });
       // keep the dropout label at least one line above the encoder label
-      dropLab.setAttribute("y", Math.max(BTOP + 10, Math.min(yEnc - 14, yBot - hEnc - (hTot - hEnc) / 2 + 4))); dropLab.textContent = t === 0 ? "" : `Drop ${Math.round(100 * uDrop / tot)}%`;
+      dropLab.setAttribute("y", Math.max(BTOP + 10, Math.min(yEnc - 14, yBot - hEnc - (hTot - hEnc) / 2 + 4))); dropLab.textContent = t === 0 ? "" : tx("bar-dropout", { pct: Math.round(100 * uDrop / tot) });
     }
     simulate();
     leadIn.value = st.lead;
-    wrap.appendChild(el("p", { class: "legend-note" },
-      "Schematic simulation, not model output: encoder offsets grow slowly along the rollout while dropout perturbations accumulate, so the encoder share shrinks with lead time as in Fig. 4a."));
+    wrap.appendChild(el("p", { class: "legend-note" }, h("nested-note")));
   }
 
   function figMethod(host) {
@@ -911,7 +905,7 @@
       const [ex, ey] = pts[pts.length - 1];
       svg("circle", { cx: ex, cy: ey, r: 2.6, class: "spark-dot" }, sv);
       host.appendChild(sv);
-      host.insertAdjacentHTML("beforeend", `<span class="spark-axis">Day ${d.x[0]}<span>Day ${d.x[d.x.length - 1]}</span></span>`);
+      host.insertAdjacentHTML("beforeend", `<span class="spark-axis">${hPage("spark-day", { n: d.x[0] })}<span>${hPage("spark-day", { n: d.x[d.x.length - 1] })}</span></span>`);
     });
   }
 
@@ -925,7 +919,7 @@
       const cap = fig.querySelector(":scope > figcaption"), head = fig.querySelector(":scope > .fig-head");
       if (!cap || !head) return;
       const id = `fig-tip-${k}`;
-      const info = el("button", { class: "va-info fig-info", type: "button", "aria-label": "Figure legend",
+      const info = el("button", { class: "va-info fig-info", type: "button", "aria-label": tPage("figure-legend-aria"),
                                   "aria-expanded": "false", "aria-describedby": id }, "i");
       const tip = el("div", { class: "va-tip fig-tip", id, role: "tooltip" });
       tip.innerHTML = cap.innerHTML;
@@ -1110,8 +1104,8 @@
            : a.closest(".va-tip, .fig-tip") ? a.closest("figure") : a;
       const toCards = a.matches("a.finding");
       back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
-                     + (toCards ? "Back to highlights" : "Back to text");
-      back.setAttribute("aria-label", toCards ? "Back to the headline results" : "Back to where you were reading");
+                     + hPage(toCards ? "back-to-highlights" : "back-to-text");
+      back.setAttribute("aria-label", tPage(toCards ? "back-to-highlights-aria" : "back-to-text-aria"));
       if (io) io.disconnect();
       homeVisible = false;
       if ("IntersectionObserver" in window) {
@@ -1157,7 +1151,7 @@
   function start() {
     if (!window.Plotly || !window.FIGDATA) {
       document.querySelectorAll(".fig-loading").forEach((n) => {
-        n.textContent = "Interactive figure unavailable (data not loaded); see the Published tab.";
+        n.textContent = tPage("data-missing");
       });
       return;
     }

@@ -23,10 +23,12 @@
     document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
   }
 
+  /** The button's words are on the button in index.html: data-label-day / -night (tooltip) and
+   *  data-aria-day / -night (screen readers), naming the mode a click switches to. */
   function label(btn) {
     const next = document.documentElement.dataset.theme === "dark" ? "day" : "night";
-    btn.setAttribute("aria-label", `Switch to ${next} mode`);
-    btn.dataset.tip = `${next[0].toUpperCase()}${next.slice(1)} mode`;
+    btn.setAttribute("aria-label", btn.dataset[`aria${next === "day" ? "Day" : "Night"}`] || "");
+    btn.dataset.tip = btn.dataset[`label${next === "day" ? "Day" : "Night"}`] || "";
   }
 
   apply(preferred());

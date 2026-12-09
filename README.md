@@ -6,13 +6,14 @@ figures are redrawn as interactive charts, including the spatial maps. It is a
 plain static site with no build step and no external requests.
 
 ```
-index.html          hand-written page text (edit this for wording)
+index.html          all reader-facing text, incl. figure labels and tooltips (edit this for wording)
 legal.html          imprint and privacy notice (linked from the footer)
 css/paper.css       layout and typography
 fonts/              Inter variable font (SIL OFL, fonts/OFL.txt), subset to the page's characters
+js/text.js          reads the text templates of index.html for the scripts
 js/figures.js       interactive figures (incl. Fig. 1 schematic) + card sparklines
 js/theme.js         day/night toggle (sets <html data-theme>, stores the choice)
-js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative"); its hover texts are written in index.html (`<dl class="va-zone-text">`)
+js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative"); its hover texts are in index.html (`<dl class="va-zone-text">`)
 data/figdata.js     curves, confidence bands, significance flags (~25 kB)
 data/mapdata.js     quantised spatial fields + coastlines (~8 MB, loaded lazily)
 figures/            PNG/PDF of the published figures, social-card.png, abstract-*.png (map tiles, globe)
@@ -31,6 +32,18 @@ day/night button at the top of both pages overrides it and remembers the choice 
 the wrong theme). It sets `<html data-theme>`, which the dark rules in `css/paper.css`
 key on, and fires a `themechange` event on which `js/figures.js` redraws the figures
 already built (their controls return to the defaults).
+
+All text the scripts put on the page (control labels, axis and panel titles, hover texts,
+notes under the plots, Fig. 1 stage descriptions, the visual abstract's captions and buttons,
+the day/night labels) is written in `index.html`, in `<template class="ui-text" data-scope="...">`
+blocks: one after each figure caption (`method`, `skill`, `stations`, `decomposition`), one after
+the visual abstract (`abstract`) and one before the footer (`page`). Each entry is a
+`<span data-key="...">`; change the text, keep the key. `{name}` placeholders are filled in by the
+script (numbers, variable names); `%{...}` and `<extra></extra>` are Plotly hover codes and must
+stay. Inline HTML (`<b>`, `<i>`, `<br>`, `<sub>`) works everywhere. A missing key shows as
+`[scope.key]` and logs a "page text:" warning in the console. The theme toggle's words sit on the
+button itself (`data-label-night/day`, `data-aria-night/day`, in both pages). Variable names and
+units come from `data/figdata.js`, satellite names in the abstract from `js/abstract.js`.
 
 `build/format_html.py` tidies `index.html` for hand editing: repeated inline icons live once in the
 `<svg id="icon-sprite">` at the top of `<body>` (use them as `<svg ...><use href="#i-orcid"/></svg>`),

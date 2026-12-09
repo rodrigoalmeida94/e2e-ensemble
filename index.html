@@ -68,11 +68,12 @@
 }
 </script>
 <link rel="stylesheet" href="css/paper.css?v=20261209j">
-<script src="js/theme.js?v=20261209a"></script>
+<script src="js/theme.js?v=20261209b"></script>
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
 <script defer src="data/figdata.js?v=20261207c"></script>
-<script defer src="js/figures.js?v=20261209j"></script>
-<script defer src="js/abstract.js?v=20261209a"></script>
+<script defer src="js/text.js?v=20261209b"></script>
+<script defer src="js/figures.js?v=20261209k"></script>
+<script defer src="js/abstract.js?v=20261209b"></script>
 </head>
 <body>
 <svg id="icon-sprite" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
@@ -99,6 +100,8 @@
         <span>Preprint · <a href="https://arxiv.org/abs/2608.30795">arXiv:2608.30795</a></span>
         <span title="First version: 31 August 2026">Updated <time datetime="2026-12-01">1 December 2026</time></span>
         <button type="button" class="theme-toggle"
+            data-label-night="Night mode" data-label-day="Day mode"
+            data-aria-night="Switch to night mode" data-aria-day="Switch to day mode"
             aria-label="Switch to night mode"
             data-tip="Night mode">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-moon"><use href="#i-moon"/></svg>
@@ -192,13 +195,15 @@
         <button class="va-info" type="button" aria-label="About this animation" aria-expanded="false"
                 aria-describedby="va-tip">i</button>
         <div class="va-tip" id="va-tip" role="tooltip"><strong>The paper in a loop.</strong> The globe shows
-          the nine observation streams: HadISD stations, IGRA radiosonde sites and ICOADS ship and buoy reports, the
+          the nine observation streams: HadISD stations, IGRA radiosonde sites and ICOADS ship and buoy
+            reports, the
         sun-synchronous polar orbits of the MetOp and NOAA satellites that carry
         IASI, ASCAT, AMSU-A, AMSU-B/MHS and HIRS, and the geostationary satellites behind GridSat. 
         They feed a stochastic <span class="enc">encoder</span> that produces an ensemble
         of seven analyses; the <span class="drop">processor</span> rolls out each
           one, seven times with fresh Monte Carlo dropout masks (49 members), over days 1 to 10. 
-          Then, with IASI withheld, the same inference runs again, and only the encoder uncertainty share grows
+          Then, with IASI withheld, the same inference runs again, and only the encoder uncertainty share
+            grows
         (Fig. 4b); the bar then steps to days 5 and 10, where the dropout share dominates. 
         <span class="va-hint">Hover over the animation for more details.</span></div>
         <!-- Hover texts of the banner, one <dt data-zone> title + <dd> text per component (keys must match
@@ -221,7 +226,8 @@
           <dd>Seven encoder draws. When IASI is withheld the
             same inference runs again and the analyses spread further apart.</dd>
           <dt data-zone="proc">Processor: Monte Carlo dropout</dt>
-          <dd>The processor rolls out every analysis forward one day at a time, out to day 10. Each analysis gets
+          <dd>The processor rolls out every analysis forward one day at a time, out to day 10. Each analysis
+            gets
             seven passes with fresh dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
               members. This is the
             <span class="drop">dropout</span> branch of the uncertainty.</dd>
@@ -230,14 +236,53 @@
             with lead time. After IASI is withheld the new ensemble starts wider.</dd>
           <dt data-zone="bar">Spread by source</dt>
           <dd>A nested analysis of variance splits the spread into its two branches. At day 1,
-            <span data-val="enc1"></span> comes from the <span class="enc">encoder</span> (approx. observations) and
-            <span data-val="drop1"></span> from <span class="drop">dropout</span> (approx. model). Withholding IASI
+            <span data-val="enc1"></span> comes from the <span class="enc">encoder</span> (approx.
+              observations) and
+            <span data-val="drop1"></span> from <span class="drop">dropout</span> (approx. model). Withholding
+              IASI
               raises the
             encoder variance by <span data-val="deny1"></span> at day 1, <span data-val="deny5"></span> at day
               5 and
-            <span data-val="deny10"></span> at day 10, while the model share barely moves. By day 10 the encoder holds only <span data-val="enc10"></span> (day 5:
+            <span data-val="deny10"></span> at day 10, while the model share barely moves. By day 10 the
+              encoder holds only <span data-val="enc10"></span> (day 5:
             <span data-val="enc5"></span>): observations matter most in the first days.</dd>
         </dl>
+        <template class="ui-text" data-scope="abstract">
+          <!-- Labels of the animated banner above. Its hover texts are the list above this block.
+               {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+          <span data-key="stage-streams">Nine observation streams</span>
+          <span data-key="stage-analysis">Ensemble analysis</span>
+          <span data-key="stage-rollouts">Dropout rollouts</span>
+          <span data-key="stage-spread">Spread by source</span>
+          <span data-key="axis-days">Days (0 = analysis)</span>
+          <span data-key="loop-title">Applied once per day, 10 times</span>
+          <span data-key="box-processor">Processor</span>
+          <span data-key="box-processor-sub">MC dropout</span>
+          <span data-key="box-encoder">Encoder</span>
+          <span data-key="box-encoder-sub">Learned noise</span>
+          <span data-key="members">7 members</span>
+          <span data-key="legend-hadisd">HadISD stations</span>
+          <span data-key="legend-igra">IGRA radiosondes</span>
+          <span data-key="legend-icoads">ICOADS ships &amp; buoys</span>
+          <span data-key="legend-gridsat">GridSat</span>
+          <span data-key="aria-banner">Visual abstract: the nine observation streams at their real locations
+            and orbits (HadISD stations, IGRA radiosondes, ICOADS ships and buoys, IASI, ASCAT, AMSU-A, MHS
+            and HIRS on MetOp, AMSU-A, AMSU-B and HIRS on NOAA polar orbiters, GridSat from geostationary
+            satellites) enter a stochastic encoder that produces seven noisy analyses; a processor with Monte
+            Carlo dropout rolls them out into a widening ensemble; a bar splits the spread into an observation
+            share and a model share, and withholding IASI grows only the observation share.</span>
+          <span data-key="bar-dropout">Dropout branch</span>
+          <span data-key="bar-dropout-sub">(≈ model)</span>
+          <span data-key="bar-encoder">Encoder branch</span>
+          <span data-key="bar-encoder-sub">(≈ observations)</span>
+          <span data-key="bar-day">Day {n}</span>
+          <span data-key="bar-increase">+{pct} %</span>
+          <span data-key="bar-withheld">IASI withheld</span>
+          <span data-key="play-aria">Play animation</span>
+          <span data-key="pause-aria">Pause animation</span>
+          <span data-key="play-tip">Play</span>
+          <span data-key="pause-tip">Pause</span>
+        </template>
       </div>
     </figure>
 
@@ -248,7 +293,8 @@
         forecast directly from satellite,
         station, ship and balloon observations, skipping the data assimilation step of numerical
         weather prediction. These models are so far deterministic and give no measure of uncertainty.
-        We make Aardvark probabilistic through finetuning by attaching one random source to each of its two main
+        We make Aardvark probabilistic through finetuning by attaching one random source to each of its two
+          main
         components: learned noise in the observation <span class="enc">encoder</span> and Monte Carlo
         dropout in the forecast <span class="drop">processor</span>. A nested ensemble then splits
         the forecast spread into the share that enters through the encoder and the share that
@@ -289,16 +335,19 @@
       scratch, by adding one random source per component:</p>
     <ul>
       <li><span class="enc">Encoder branch.</span> Learned, input-dependent Gaussian noise injected
-        into the encoder through conditional layer norm<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-3">3</a></sup>,
+        into the encoder through conditional layer
+          norm<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-3">3</a></sup>,
           aimed at the uncertainty inherited from the observing system.</li>
       <li><span class="drop">Dropout branch.</span> Monte Carlo dropout
-        (<span class="math">p</span>&nbsp;=&nbsp;0.05) kept active in the processor<sup class="cite"><a href="#ref-4">4</a></sup>, aimed at the uncertainty
+        (<span class="math">p</span>&nbsp;=&nbsp;0.05) kept active in the
+          processor<sup class="cite"><a href="#ref-4">4</a></sup>, aimed at the uncertainty
           of the learned atmospheric dynamics.</li>
     </ul>
     <p>Both are finetuned from the Aardvark deterministic weights with a fair CRPS objective, first
       separately and then jointly end-to-end. At inference, <span class="math">M</span>&nbsp;=&nbsp;7 encoder
       draws are each rolled out under <span class="math">N</span>&nbsp;=&nbsp;7 dropout masks, giving a
-      49-member nested ensemble, which we call E2E ensemble. This nesting is what allow us to decompose the spread through the law of
+      49-member nested ensemble, which we call E2E ensemble. This nesting is what allow us to decompose the
+        spread through the law of
       total variance<sup class="cite"><a href="#ref-5">5</a></sup>:</p>
     <div class="eq" role="math" aria-label="U total equals U enc plus U drop">
       <span class="brace tot">Var[<i>y</i> | <b>x</b>]<small>U<sub>tot</sub></small></span> =
@@ -331,6 +380,101 @@
         (<span class="enc">encoder</span>) and within-group (<span class="drop">dropout</span>) part,
         scaled by the total variance at day 10 (a full bar), as in Fig. 4a.
         <a href="figures/fig_methodology_slim_v2.pdf">[PDF]</a></figcaption>
+      <template class="ui-text" data-scope="method">
+        <!-- Figure 1 labels. Formulas use the diagram's markup: *italic*, **bold**, _{subscript}, ^{superscript}.
+             {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+        <span data-key="component-obs-title">Observations <b>x</b></span>
+        <span data-key="component-obs-text">Nine observation streams of one assimilation window: HadISD
+          stations, ICOADS ships and buoys, IGRA radiosondes, AMSU-A/B, HIRS and IASI radiances, ASCAT winds
+          and GridSat imagery (about 0.73 TB in total).</span>
+        <span data-key="component-enc-title">Encoder (stochastic)</span>
+        <span data-key="component-enc-text">A vision transformer (30.7 M parameters) that assimilates the
+          observations into a gridded analysis <b>z</b><sub>0</sub>. We make it stochastic with learned,
+          input-dependent Gaussian noise: per-patch noise <b>a</b> is mapped to an embedding and re-injected
+          at every block through zero-initialized conditional layer norms. Its amplitude is learned only
+          through the finetuning with CRPS loss.</span>
+        <span data-key="component-noise-title">Encoder noise <b>a</b></span>
+        <span data-key="component-noise-text">The observation-side random source. One draw per outer ensemble
+          member, frozen for that member's whole rollout. Its spread across draws is what the encoder branch
+          U<sub>enc</sub> measures.</span>
+        <span data-key="component-proc-title">Processor (stochastic)</span>
+        <span data-key="component-proc-text">A vision transformer (54 M parameters per step) that advances the
+          state one day at a time, predicting the change to the previous state, for τ = 1 to 10 days. Monte
+          Carlo dropout (p = 0.05) stays active at inference, and during finetuning.</span>
+        <span data-key="component-drop-title">Dropout masks ω</span>
+        <span data-key="component-drop-text">The model-side random source. Masks are redrawn at every daily
+          step and for every member, so the perturbation accumulates along the rollout. Its within-group spread is the dropout branch U<sub>drop</sub>.</span>
+        <span data-key="component-dec-title">Decoder (deterministic)</span>
+        <span data-key="component-dec-text">A U-Net per variable and lead time (21.1 M parameters each) that
+          maps the forecast state to weather-station locations. It adds no randomness, so the spread split
+          stays a strict two-way split.</span>
+        <span data-key="component-out-title">Ensemble ŷ<sup>(i,j)</sup></span>
+        <span data-key="component-out-text">M × N members: member j of encoder draw i. With M = N = 7 the
+          49-member ensemble is comparable to the 50-member IFS ENS.</span>
+        <span data-key="stage-inference-label">Inference</span>
+        <span data-key="stage-inference-text"><strong>Inference.</strong> All weights are fixed. Observations
+          flow through the chain; sampling M encoder draws, each rolled out under N dropout masks, gives the M
+          × N nested ensemble of panel b.</span>
+        <span data-key="stage-s1-label">1 · Finetune encoder</span>
+        <span data-key="stage-s1-target">Fair CRPS vs ERA5 analysis</span>
+        <span data-key="stage-s1-text"><strong>Finetune encoder.</strong> The noise-conditioned encoder is
+          finetuned with a fair CRPS over 7 noise members against ERA5 analysis, starting from the
+          published deterministic weights (about 4.7 h on 4 A100s).</span>
+        <span data-key="stage-s2-label">2 · Finetune processor</span>
+        <span data-key="stage-s2-target">Fair CRPS vs ERA5, days 1–10</span>
+        <span data-key="stage-s2-text"><strong>Finetune processor.</strong> With dropout active, the processor
+          is finetuned on analyses from the stochastic encoder, lead by lead from day 1 to day 10 (about 11.5
+          h on 4 A100s).</span>
+        <span data-key="stage-s3-label">3 · Joint end-to-end (grid)</span>
+        <span data-key="stage-s3-target">Gridded CRPS vs ERA5, days 0–10</span>
+        <span data-key="stage-s3-text"><strong>Joint end-to-end, grid.</strong> Encoder and processor are
+          finetuned together through the whole rollout against the gridded CRPS, with both random sources
+          live. This system gives the gridded results (Figs. 2 and 4).</span>
+        <span data-key="stage-s4-label">4 · Joint end-to-end (stations)</span>
+        <span data-key="stage-s4-target">Station CRPS vs HadISD</span>
+        <span data-key="stage-s4-text"><strong>Joint end-to-end, stations.</strong> Encoder, processor and
+          station decoder are finetuned together against the station CRPS, one run per variable. This system
+          gives the station results (Fig. 3).</span>
+        <span data-key="aria-pipeline">Pipeline: observations, stochastic encoder, stochastic processor,
+          deterministic decoder, ensemble</span>
+        <span data-key="trained-tag">Training</span>
+        <span data-key="obs-symbol">**x**</span>
+        <span data-key="obs-label">OBS</span>
+        <span data-key="box-encoder">Encoder</span>
+        <span data-key="box-encoder-kind">Stochastic · learned noise</span>
+        <span data-key="box-encoder-math">*z*_{0} = *μ*(**x**) + *σ*(**x**) ⊙ **a**</span>
+        <span data-key="box-processor">Processor</span>
+        <span data-key="box-processor-kind">Stochastic · MC dropout</span>
+        <span data-key="box-processor-math">*z*_{t+1} = *P*_{ω}(*z*_{t})</span>
+        <span data-key="box-decoder">Decoder</span>
+        <span data-key="box-decoder-kind">Deterministic</span>
+        <span data-key="box-decoder-math">*ŷ* = *D*(*z*_{τ})</span>
+        <span data-key="noise-math">**a** ~ *N*(0, *I*)</span>
+        <span data-key="dropout-math">*ω* ~ *q*(*ω*)</span>
+        <span data-key="z0-label">*z*_{0}</span>
+        <span data-key="ztau-label">*z*_{τ}</span>
+        <span data-key="loop-label">Repeat *τ* daily steps</span>
+        <span data-key="output-math">*ŷ*_{τ}^{(i,j)}</span>
+        <span data-key="output-label">M × N members</span>
+        <span data-key="loss-label">Loss: {target}</span>
+        <span data-key="component-prompt"><em>Click a component in the diagram for details.</em></span>
+        <span data-key="slider-encoder-noise">Encoder noise</span>
+        <span data-key="slider-dropout-noise">Dropout noise</span>
+        <span data-key="slider-lead">Lead time</span>
+        <span data-key="aria-nested">Nested ensemble: encoder draws fan into groups, dropout rollouts scatter
+          within groups</span>
+        <span data-key="axis-analysis">0 d (analysis)</span>
+        <span data-key="nested-x">x</span>
+        <span data-key="nested-encoder-label">Encoder draws a^{(i)} → z_{0}</span>
+        <span data-key="nested-dropout-label">Dropout rollouts ω^{(i,j)}, masks redrawn every step</span>
+        <span data-key="bar-label-1">Variance /</span>
+        <span data-key="bar-label-2">U_{tot}(10 d)</span>
+        <span data-key="bar-encoder">Enc {pct}%</span>
+        <span data-key="bar-dropout">Drop {pct}%</span>
+        <span data-key="nested-note">Schematic illustration, not model output: encoder offsets grow slowly along
+          the rollout while dropout perturbations accumulate, so the encoder share shrinks with lead time as
+          in Fig. 4a.</span>
+      </template>
     </figure>
 
     <!-- ── results ────────────────────────────────────────────── -->
@@ -357,6 +501,53 @@
         moving-block bootstrap intervals over initializations; hollow markers: difference to the
         reference not significant at the 5 % level (Diebold–Mariano). Lead 0 is the encoder analysis.
         <a href="figures/nature_e2e_skill_calibration_v2.pdf">[PDF]</a></figcaption>
+      <template class="ui-text" data-scope="skill">
+        <!-- Figure 2 labels.
+             {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+        <span data-key="group-variables">Variables</span>
+        <span data-key="group-events">Events</span>
+        <span data-key="events-above">Above 90th</span>
+        <span data-key="events-below">Below 10th</span>
+        <span data-key="group-show">Show</span>
+        <span data-key="show-mean">Variable mean</span>
+        <span data-key="show-vars">Per variable</span>
+        <span data-key="show-branches">Branches</span>
+        <span data-key="note-a"><b>{better} of {total}</b> variable–lead pairs significantly better than
+          Aardvark</span>
+        <span data-key="note-c">IFS ENS ahead by <b>{day1} %</b> at day 1, <b>{day10} %</b> at day 10</span>
+        <span data-key="hover-rmse">{var}: %{y:.2f}% (%{customdata[0]:.2f} vs %{customdata[1]:.2f}
+          {unit})<extra></extra></span>
+        <span data-key="mean">Mean</span>
+        <span data-key="hover-mean-pct">Mean: %{y:.2f}%<extra></extra></span>
+        <span data-key="title-a">RMSE vs Aardvark</span>
+        <span data-key="y-a">RMSE change (%)</span>
+        <span data-key="ref-aardvark">Aardvark</span>
+        <span data-key="lower-better">↓ better</span>
+        <span data-key="hover-value">{var}: %{y:.2f}<extra></extra></span>
+        <span data-key="hover-mean">Mean: %{y:.2f}<extra></extra></span>
+        <span data-key="title-b-above">Decision value, &gt; 90th pct.</span>
+        <span data-key="title-b-below">Decision value, &lt; 10th pct.</span>
+        <span data-key="y-b">Max. REV change</span>
+        <span data-key="higher-better">↑ better</span>
+        <span data-key="hover-crps">{var}: %{y:.2f}% (%{customdata[0]:.2f} vs
+          %{customdata[1]:.2f})<extra></extra></span>
+        <span data-key="title-c">CRPS vs IFS ENS</span>
+        <span data-key="y-c">CRPS change (%)</span>
+        <span data-key="ref-ifs">IFS ENS</span>
+        <span data-key="e2e">E2E ensemble</span>
+        <span data-key="ifs">IFS ENS</span>
+        <span data-key="hover-ifs">IFS ENS: %{y:.2f}<extra></extra></span>
+        <span data-key="ifs-analysis">IFS ENS vs own analysis</span>
+        <span data-key="hover-ifs-analysis">IFS vs analysis: %{y:.2f}<extra></extra></span>
+        <span data-key="total">Total</span>
+        <span data-key="dropout-branch">Dropout branch</span>
+        <span data-key="encoder-branch">Encoder branch</span>
+        <span data-key="title-d">Calibration</span>
+        <span data-key="y-d">Spread–skill ratio</span>
+        <span data-key="calibrated">1 = calibrated</span>
+        <span data-key="help">Click a chip to show or hide a variable; drag in a panel to zoom, double-click
+          to reset.</span>
+      </template>
     </figure>
 
     <details class="more">
@@ -401,6 +592,35 @@
         spread–skill ratio for both variables. <strong>d</strong>, Per-station scores for 2-m
         temperature; pick the metric and lead time, hover for values.
         <a href="figures/nature_station_verification_v2.pdf">[PDF]</a></figcaption>
+      <template class="ui-text" data-scope="stations">
+        <!-- Figure 3 labels.
+             {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+        <span data-key="group-variable">Variable</span>
+        <span data-key="aardvark">Aardvark</span>
+        <span data-key="hover-aardvark">Aardvark: %{y:.2f}<extra></extra></span>
+        <span data-key="e2e">E2E ensemble</span>
+        <span data-key="title-a">RMSE, {var}</span>
+        <span data-key="y-a">RMSE ({unit})</span>
+        <span data-key="total">Total</span>
+        <span data-key="dropout">Dropout</span>
+        <span data-key="encoder">Encoder</span>
+        <span data-key="title-b">Spread decomposition, {var}</span>
+        <span data-key="y-b">Spread ({unit})</span>
+        <span data-key="hover-ssr">{var}: %{y:.2f}<extra></extra></span>
+        <span data-key="title-c">Station calibration, {var}</span>
+        <span data-key="y-c">Spread–skill ratio</span>
+        <span data-key="calibrated">1 = calibrated</span>
+        <span data-key="metric-ssr">Spread–skill</span>
+        <span data-key="metric-rmse">RMSE</span>
+        <span data-key="metric-crps">CRPS</span>
+        <span data-key="metric-spread">Spread</span>
+        <span data-key="metric-bias">Bias</span>
+        <span data-key="group-metric">T2M metric</span>
+        <span data-key="slider-lead">Lead (days)</span>
+        <span data-key="hover-map">{metric}: %{marker.color:.2f} {unit}<br>%{y:.1f}°N
+          %{x:.1f}°E<extra></extra></span>
+        <span data-key="title-d">HadISD T2M {metric}, lead {lead} d</span>
+      </template>
     </figure>
 
     <details class="more">
@@ -438,6 +658,51 @@
         is encoder spread. The rectilinear texture in the ρ map reflects the different patch sizes of the
         encoder and processor transformers.
         <a href="figures/nature_e2e_decomposition_v2.pdf">[PDF]</a></figcaption>
+      <template class="ui-text" data-scope="decomposition">
+        <!-- Figure 4 labels.
+             {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+        <span data-key="stream-iasi">IASI (sounder)</span>
+        <span data-key="stream-ascat">ASCAT (scatterometer)</span>
+        <span data-key="stream-hadisd">HadISD (stations)</span>
+        <span data-key="stream-icoads">ICOADS (marine)</span>
+        <span data-key="stream-sat">GridSat (geostationary)</span>
+        <span data-key="stream-amsua">AMSU-A</span>
+        <span data-key="stream-amsub">AMSU-B</span>
+        <span data-key="stream-igra">IGRA (radiosondes)</span>
+        <span data-key="stream-hirs">HIRS</span>
+        <span data-key="group-variable">Variable</span>
+        <span data-key="variable-mean">Variable mean</span>
+        <span data-key="mode-stacked">Stacked</span>
+        <span data-key="mode-shares">Shares</span>
+        <span data-key="group-stream">Withheld stream</span>
+        <span data-key="u-enc">U<sub>enc</sub></span>
+        <span data-key="hover-u-enc">U_enc: %{y:.2f}<extra></extra></span>
+        <span data-key="u-drop">U<sub>drop</sub></span>
+        <span data-key="hover-u-drop">U_drop: %{y:.2f}<extra></extra></span>
+        <span data-key="u-tot">U<sub>tot</sub></span>
+        <span data-key="hover-u-tot">U_tot: %{y:.2f}<extra></extra></span>
+        <span data-key="title-a-stacked">Uncertainty budget, {var}</span>
+        <span data-key="y-a-stacked">Variance / U<sub>tot</sub>(10 d)</span>
+        <span data-key="rho-drop">ρ<sub>drop</sub></span>
+        <span data-key="hover-drop-share">Dropout share: %{y:.2f}<extra></extra></span>
+        <span data-key="encoder-share">Encoder share</span>
+        <span data-key="hover-encoder-share">Encoder share: %{y:.2f}<extra></extra></span>
+        <span data-key="title-a-shares">Share of the total variance</span>
+        <span data-key="y-a-shares">Fraction of U<sub>tot</sub></span>
+        <span data-key="delta-u-enc">ΔU<sub>enc</sub></span>
+        <span data-key="delta-u-drop">ΔU<sub>drop</sub></span>
+        <span data-key="delta-u-tot">ΔU<sub>tot</sub></span>
+        <span data-key="hover-delta">{name}: %{y:.2f}%<extra></extra></span>
+        <span data-key="title-b">{stream} withheld</span>
+        <span data-key="y-b">Δ variance (%)</span>
+        <span data-key="slider-encoder-lead">Encoder map lead</span>
+        <span data-key="slider-dropout-lead">Dropout / ρ lead</span>
+        <span data-key="hover-map">%{z:.2f} {unit}<br>%{y:.1f}°N %{x:.1f}°E<extra></extra></span>
+        <span data-key="title-c-encoder">Encoder spread, {var}, {lead} d</span>
+        <span data-key="title-c-dropout">Dropout spread, {var}, {lead} d</span>
+        <span data-key="title-c-rho">Dropout fraction ρ, {lead} d</span>
+        <span data-key="rho-unit">ρ</span>
+      </template>
     </figure>
 
     <details class="more">
@@ -599,6 +864,23 @@
     </ol>
     <p class="legend-note">Key references only; the full list is in the
       <a href="https://arxiv.org/abs/2608.30795">paper</a>.</p>
+
+    <template class="ui-text" data-scope="page">
+      <!-- Page-wide labels of the scripted parts (back button, loading messages, axis titles shared by the figures).
+           {name} is filled in by the script; %{...} and &lt;extra&gt;&lt;/extra&gt; are Plotly hover codes, keep them. -->
+      <span data-key="lead-time-axis">Lead time (days)</span>
+      <span data-key="days-short">{n} d</span>
+      <span data-key="loading-station-map">Loading station map…</span>
+      <span data-key="loading-maps">Loading maps…</span>
+      <span data-key="data-missing">Interactive figure unavailable (data not loaded); see the Published
+        tab.</span>
+      <span data-key="figure-legend-aria">Figure legend</span>
+      <span data-key="back-to-highlights">Back to highlights</span>
+      <span data-key="back-to-highlights-aria">Back to the headline results</span>
+      <span data-key="back-to-text">Back to text</span>
+      <span data-key="back-to-text-aria">Back to where you were reading</span>
+      <span data-key="spark-day">Day {n}</span>
+    </template>
 
     <footer>
       <div class="footer-row">
