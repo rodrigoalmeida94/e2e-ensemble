@@ -405,7 +405,8 @@
           Carlo dropout (p = 0.05) stays active at inference, and during finetuning.</span>
         <span data-key="component-drop-title">Dropout masks ω</span>
         <span data-key="component-drop-text">The model-side random source. Masks are redrawn at every daily
-          step and for every member, so the perturbation accumulates along the rollout. Its within-group spread is the dropout branch U<sub>drop</sub>.</span>
+          step and for every member, so the perturbation accumulates along the rollout. Its within-group
+            spread is the dropout branch U<sub>drop</sub>.</span>
         <span data-key="component-dec-title">Decoder (deterministic)</span>
         <span data-key="component-dec-text">A U-Net per variable and lead time (21.1 M parameters each) that
           maps the forecast state to weather-station locations. It adds no randomness, so the spread split
@@ -473,7 +474,8 @@
         <span data-key="bar-label-2">U_{tot}(10 d)</span>
         <span data-key="bar-encoder">Enc {pct}%</span>
         <span data-key="bar-dropout">Drop {pct}%</span>
-        <span data-key="nested-note">Schematic illustration, not model output: encoder offsets grow slowly along
+        <span data-key="nested-note">Schematic illustration, not model output: encoder offsets grow slowly
+          along
           the rollout while dropout perturbations accumulate, so the encoder share shrinks with lead time as
           in Fig. 4a.</span>
       </template>
@@ -481,7 +483,8 @@
 
     <!-- ── results ────────────────────────────────────────────── -->
     <h2 id="results">Better mean forecasts, more decision value</h2>
-    <p class="key">The ensemble mean is <b>11 % more accurate</b> than the deterministic Aardvark, the ensemble
+    <p class="key">The ensemble mean is <b>11 % more accurate</b> than the deterministic Aardvark, the
+      ensemble
       adds decision value for extremes at every lead, and it is close to calibrated without any
       post-processing.</p>
     <figure class="fig interactive wide" id="fig-skill" data-fig="skill">
@@ -651,7 +654,8 @@
       <div class="fig-static" hidden><img loading="lazy" src="figures/nature_e2e_decomposition_v2.png" alt="Published Figure: variance decomposition"></div>
       <figcaption><strong>a</strong> Uncertainty budget: encoder and dropout variance stacked, normalized
         by the day-10 total of each variable. <strong>b</strong> Observation denial: relative change of
-        the encoder, dropout and total variance when one stream is withheld. <strong>c</strong> Maps of the encoder
+        the encoder, dropout and total variance when one stream is withheld. <strong>c</strong> Maps of the
+          encoder
         spread, the dropout spread and the dropout fraction ρ<sub>drop</sub> =
         U<sub>drop</sub>/(U<sub>enc</sub>+U<sub>drop</sub>) for any variable and lead time; color
         scales span the 2nd to 98th percentile of each map. Lead 0 is the analysis, where all spread
@@ -722,8 +726,10 @@
       high-latitude land, sea-ice margins and steep orography. The day-1 dropout spread follows the
       storm tracks and high-latitude land (Fig. 4c).</p>
     </details>
-    <p class="callout"><strong>An approximate lower bound, not an uncertainty type recovery.</strong> The uncertainty split is an attribution to
-      model components, which can approximate observation and model uncertainty sources. Because the processor was trained on stochastic analyses, part of its dropout
+    <p class="callout"><strong>An approximate lower bound, not an uncertainty type recovery.</strong> The
+      uncertainty split is an attribution to
+      model components, which can approximate observation and model uncertainty sources. Because the processor
+        was trained on stochastic analyses, part of its dropout
       spread can absorb analysis uncertainty: a control processor trained on deterministic analyses
       raises the day-1 encoder share from 0.14 to 0.25, with the two agreeing within 0.02 from day 5.
       The encoder share is therefore best read as a lower bound on the observation contribution.</p>
@@ -742,7 +748,8 @@
     <p><strong>Observing-network questions at inference cost.</strong> Where a classical denial study
       reruns a full assimilation and forecast cycle, here withholding a stream means re-encoding and
       re-running the ensemble, a few hours on one GPU. Questions such as “which stream's loss would
-      most inflate day-3 uncertainty?” become cheaper to answer: a step toward observation-driven digital twins
+      most inflate day-3 uncertainty?” become cheaper to answer: a step toward observation-driven digital
+        twins
       of the atmosphere.</p>
     <p><strong>Limitations.</strong> The decoder is deterministic (station forecasts are mildly
       under-dispersive), the dropout rate is fixed rather than learned, verification covers one test
@@ -761,7 +768,8 @@
       (7 noise members) and processor (dropout active, leads 1 to 10 in sequence) are finetuned with a
       fair CRPS, about 65 A100-hours for a full chain; the chain is then finetuned end-to-end against
       either the gridded or the station target (about 100 B200-hours each). The figures show the
-      gridded-objective system on the grid and the station-objective systems at stations. No additional data or training optimizations were performed.</p>
+      gridded-objective system on the grid and the station-objective systems at stations. No additional data
+        or training optimizations were performed.</p>
     <p><strong>Verification.</strong> WeatherBench 2<sup class="cite"><a href="#ref-11">11</a></sup> protocol
       on the 1.5° grid for T2M, T850, U10, V10,
       Z500 and MSLP; fair CRPS; unbiased spread–skill ratio; relative economic value for 10th/90th
