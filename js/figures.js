@@ -998,9 +998,7 @@
           const id = figs[num], text = lead + item;
           lead = "";
           if (!id) { frag.append(text); return; }
-          const a = el("a", { class: "fig-ref", href: `#${id}` }, text);
-          if (m[2]) a.dataset.panel = m[2];
-          frag.append(a);
+          frag.append(el("a", { class: "fig-ref", href: `#${id}${m[2] ? "-" + m[2] : ""}` }, text));
         });
         last = at + all.length;
         return all;
@@ -1044,13 +1042,41 @@
     requestAnimationFrame(tick);
   };
 
+  /** Keep `node` at the top of the window for HOLD_MS while the page around it settles (lazy figures
+   *  change height as they build); the first wheel, touch, key or click hands control back. */
+  const HOLD_MS = 2500;
+  function holdInPlace(node) {
+    const t0 = performance.now(), events = ["wheel", "touchstart", "keydown", "mousedown"];
+    let stop = false;
+    const release = () => { stop = true; events.forEach((e) => window.removeEventListener(e, release)); };
+    events.forEach((e) => window.addEventListener(e, release, { passive: true }));
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const tick = (now) => {
+      if (stop) return;
+      if (Math.abs(node.getBoundingClientRect().top - pad) > 2) node.scrollIntoView({ block: "start" });
+      if (now - t0 < HOLD_MS) requestAnimationFrame(tick); else release();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /** "#fig-skill" -> Figure 2, "#fig-skill-d" -> its panel d; null for any other address. These are the
+   *  addresses the links use, so a copied link opens the page on that panel. */
+  function parseFigHash(hash) {
+    const m = /^#(fig-[\w-]+?)(?:-([a-z]))?$/.exec(decodeURIComponent(hash || ""));
+    if (!m) return null;
+    let fig = document.getElementById(m[1]);
+    if (fig?.matches("figure")) return { fig, letter: m[2] || null };
+    fig = document.getElementById(m[1] + (m[2] ? "-" + m[2] : ""));   // a figure id that ends in "-x"
+    return fig?.matches("figure") ? { fig, letter: null } : null;
+  }
+
   /** Jump to a figure, or to one of its panels once it is drawn (maps load a moment later). */
-  function jumpTo(fig, letter) {
+  function jumpTo(fig, letter, { instant = false } = {}) {
     const live = fig.querySelector(".fig-live");
     if (live && live.hidden) fig.querySelector('.fig-tabs button[data-view="live"]')?.click();
     ensureBuilt(fig);
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const behavior = reduce ? "auto" : "smooth";
+    const behavior = reduce || instant ? "auto" : "smooth";
     let panel = letter ? findPanel(fig, letter) : null;
     (panel || fig).scrollIntoView({ behavior, block: panel ? "center" : "start" });
     flashWhenSettled(panel || fig);
@@ -1108,14 +1134,12 @@
     document.addEventListener("click", (ev) => {
       const a = ev.target.closest("a.fig-ref, a.finding");
       if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-      const fig = document.querySelector(a.getAttribute("href"));
-      if (!fig) return;
+      const href = a.getAttribute("href"), target = parseFigHash(href);
+      if (!target) return;
       ev.preventDefault();
-      // headline cards name their panel as data-panel="skill-a"; text links as data-panel="a"
-      const letter = (a.dataset.panel || "").split("-").pop() || null;
-      if (location.hash !== a.getAttribute("href")) history.pushState(null, "", a.getAttribute("href"));
+      if (location.hash !== href) history.pushState(null, "", href);
       setHome(a);
-      jumpTo(fig, letter);
+      jumpTo(target.fig, target.letter);
     });
   }
 
@@ -1158,6 +1182,19 @@
     document.querySelectorAll("figure[data-fig]").forEach((f) => io.observe(f));
     ensureBuilt = (fig) => { if (!built.has(fig) && fig.dataset.fig in BUILDERS) { io.unobserve(fig); build(fig); } };
 
+    // a link from outside (…/#fig-skill-d) opens on that panel; back/forward and edited addresses too.
+    // Any other address (a section, #results) is left to the browser, then held in place while the
+    // figures around it are drawn, since a figure that builds above it pushes it down the page.
+    const followHash = (opts) => {
+      const t = parseFigHash(location.hash);
+      if (t) { jumpTo(t.fig, t.letter, opts); return; }
+      let target = null;
+      try { target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
+      if (target) holdInPlace(target);
+    };
+    followHash({ instant: true });
+    window.addEventListener("hashchange", () => followHash());
+
     // Day / night switch: plot colours are baked into traces and layouts, so rebuild the figures
     // drawn so far (their controls return to the defaults); figures not yet built pick up T later.
     document.addEventListener("themechange", () => {
@@ -1177,7 +1214,7 @@
       }));
     });
 
-    // headline boxes jump to their panel through wireFigLinks (data-panel)
+    // headline boxes jump to their panel through wireFigLinks (href="#fig-skill-a")
 
 
   }

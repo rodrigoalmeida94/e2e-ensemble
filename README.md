@@ -39,8 +39,10 @@ and long lines are wrapped where HTML ignores the whitespace. Re-run it after pa
 
 Figure references in the text ("Fig. 2d", "Figs. 2 and 4") become links automatically (`linkFigRefs`
 in `js/figures.js`; the numbers come from the "Figure N |" titles): a click scrolls to that panel,
-flashes it, and shows a "Back to text" button. Headline cards do the same through `data-panel`
-("skill-a"). Write the references as plain text in `index.html`.
+flashes it, and shows a "Back to text" button. Write the references as plain text in `index.html`.
+Every figure and panel has an address that also works from outside the page:
+`…/#fig-skill` opens Figure 2, `…/#fig-skill-d` its panel d (figure id + "-" + panel letter);
+the headline cards link the same way (`href="#fig-skill-a"`).
 
 
 ## Publish on GitHub Pages
