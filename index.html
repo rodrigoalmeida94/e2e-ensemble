@@ -207,43 +207,35 @@
              deny1/deny5/deny10 = increase of the encoder variance when IASI is withheld. -->
         <dl class="va-zone-text" hidden>
           <dt data-zone="obs">Nine observation streams</dt>
-          <dd>Raw observations at their real locations: HadISD weather stations, IGRA radiosondes and ICOADS
-            ships
-            and buoys, plus IASI, ASCAT, AMSU-A, MHS and HIRS on the MetOp satellites, AMSU-A, AMSU-B and HIRS
-              on the
-            NOAA polar orbiters (sun-synchronous, 98.7°, about 820 km) and GridSat imagery from geostationary
-            satellites (ring not to scale). In the second run IASI, the infrared sounder on MetOp, is
+          <dd>HadISD weather stations, IGRA radiosondes and ICOADS ships and buoys, 
+            plus IASI, ASCAT, AMSU-A, MHS and HIRS on the MetOp satellites, AMSU-A, AMSU-B and HIRS
+              on theNOAA polar orbiters and GridSat imagery from geostationary
+            satellites. In the second run IASI, the infrared sounder on MetOp, is
               withheld.</dd>
           <dt data-zone="enc">Encoder: learned noise</dt>
-          <dd>The encoder maps the raw observations straight onto a global grid, with no data assimilation
-            step.
-            A learned noise input makes it stochastic: every draw gives a different, equally plausible
+          <dd>The encoder maps the observations onto a global grid, with no data assimilation
+            step. A learned noise input makes it stochastic: every draw gives a different
               analysis.
-            This is the <span class="enc">observation branch</span> of the uncertainty.</dd>
+            This is the <span class="enc">encoder</span> branch of the uncertainty.</dd>
           <dt data-zone="tiles">Ensemble analysis</dt>
-          <dd>Seven encoder draws, each a stack of six variables (Z500, MSLP, V10, U10, T850 and T2M).
-            The tiles are the model’s real encoder spread, one colour per variable. When IASI is withheld the
+          <dd>Seven encoder draws. When IASI is withheld the
             same inference runs again and the analyses spread further apart.</dd>
           <dt data-zone="proc">Processor: Monte Carlo dropout</dt>
-          <dd>The processor rolls every analysis forward one day at a time, out to day 10. Each analysis gets
-            seven passes with fresh random dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
+          <dd>The processor rolls out every analysis forward one day at a time, out to day 10. Each analysis gets
+            seven passes with fresh dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
               members. This is the
-            <span class="drop">model branch</span> of the uncertainty.</dd>
+            <span class="drop">dropout</span> branch of the uncertainty.</dd>
           <dt data-zone="fan">49-member ensemble</dt>
           <dd>Red lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
-            with lead time. After IASI is withheld the new ensemble (hollow dots) starts wider than the first
-              one,
-            which stays behind faintly for comparison.</dd>
+            with lead time. After IASI is withheld the new ensemble starts wider.</dd>
           <dt data-zone="bar">Spread by source</dt>
           <dd>A nested analysis of variance splits the spread into its two branches. At day 1,
-            <span data-val="enc1"></span> comes from the <span class="enc">encoder</span> (observations) and
-            <span data-val="drop1"></span> from <span class="drop">dropout</span> (model). Withholding IASI
+            <span data-val="enc1"></span> comes from the <span class="enc">encoder</span> (approx. observations) and
+            <span data-val="drop1"></span> from <span class="drop">dropout</span> (approx. model). Withholding IASI
               raises the
             encoder variance by <span data-val="deny1"></span> at day 1, <span data-val="deny5"></span> at day
               5 and
-            <span data-val="deny10"></span> at day 10, while the model share barely moves; the tick marks the
-              share
-            with all streams. By day 10 the encoder holds only <span data-val="enc10"></span> (day 5:
+            <span data-val="deny10"></span> at day 10, while the model share barely moves. By day 10 the encoder holds only <span data-val="enc10"></span> (day 5:
             <span data-val="enc5"></span>): observations matter most in the first days.</dd>
         </dl>
       </div>
@@ -253,71 +245,66 @@
     <section class="abstract" id="abstract">
       <h2>TL;DR</h2>
       <p>End-to-end AI weather models such as Aardvark Weather<sup class="cite"><a href="#ref-1">1</a></sup>
-        forecast directly from raw satellite,
+        forecast directly from satellite,
         station, ship and balloon observations, skipping the data assimilation step of numerical
-        weather prediction. They are deterministic and say nothing about how confident they are.
-        We make Aardvark probabilistic by attaching one random source to each of its two main
-        components: learned noise in the <span class="enc">observation encoder</span> and Monte Carlo
-        dropout in the <span class="drop">forecast processor</span>. A nested ensemble then splits
-        the forecast spread into the share that enters through the observations and the share that
-        enters through the learned dynamics.</p>
-      <p>The short probabilistic finetuning makes the mean forecast <em>better</em>, not worse, yields
-        an ensemble that is close to calibrated through the medium range, and lets the system state
-        where its uncertainty comes from, which we test by withholding observation streams.</p>
+        weather prediction. These models are so far deterministic and give no measure of uncertainty.
+        We make Aardvark probabilistic through finetuning by attaching one random source to each of its two main
+        components: learned noise in the observation <span class="enc">encoder</span> and Monte Carlo
+        dropout in the forecast <span class="drop">processor</span>. A nested ensemble then splits
+        the forecast spread into the share that enters through the encoder and the share that
+        enters through the dropout.</p>
+      <p>The short probabilistic finetuning makes the mean forecast better, yields
+        an ensemble that is close to calibrated through the medium range, and allows us to identify the 
+        sources of uncertainty, which we test by withholding observation streams.</p>
     </section>
 
     <!-- ── highlights ─────────────────────────────────────────── -->
     <section class="findings wide" id="highlights" aria-label="Headline results">
       <a class="finding k-rmse" href="#fig-skill-a">
         <div class="num">−11<small>%</small></div>
-        <p>Lower ensemble-mean RMSE than Aardvark</p>
+        <p>Lower ensemble-mean RMSE than the deterministic Aardvark</p>
         <div class="spark-host" data-spark="rmse"></div>
         <span class="go">Fig. 2a →</span>
       </a>
       <a class="finding k-ssr" href="#fig-skill-d">
         <div class="num">0.96</div>
-        <p>Spread–skill ratio, days 1–10 (1 = calibrated)</p>
+        <p>Spread–skill ratio from days 1 to 10 (1 = calibrated)</p>
         <div class="spark-host" data-spark="ssr"></div>
         <span class="go">Fig. 2d →</span>
       </a>
       <a class="finding k-enc" href="#fig-decomposition-b">
         <div class="num">+84<small>%</small></div>
-        <p>Encoder-branch variance without IASI data</p>
+        <p>Encoder-branch variance without the IASI data stream</p>
         <div class="spark-host" data-spark="iasi"></div>
         <span class="go">Fig. 4b →</span>
       </a>
     </section>
 
     <!-- ── approach ───────────────────────────────────────────── -->
-    <h2 id="approach">Approach: one random source per component</h2>
+    <h2 id="approach">Approach: One random source per component</h2>
     <p>Aardvark is a chain of three learned stages: an <strong>encoder</strong> that assimilates
       nine observation streams into a gridded analysis, a <strong>processor</strong> that steps this
       state forward one day at a time, and a <strong>decoder</strong> that maps the forecast to
-      weather stations. We uplift it into a stochastic map without training a new model from
-      scratch:</p>
+      weather stations. We uplift this into a stochastic map without training a new model from
+      scratch, by adding one random source per component:</p>
     <ul>
       <li><span class="enc">Encoder branch.</span> Learned, input-dependent Gaussian noise injected
-        into the encoder through conditional layer
-          norms<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-3">3</a></sup>,
-          aimed at the uncertainty inherited from
-        the observing system.</li>
+        into the encoder through conditional layer norm<sup class="cite"><a href="#ref-2">2</a></sup><sup class="cite">,</sup><sup class="cite"><a href="#ref-3">3</a></sup>,
+          aimed at the uncertainty inherited from the observing system.</li>
       <li><span class="drop">Dropout branch.</span> Monte Carlo dropout
-        (<span class="math">p</span>&nbsp;=&nbsp;0.05)
-        kept active in the processor<sup class="cite"><a href="#ref-4">4</a></sup>, aimed at the uncertainty
-          of the learned dynamics.</li>
+        (<span class="math">p</span>&nbsp;=&nbsp;0.05) kept active in the processor<sup class="cite"><a href="#ref-4">4</a></sup>, aimed at the uncertainty
+          of the learned atmospheric dynamics.</li>
     </ul>
-    <p>Both are finetuned from the published deterministic weights with a fair CRPS objective, first
+    <p>Both are finetuned from the Aardvark deterministic weights with a fair CRPS objective, first
       separately and then jointly end-to-end. At inference, <span class="math">M</span>&nbsp;=&nbsp;7 encoder
       draws are each rolled out under <span class="math">N</span>&nbsp;=&nbsp;7 dropout masks, giving a
-      49-member nested ensemble. The nesting is what makes the spread decomposable, through the law of
+      49-member nested ensemble, which we call E2E ensemble. This nesting is what allow us to decompose the spread through the law of
       total variance<sup class="cite"><a href="#ref-5">5</a></sup>:</p>
     <div class="eq" role="math" aria-label="U total equals U enc plus U drop">
       <span class="brace tot">Var[<i>y</i> | <b>x</b>]<small>U<sub>tot</sub></small></span> =
       <span class="brace enc">Var<sub><b>a</b></sub>[ E<sub>ω</sub>[<i>y</i> | <b>x</b>, <b>a</b>] ]<small>U<sub>enc</sub>, between draws</small></span> +
       <span class="brace drop">E<sub><b>a</b></sub>[ Var<sub>ω</sub>[<i>y</i> | <b>x</b>, <b>a</b>] ]<small>U<sub>drop</sub>, within draws</small></span>
     </div>
-    <p>The two terms are estimated with unbiased one-way ANOVA estimators, which remove the dropout
-      noise that would otherwise leak into the encoder estimate.</p>
 
     <figure class="fig interactive wide" id="fig-method" data-fig="method">
       <div class="fig-head">
