@@ -205,6 +205,7 @@ sup.cite a { color: var(--link); }
 
 /* Figure 1: interactive schematic */
 .method-a, .method-b { margin-bottom: 1.4rem; }
+.method-b:last-child { margin-bottom: 0; }
 .method-svg { width: 100%; height: auto; display: block; font-family: var(--sans); text-rendering: geometricPrecision; }
 .method-svg .node { cursor: pointer; transition: opacity .2s; outline: none; }
 .method-svg .node:hover .node-box, .method-svg .node:focus .node-box { filter: brightness(1.1) drop-shadow(0 2px 5px rgba(0,0,0,.22)); }
