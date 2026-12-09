@@ -852,44 +852,40 @@
 
   /** The story told per component: transparent hit areas over each part of the banner, each carrying
    *  the text that the hover tooltip shows. Drawn last, so they sit on top; wireZones sizes each one to
-   *  the drawn elements tagged with its key (data-z), since the legend's layout depends on the font. */
+   *  the drawn elements tagged with its key (data-z), since the legend's layout depends on the font.
+   *  The wording lives in index.html (<dl class="va-zone-text">: a <dt data-zone> title and a <dd> text per
+   *  zone); <span data-val="name"> in a text is filled from VALS, computed here from the figure data. */
+  const ZONE_COLORS = { obs: "#e0a93b", enc: "#1f77b4", tiles: "#1f77b4", proc: "#d62728", fan: "#d62728",
+                        bar: "#1f77b4" };
   function hoverZones({ LD }) {
-    const pc = (v) => `${Math.round(100 * v)}&nbsp;%`;
+    const pc = (v) => `${Math.round(100 * v)}\u00a0%`;
     const L1 = LD[1], L5 = LD[5], L10 = LD[10];
-    const zones = [
-      { z: "obs", color: "#e0a93b", title: "Nine observation streams",
-        text: `Raw observations at their real locations: HadISD weather stations, IGRA radiosondes and ICOADS ships
-          and buoys, plus IASI, ASCAT, AMSU-A, MHS and HIRS on the MetOp satellites, AMSU-A, AMSU-B and HIRS on the
-          NOAA polar orbiters (sun-synchronous, 98.7°, about 820 km) and GridSat imagery from geostationary
-          satellites (ring not to scale). In the second run IASI, the infrared sounder on MetOp, is withheld.` },
-      { z: "enc", color: "#1f77b4", title: "Encoder: learned noise",
-        text: `The encoder maps the raw observations straight onto a global grid, with no data assimilation step.
-          A learned noise input makes it stochastic: every draw gives a different, equally plausible analysis.
-          This is the <span class="enc">observation branch</span> of the uncertainty.` },
-      { z: "tiles", color: "#1f77b4", title: "Ensemble analysis",
-        text: `Seven encoder draws, each a stack of six variables (Z500, MSLP, V10, U10, T850 and T2M).
-          The tiles are the model’s real encoder spread, one colour per variable. When IASI is withheld the
-          same inference runs again and the analyses spread further apart.` },
-      { z: "proc", color: "#d62728", title: "Processor: Monte Carlo dropout",
-        text: `The processor rolls every analysis forward one day at a time, out to day 10. Each analysis gets
-          seven passes with fresh random dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49 members. This is the
-          <span class="drop">model branch</span> of the uncertainty.` },
-      { z: "fan", color: "#d62728", title: "49-member ensemble",
-        text: `Red lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
-          with lead time. After IASI is withheld the new ensemble (hollow dots) starts wider than the first one,
-          which stays behind faintly for comparison.` },
-      { z: "bar", color: "#1f77b4", title: "Spread by source",
-        text: `A nested analysis of variance splits the spread into its two branches. At day 1,
-          ${pc(L1.e0)} comes from the <span class="enc">encoder</span> (observations) and ${pc(1 - L1.e0)} from
-          <span class="drop">dropout</span> (model). Withholding IASI raises the encoder variance by
-          ${Math.round(L1.d)}&nbsp;% at day 1, ${Math.round(L5.d)}&nbsp;% at day 5 and ${Math.round(L10.d)}&nbsp;% at day 10,
-          while the model share barely moves; the tick marks the share with all streams. By day 10 the encoder
-          holds only ${pc(L10.e0)} (day 5: ${pc(L5.e0)}): observations matter most in the first days.` },
-    ];
+    const VALS = {
+      enc1: pc(L1.e0), drop1: pc(1 - L1.e0), enc5: pc(L5.e0), enc10: pc(L10.e0),
+      deny1: `${Math.round(L1.d)}\u00a0%`, deny5: `${Math.round(L5.d)}\u00a0%`, deny10: `${Math.round(L10.d)}\u00a0%`,
+    };
+    const list = document.querySelector(".va-zone-text");
+    if (!list) { console.warn("visual abstract: no .va-zone-text list in the page, hover texts disabled"); return ""; }
+    const zones = [];
+    list.querySelectorAll("dt[data-zone]").forEach((dt) => {
+      const key = dt.dataset.zone, dd = dt.nextElementSibling;
+      if (!(key in ZONE_COLORS)) { console.warn(`visual abstract: unknown hover zone "${key}"`); return; }
+      if (!dd || dd.tagName !== "DD") { console.warn(`visual abstract: hover zone "${key}" has no <dd> text`); return; }
+      const body = dd.cloneNode(true);
+      body.querySelectorAll("[data-val]").forEach((sp) => {
+        const v = VALS[sp.dataset.val];
+        if (v === undefined) console.warn(`visual abstract: unknown value "${sp.dataset.val}" in zone "${key}"`);
+        else sp.textContent = v;
+      });
+      zones.push({ z: key, color: ZONE_COLORS[key], title: dt.textContent.trim(), text: body.innerHTML.trim() });
+    });
+    Object.keys(ZONE_COLORS).filter((k) => !zones.some((z) => z.z === k))
+      .forEach((k) => console.warn(`visual abstract: no hover text for zone "${k}" in index.html`));
+    const attr = (t) => t.replace(/\s+/g, " ").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     return `<g class="vac-zones">${zones.map((z) => `
       <rect class="vac-zone" data-zone="${z.z}" rx="12"
-        style="--zc:${z.color}" tabindex="0" role="button" aria-label="${z.title}"
-        data-title="${z.title}" data-text="${z.text.replace(/\s+/g, " ").replace(/"/g, "&quot;")}"/>`).join("")}</g>`;
+        style="--zc:${z.color}" tabindex="0" role="button" aria-label="${attr(z.title)}"
+        data-title="${attr(z.title)}" data-text="${attr(z.text)}"/>`).join("")}</g>`;
   }
 
   /** Move the polar orbiters along their tracks, driven by the SVG clock so pausing and seeking work;

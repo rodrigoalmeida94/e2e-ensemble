@@ -15,15 +15,18 @@
   const MARKERS = { o: "circle", s: "square", D: "diamond", "^": "triangle-up",
                     v: "triangle-down", P: "cross", X: "x" };
   const LEAD_TITLE = "Lead time (days)";
-  // Plot colours follow the page theme (prefers-color-scheme), read once at load.
-  const DARK = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const T = DARK
-    ? { ink: "#e3e6e8", muted: "#9aa4ab", bg: "#15181b", plot: "#15181b", grid: "#2a2f34", axis: "#5d666d",
-        ref: "#d7dadd", legend: "rgba(21,24,27,0.88)", legendLine: "#3a4148", map: "#1d2125",
-        coast: "rgba(235,235,235,0.65)" }
-    : { ink: "#222", muted: "#666", bg: "#fff", plot: "#fff", grid: "#eee", axis: "#999",
-        ref: "#000", legend: "rgba(255,255,255,0.85)", legendLine: "#ddd", map: "#fafafa",
-        coast: "rgba(40,40,40,0.75)" };
+  // Plot colours follow the page theme (<html data-theme>, set by js/theme.js). T is reassigned on a
+  // theme switch and every figure already built is redrawn (see redrawForTheme).
+  const THEMES = {
+    dark: { ink: "#e3e6e8", muted: "#9aa4ab", bg: "#15181b", plot: "#15181b", grid: "#2a2f34", axis: "#5d666d",
+            ref: "#d7dadd", legend: "rgba(21,24,27,0.88)", legendLine: "#3a4148", map: "#1d2125",
+            coast: "rgba(235,235,235,0.65)" },
+    light: { ink: "#222", muted: "#666", bg: "#fff", plot: "#fff", grid: "#eee", axis: "#999",
+             ref: "#000", legend: "rgba(255,255,255,0.85)", legendLine: "#ddd", map: "#fafafa",
+             coast: "rgba(40,40,40,0.75)" },
+  };
+  const currentTheme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  let T = THEMES[currentTheme()];
 
   // ── small helpers ───────────────────────────────────────────────────────────
   const el = (tag, attrs = {}, html = "") => {
@@ -965,17 +968,30 @@
       return;
     }
     sparklines();
+    const built = new Set();
+    const build = (fig) => {
+      const live = fig.querySelector(".fig-live");
+      live.querySelectorAll(".js-plotly-plot").forEach((p) => Plotly.purge(p));
+      live.innerHTML = "";
+      BUILDERS[fig.dataset.fig](live);
+      if (fig.dataset.fig === "decomposition" || fig.dataset.fig === "stations") loadMaps();
+      built.add(fig);
+    };
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
         io.unobserve(en.target);
-        const live = en.target.querySelector(".fig-live");
-        live.innerHTML = "";
-        BUILDERS[en.target.dataset.fig](live);
-        if (en.target.dataset.fig === "decomposition" || en.target.dataset.fig === "stations") loadMaps();
+        build(en.target);
       });
     }, { rootMargin: "600px 0px" });
     document.querySelectorAll("figure[data-fig]").forEach((f) => io.observe(f));
+
+    // Day / night switch: plot colours are baked into traces and layouts, so rebuild the figures
+    // drawn so far (their controls return to the defaults); figures not yet built pick up T later.
+    document.addEventListener("themechange", () => {
+      T = THEMES[currentTheme()];
+      built.forEach(build);
+    });
 
 
     document.querySelectorAll(".fig-tabs").forEach((tabs) => {

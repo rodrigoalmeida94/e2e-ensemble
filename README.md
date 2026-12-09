@@ -11,7 +11,8 @@ legal.html          imprint and privacy notice (linked from the footer)
 css/paper.css       layout and typography
 fonts/              Inter variable font (SIL OFL, fonts/OFL.txt), subset to the page's characters
 js/figures.js       interactive figures (incl. Fig. 1 schematic) + card sparklines
-js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative")
+js/theme.js         day/night toggle (sets <html data-theme>, stores the choice)
+js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative"); its hover texts are written in index.html (`<dl class="va-zone-text">`)
 data/figdata.js     curves, confidence bands, significance flags (~25 kB)
 data/mapdata.js     quantised spatial fields + coastlines (~8 MB, loaded lazily)
 figures/            PNG/PDF of the published figures, social-card.png, abstract-*.png (map tiles, globe)
@@ -24,8 +25,12 @@ build/make_social_card.py  renders social-card.png, favicon.png and apple-touch-
 build/make_abstract_tiles.py  renders the abstract's map tiles from data/mapdata.js
 ```
 
-The page follows the reader's light/dark setting (`prefers-color-scheme`); the
-plot colours are read once at load.
+The page opens in the reader's light/dark setting (`prefers-color-scheme`); the
+day/night button at the top of both pages overrides it and remembers the choice in
+`localStorage` (`js/theme.js`, loaded synchronously in `<head>` so there is no flash of
+the wrong theme). It sets `<html data-theme>`, which the dark rules in `css/paper.css`
+key on, and fires a `themechange` event on which `js/figures.js` redraws the figures
+already built (their controls return to the defaults).
 
 ## Publish on GitHub Pages
 
