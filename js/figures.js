@@ -740,7 +740,7 @@
     host.appendChild(wrap);
     const ctrl = el("div", { class: "controls" });
     wrap.appendChild(ctrl);
-    const st = { M: 7, N: 7, se: 4, sd: 10, lead: 1 };
+    const st = { M: 7, N: 7, se: 6, sd: 10, lead: 1 };   // se 0.6: the 7 analyses stay apart, encoder share 27% at 1 d
     let seed = 11;
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     const gauss = () => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
@@ -792,8 +792,14 @@
     const ys = (v) => YC - (v / maxAll) * AMP;
     // Fixed 7 x 7 design with one frozen set of standard-normal draws, so the
     // noise sliders rescale the same ensemble instead of resampling it.
-    const Z = Array.from({ length: st.M }, () => ({
-      a: gauss(), steps: Array.from({ length: st.N }, () => Array.from({ length: 10 }, gauss)) }));
+    // The encoder offsets are the standard-normal quantiles at (i + 0.5) / 7 rather than random draws:
+    // random draws from this seed put three pairs of analyses within half a pixel of each other, so
+    // only four of the seven showed. The discarded gauss() keeps the dropout draws as they were.
+    const ENC_QUANTILES = [-1.4652, -0.7916, -0.3661, 0, 0.3661, 0.7916, 1.4652];
+    const Z = ENC_QUANTILES.map((q) => {
+      gauss();
+      return { a: q, steps: Array.from({ length: st.N }, () => Array.from({ length: 10 }, gauss)) };
+    });
     function simulate() {
       const se = st.se / 10, sd = st.sd / 10;
       // member value at lead t: encoder offset (slowly growing) + accumulated dropout steps
@@ -822,7 +828,7 @@
         });
         const d = spine.map((v, t) => `${t ? "L" : "M"} ${XA + t * dx} ${ys(v)}`).join(" ");
         svg("path", { d, fill: "none", stroke: C.enc, "stroke-width": 2.4, class: animate ? "spine draw-in" : "spine" }, gi);
-        svg("circle", { cx: XA, cy: ys(grp[0][0]), r: 3.5, fill: C.enc }, gi);
+        svg("circle", { cx: XA, cy: ys(grp[0][0]), r: 2.2, fill: C.enc }, gi);
         // invisible hit area for hovering the group
         svg("path", { d, fill: "none", stroke: "transparent", "stroke-width": 16, class: "hit" }, gi);
         gi.addEventListener("mouseenter", () => gMem.classList.add("focus") || gi.classList.add("on"));
