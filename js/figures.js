@@ -690,6 +690,7 @@
     const showInfo = (key) => {
       const [t, d] = PIPE_INFO[key];
       info.innerHTML = `<strong>${t}.</strong> ${d}`;
+      linkFigRefs(info);
       Object.entries(nodes).forEach(([k, n]) => n.g && n.g.classList.toggle("selected", k === key));
     };
     Object.entries(nodes).forEach(([k, n]) => {
@@ -727,6 +728,7 @@
         bus.setAttribute("opacity", 1);
       } else bus.setAttribute("opacity", 0);
       stageNote.innerHTML = st.text;
+      linkFigRefs(stageNote);
     }
     segmented(group(ctrl, ""), Object.entries(STAGES).map(([k, v]) => ({ key: k, label: v.label })), setStage, "inference");
     wrap.append(panel);
@@ -957,8 +959,170 @@
     });
   }
 
+  // ── links to figures and panels ──────────────────────────────────────────
+  // Every "Fig. 2d" / "Figs. 2 and 4" in the text becomes a link to that figure (href="#fig-skill", so it
+  // works without JavaScript too); a click scrolls to the panel itself and flashes it. Write plain
+  // "Fig. N" or "Fig. Nx" in index.html: the numbers come from the "Figure N |" titles.
+  let ensureBuilt = (fig) => {};   // replaced in start() once the figures can be drawn
+  const figById = () => {
+    const map = {};
+    document.querySelectorAll("figure.fig[id]").forEach((f) => {
+      const m = /Figure\s+(\d+)/.exec(f.querySelector(".fig-title")?.textContent || "");
+      if (m) map[m[1]] = f.id;
+    });
+    return map;
+  };
+  const FIG_REF = /\b(Figs?\.)([\s ])(\d+[a-z]?(?:(?:,\s|\sand\s|–)(?:\d+[a-z]?|[a-z]))*)/g;
+  const SKIP_REF = "a, script, style, pre, svg, .va-zone-text, .fig-title";
+
+  /** Wrap figure references in the text under `root` into links. */
+  function linkFigRefs(root, figs = figById()) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest(SKIP_REF) || !/Figs?\.[\s ]\d/.test(n.data)
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      node.data.replace(FIG_REF, (all, word, space, list, at) => {
+        frag.append(node.data.slice(last, at));
+        let num = null, lead = word + space;   // "Fig. " goes inside the first link of the list
+        // one link per item of the list: "2a", "4", or a bare letter that continues the last number;
+        // split() keeps the separators (", ", " and ", "–") at the odd positions
+        list.split(/(,\s|\sand\s|–)/).forEach((item, k) => {
+          const m = k % 2 ? null : /^(\d+)?([a-z])?$/.exec(item);
+          if (!m) { frag.append(item); return; }
+          if (m[1]) num = m[1];
+          const id = figs[num], text = lead + item;
+          lead = "";
+          if (!id) { frag.append(text); return; }
+          const a = el("a", { class: "fig-ref", href: `#${id}` }, text);
+          if (m[2]) a.dataset.panel = m[2];
+          frag.append(a);
+        });
+        last = at + all.length;
+        return all;
+      });
+      frag.append(node.data.slice(last));
+      node.replaceWith(frag);
+    });
+  }
+
+  /** The element holding panel `letter` of a built figure: a Plotly plot whose title starts with the
+   *  letter, or a Fig. 1 schematic whose corner label is the letter. */
+  function findPanel(fig, letter) {
+    for (const t of fig.querySelectorAll(".fig-live .gtitle")) {
+      if (t.textContent.trim().split(/\s/)[0] === letter) return t.closest(".panel") || t.closest(".js-plotly-plot");
+    }
+    for (const t of fig.querySelectorAll(".fig-live svg > text")) {
+      if (t.textContent.trim() === letter) return t.closest("svg").parentElement;
+    }
+    return null;
+  }
+  const flash = (node) => {
+    node.classList.remove("flash");
+    void node.offsetWidth;   // restart the animation
+    node.classList.add("flash");
+    node.addEventListener("animationend", () => node.classList.remove("flash"), { once: true });
+  };
+  /** Flash `node` once the page has stopped scrolling, so the reader sees the whole highlight. The scroll
+   *  position is sampled every frame; figures that build on the way can stall the page mid-scroll, so
+   *  "stopped" means unchanged for STILL_MS of wall time, not merely no scroll event lately. */
+  const STILL_MS = 250, MAX_WAIT_MS = 3000;
+  let flashToken = 0;
+  const flashWhenSettled = (node) => {
+    const token = ++flashToken, t0 = performance.now();
+    let lastY = window.scrollY, lastMove = t0;
+    const tick = (now) => {
+      if (token !== flashToken) return;   // a newer jump took over
+      if (window.scrollY !== lastY) { lastY = window.scrollY; lastMove = now; }
+      if (now - lastMove >= STILL_MS || now - t0 >= MAX_WAIT_MS) flash(node);
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  /** Jump to a figure, or to one of its panels once it is drawn (maps load a moment later). */
+  function jumpTo(fig, letter) {
+    const live = fig.querySelector(".fig-live");
+    if (live && live.hidden) fig.querySelector('.fig-tabs button[data-view="live"]')?.click();
+    ensureBuilt(fig);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduce ? "auto" : "smooth";
+    let panel = letter ? findPanel(fig, letter) : null;
+    (panel || fig).scrollIntoView({ behavior, block: panel ? "center" : "start" });
+    flashWhenSettled(panel || fig);
+    if (letter && !panel) {   // not drawn yet: wait for it, then move on to the panel
+      const t0 = performance.now();
+      const poll = () => {
+        panel = findPanel(fig, letter);
+        if (panel) { panel.scrollIntoView({ behavior, block: "center" }); flashWhenSettled(panel); }
+        else if (performance.now() - t0 < 3000) setTimeout(poll, 100);
+      };
+      setTimeout(poll, 100);
+    }
+    // figures built on the way can shift the page while it scrolls: settle on the target once more
+    setTimeout(() => {
+      const r = (panel || fig).getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) (panel || fig).scrollIntoView({ block: panel ? "center" : "start" });
+    }, reduce ? 50 : 900);
+  }
+
+  /** Clicks on figure links and headline cards jump to their panel; a floating button then brings the
+   *  reader back to where they were (the cards, or the sentence of the link) and flashes the link. */
+  function wireFigLinks() {
+    const back = el("button", { type: "button", class: "back-to-top" });
+    document.body.append(back);
+    let from = null, home = null, homeVisible = true, io = null;
+    const update = () => back.classList.toggle("show", !!from && !homeVisible);
+    const setHome = (a) => {
+      from = a;
+      // cards return to the card row; a link inside a tooltip to its figure; any other link to itself
+      home = a.matches("a.finding") ? document.getElementById("highlights") || a
+           : a.closest(".va-tip, .fig-tip") ? a.closest("figure") : a;
+      const toCards = a.matches("a.finding");
+      back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+                     + (toCards ? "Back to highlights" : "Back to text");
+      back.setAttribute("aria-label", toCards ? "Back to the headline results" : "Back to where you were reading");
+      if (io) io.disconnect();
+      homeVisible = false;
+      if ("IntersectionObserver" in window) {
+        io = new IntersectionObserver(([en]) => { homeVisible = en.isIntersecting; update(); });
+        io.observe(home);
+      }
+      update();
+    };
+    back.addEventListener("click", () => {
+      const a = from, target = home;
+      from = null;
+      update();
+      if (!a) return;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      a.focus({ preventScroll: true });
+      flashWhenSettled(a);
+    });
+
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a.fig-ref, a.finding");
+      if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const fig = document.querySelector(a.getAttribute("href"));
+      if (!fig) return;
+      ev.preventDefault();
+      // headline cards name their panel as data-panel="skill-a"; text links as data-panel="a"
+      const letter = (a.dataset.panel || "").split("-").pop() || null;
+      if (location.hash !== a.getAttribute("href")) history.pushState(null, "", a.getAttribute("href"));
+      setHome(a);
+      jumpTo(fig, letter);
+    });
+  }
+
   function init() {
+    linkFigRefs(document.querySelector("article"));
     captionTips();
+    wireFigLinks();
     bibCopy();
     // Plotly measures text when it draws (margins, legend widths): wait for the vendored font
     const fontsIn = document.fonts ? Promise.race([document.fonts.load('1em "Inter"'), new Promise((r) => setTimeout(r, 1500))])
@@ -980,6 +1144,7 @@
       live.querySelectorAll(".js-plotly-plot").forEach((p) => Plotly.purge(p));
       live.innerHTML = "";
       BUILDERS[fig.dataset.fig](live);
+      linkFigRefs(live);
       if (fig.dataset.fig === "decomposition" || fig.dataset.fig === "stations") loadMaps();
       built.add(fig);
     };
@@ -991,6 +1156,7 @@
       });
     }, { rootMargin: "600px 0px" });
     document.querySelectorAll("figure[data-fig]").forEach((f) => io.observe(f));
+    ensureBuilt = (fig) => { if (!built.has(fig) && fig.dataset.fig in BUILDERS) { io.unobserve(fig); build(fig); } };
 
     // Day / night switch: plot colours are baked into traces and layouts, so rebuild the figures
     // drawn so far (their controls return to the defaults); figures not yet built pick up T later.
@@ -1011,37 +1177,8 @@
       }));
     });
 
-    // headline boxes: briefly highlight the figure they point to
-    document.querySelectorAll("a.finding").forEach((a) => a.addEventListener("click", () => {
-      const fig = document.querySelector(a.getAttribute("href"));
-      if (!fig) return;
-      fig.classList.remove("flash");
-      void fig.offsetWidth;
-      fig.classList.add("flash");
-    }));
+    // headline boxes jump to their panel through wireFigLinks (data-panel)
 
-    // after a headline card has sent the reader down to its figure, a floating button brings them back
-    // to the cards; it hides again once the cards are on screen
-    const cards = document.getElementById("highlights");
-    if (cards && "IntersectionObserver" in window) {
-      const back = el("button", { type: "button", class: "back-to-top", "aria-label": "Back to the headline results" });
-      back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to highlights';
-      document.body.append(back);
-      let from = null, cardsVisible = true;
-      const update = () => back.classList.toggle("show", !!from && !cardsVisible);
-      new IntersectionObserver(([en]) => {
-        cardsVisible = en.isIntersecting;
-        update();
-      }).observe(cards);
-      document.querySelectorAll("a.finding").forEach((a) => a.addEventListener("click", () => { from = a; update(); }));
-      back.addEventListener("click", () => {
-        const card = from;
-        from = null;
-        update();
-        cards.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.focus({ preventScroll: true });
-      });
-    }
 
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();

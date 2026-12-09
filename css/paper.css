@@ -158,8 +158,30 @@ a.finding { display: block; color: var(--ink); background: var(--bg-soft); paddi
             border: 0; border-radius: 14px; transition: background .15s; }
 a.finding:hover { background: var(--hover); text-decoration: none; }
 a.finding .go { display: inline-block; margin-top: .55rem; font: 600 .8rem var(--sans); color: var(--link); }
-figure.flash { animation: flash 1.6s ease-out; }
-@keyframes flash { 0% { box-shadow: 0 0 0 6px rgba(196,30,58,.25); } 100% { box-shadow: 0 0 0 0 rgba(196,30,58,0); } }
+/* jump highlight: one soft yellow glow around the linked panel (or the link, on the way back), started
+   once the page stops scrolling; figures.js removes the class when the animation ends */
+:root { --flash: 242, 184, 0; --flash-a: .5; --flash-bg: .14; }
+:root[data-theme="dark"] { --flash: 255, 205, 60; --flash-a: .75; --flash-bg: .10; }
+.flash { animation: jump-glow 2.1s cubic-bezier(.4, 0, .2, 1); border-radius: 12px; }
+/* links to figures and panels (made by figures.js), styled like the headline cards' "Fig. 2a →" */
+a.fig-ref { white-space: nowrap; font-weight: 600; color: var(--link); }
+a.fig-ref::after { content: "→"; margin-left: .2em; }
+a.fig-ref:hover { text-decoration: none; }
+a.fig-ref.flash { border-radius: 6px; }
+a.finding.flash { animation-name: jump-glow-ring; border-radius: 14px; }   /* cards keep their own background */
+@keyframes jump-glow {
+  0%       { box-shadow: 0 0 0 0 rgba(var(--flash), 0);                 background-color: rgba(var(--flash), 0); }
+  18%, 55% { box-shadow: 0 0 0 4px rgba(var(--flash), var(--flash-a));   background-color: rgba(var(--flash), var(--flash-bg)); }
+  100%     { box-shadow: 0 0 0 10px rgba(var(--flash), 0);              background-color: rgba(var(--flash), 0); }
+}
+@keyframes jump-glow-ring {
+  0%       { box-shadow: 0 0 0 0 rgba(var(--flash), 0); }
+  18%, 55% { box-shadow: 0 0 0 4px rgba(var(--flash), var(--flash-a)); }
+  100%     { box-shadow: 0 0 0 10px rgba(var(--flash), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation-duration: 2.1s; animation-timing-function: steps(1, end); }
+}
 
 /* affiliation logos under the author block */
 .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-top: 1rem; }

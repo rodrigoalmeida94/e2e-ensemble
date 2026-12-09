@@ -37,6 +37,11 @@ already built (their controls return to the defaults).
 and long lines are wrapped where HTML ignores the whitespace. Re-run it after pasting long markup:
 `uv run python paper_page/build/format_html.py`.
 
+Figure references in the text ("Fig. 2d", "Figs. 2 and 4") become links automatically (`linkFigRefs`
+in `js/figures.js`; the numbers come from the "Figure N |" titles): a click scrolls to that panel,
+flashes it, and shows a "Back to text" button. Headline cards do the same through `data-panel`
+("skill-a"). Write the references as plain text in `index.html`.
+
 
 ## Publish on GitHub Pages
 

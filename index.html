@@ -67,11 +67,11 @@
   "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
 }
 </script>
-<link rel="stylesheet" href="css/paper.css?v=20261209b">
+<link rel="stylesheet" href="css/paper.css?v=20261209j">
 <script src="js/theme.js?v=20261209a"></script>
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
 <script defer src="data/figdata.js?v=20261207c"></script>
-<script defer src="js/figures.js?v=20261209c"></script>
+<script defer src="js/figures.js?v=20261209h"></script>
 <script defer src="js/abstract.js?v=20261209a"></script>
 </head>
 <body>
@@ -191,21 +191,16 @@
         </div>
         <button class="va-info" type="button" aria-label="About this animation" aria-expanded="false"
                 aria-describedby="va-tip">i</button>
-        <div class="va-tip" id="va-tip" role="tooltip"><strong>The paper in one loop.</strong> The globe shows
-          the nine observation streams at real
-        locations: HadISD stations, IGRA radiosonde sites and ICOADS ship and buoy reports, the
-        sun-synchronous polar orbits (98.7°, about 820 km) of the MetOp and NOAA satellites that carry
-        IASI, ASCAT, AMSU-A, AMSU-B/MHS and HIRS, and the geostationary satellites behind GridSat (ring
-        not to scale). They feed a stochastic <span class="enc">encoder</span> that produces an ensemble
-        of seven analyses, each a stack of six variables; the <span class="drop">processor</span> rolls each
-          one out on its own, seven
-        times with fresh Monte Carlo dropout masks (49 members), over days 1 to 10 (the blue band is the
-          spread of the seven analyses), and the day-1 spread is split by source. Then IASI is withheld, the
-          same inference runs again without it, and only the observation share grows
-        (Fig. 4b); the bar then steps to days 5 and 10, where the model share dominates. The controls at the
-          bottom right pause the loop or step through it. The map tiles show the model's real encoder spread,
-          one color per variable. <span class="va-hint">Hover over any part of the banner to read about
-          it.</span></div>
+        <div class="va-tip" id="va-tip" role="tooltip"><strong>The paper in a loop.</strong> The globe shows
+          the nine observation streams: HadISD stations, IGRA radiosonde sites and ICOADS ship and buoy reports, the
+        sun-synchronous polar orbits of the MetOp and NOAA satellites that carry
+        IASI, ASCAT, AMSU-A, AMSU-B/MHS and HIRS, and the geostationary satellites behind GridSat. 
+        They feed a stochastic <span class="enc">encoder</span> that produces an ensemble
+        of seven analyses; the <span class="drop">processor</span> rolls out each
+          one, seven times with fresh Monte Carlo dropout masks (49 members), over days 1 to 10. 
+          Then, with IASI withheld, the same inference runs again, and only the encoder uncertainty share grows
+        (Fig. 4b); the bar then steps to days 5 and 10, where the dropout share dominates. 
+        <span class="va-hint">Hover over the animation for more details.</span></div>
         <!-- Hover texts of the banner, one <dt data-zone> title + <dd> text per component (keys must match
              ZONE_COLORS in js/abstract.js). <span data-val> placeholders are filled from the figure data:
              enc1/drop1/enc5/enc10 = encoder or dropout share of the spread at day 1/5/10,
