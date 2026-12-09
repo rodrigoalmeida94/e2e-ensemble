@@ -15,7 +15,9 @@ js/figures.js       interactive figures (incl. Fig. 1 schematic) + card sparklin
 js/theme.js         day/night toggle (sets <html data-theme>, stores the choice)
 js/abstract.js      animated visual abstract (inline SVG + SMIL, 18.3 s loop, captions, step dots, play/pause + step controls; STYLE = "clean" or "illustrative"); its hover texts are in index.html (`<dl class="va-zone-text">`)
 data/figdata.js     curves, confidence bands, significance flags (~25 kB)
-data/mapdata.js     quantised spatial fields + coastlines (~8 MB, loaded lazily)
+data/maps/          quantised spatial fields + coastlines, split so each figure loads only what it shows:
+                    base.js (coastlines, grid, 70 kB), stations.js (Fig. 3d, 0.5 MB),
+                    grid/<var>-<lead>.js (the three Fig. 4c maps of one variable and lead, 0.1 MB each)
 figures/            PNG/PDF of the published figures, social-card.png, abstract-*.png (map tiles, globe)
 favicon.svg/.png    tab icon (+ apple-touch-icon.png, 180 px)
 logos/              institute logos
@@ -23,7 +25,7 @@ vendor/             partial Plotly 2.35.2 bundle (MIT)
 build/export_data.py       regenerates data/ and the figure PNG/PDFs
 build/social_card.html     source of the social preview image
 build/make_social_card.py  renders social-card.png, favicon.png and apple-touch-icon.png
-build/make_abstract_tiles.py  renders the abstract's map tiles from data/mapdata.js
+build/make_abstract_tiles.py  renders the abstract's map tiles from data/maps/
 ```
 
 The page opens in the reader's light/dark setting (`prefers-color-scheme`); the
@@ -56,6 +58,20 @@ flashes it, and shows a "Back to text" button. Write the references as plain tex
 Every figure and panel has an address that also works from outside the page:
 `…/#fig-skill` opens Figure 2, `…/#fig-skill-d` its panel d (figure id + "-" + panel letter);
 the headline cards link the same way (`href="#fig-skill-a"`).
+The address also carries the figure's settings: moving a control rewrites it in place (no new
+history entries) to `#<figure id>[-<panel>]?<name>=<value>&...`, listing only the controls that
+differ from their defaults, so copying the address shares that exact view. Names:
+Fig. 1 `stage` (inference, s1 to s4), `encoder-noise`, `dropout-noise`, `lead`; Fig. 2 `vars`
+(comma list), `events` (above, below), `show` (mean, vars, branches); Fig. 3 `var` (tas, ws),
+`metric` (ssr, rmse, crps, spread, bias), `lead`; Fig. 4 `budget` (mean or a variable), `mode`
+(stack, share), `stream`, `var`, `lead`. Example: `#fig-decomposition-c?var=z500&lead=5`.
+A control joins this by passing a `key` to its helper in `js/figures.js` (`chips`, `segmented`,
+`dropdown`, `slider`). The settings also survive the day/night switch.
+
+Fig. 4c fetches one small map file per variable and lead when it is shown, then the other leads of
+that variable in the background. `figdata.js` carries a hash of the map files
+(`meta.maps_version`), appended to their URLs, so a re-export never mixes old and new parts in a
+browser cache; `build/export_data.py` writes both.
 
 
 ## Publish on GitHub Pages

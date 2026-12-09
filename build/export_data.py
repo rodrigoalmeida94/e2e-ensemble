@@ -9,9 +9,15 @@ page reads:
   flag of the interactive figures, computed with the *same* loaders, run keys
   and inference settings as :mod:`uq_e2e.paper_figures` in Nature mode, so the
   page and the PDF figures cannot drift apart.
-* ``paper_page/data/mapdata.js``: the spatial fields (branch spread maps, the
+* ``paper_page/data/maps/``: the spatial fields (branch spread maps, the
   dropout fraction, per-station scores) quantised to 8 bits per map (min/max per
-  map, 255 = missing) and base64-encoded, plus Natural Earth coastlines.
+  map, 255 = missing) and base64-encoded, plus Natural Earth coastlines. They are
+  split so a figure loads only what it shows: ``base.js`` (coastlines, grid
+  axes), ``stations.js`` (Fig. 3d) and ``grid/<var>-<lead>.js`` (the three
+  Fig. 4c maps of one variable and lead, ~0.1 MB each). Each part registers
+  itself as ``window.MAPS[<name>]``; ``figdata.js`` carries a hash of all parts
+  (``meta.maps_version``) that the page appends to their URLs, so browsers never
+  mix parts of an old and a new export.
 * ``paper_page/figures/``: PNG + PDF copies of the static manuscript figures the
   page shows (schematics, and the published version of each interactive figure).
 
@@ -29,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import logging
 import re
@@ -294,7 +301,7 @@ def _gridded_map_data(pf) -> dict:
 
 def export_figure_data(out_dir: Path = PAGE_DIR / "data", n_boot: int | None = None,
                        with_maps: bool = True) -> list[Path]:
-    """Write ``figdata.js`` (curves) and ``mapdata.js`` (fields) for the page.
+    """Write ``figdata.js`` (curves) and the map parts ``maps/`` (fields) for the page.
 
     ``n_boot`` overrides the bootstrap resample count (the manuscript uses
     ``paper_figures.SIG_NBOOT``); lower it only for quick layout iterations.
@@ -323,12 +330,54 @@ def export_figure_data(out_dir: Path = PAGE_DIR / "data", n_boot: int | None = N
         "decomposition": _decomposition_data(pf),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    written = [_write_js(out_dir / "figdata.js", "FIGDATA", figdata)]
+    written = []
     if with_maps:
         mapdata = {"grid": _gridded_map_data(pf), "stations": _station_map_data(pf),
                    "coast": coastlines()}
-        written.append(_write_js(out_dir / "mapdata.js", "MAPDATA", mapdata))
+        version, parts = write_map_parts(mapdata, out_dir / "maps")
+        figdata["meta"]["maps_version"] = version
+        written += parts
+    else:   # keep the stamp of the parts already on disk
+        figdata["meta"]["maps_version"] = maps_version(out_dir / "maps")
+    written.insert(0, _write_js(out_dir / "figdata.js", "FIGDATA", figdata))
     return written
+
+
+def write_map_parts(mapdata: dict, maps_dir: Path) -> tuple[str, list[Path]]:
+    """Split the map data into the per-figure / per-lead parts the page loads on demand.
+
+    Returns the content hash of all parts (``figdata.js`` ``meta.maps_version``) and
+    the files written. Stale parts of an earlier export are removed first.
+    """
+    grid = mapdata["grid"]
+    parts = {"base": {"coast": mapdata["coast"], "lat": grid["lat"], "lon": grid["lon"],
+                      "vars": list(grid["maps"]), "n_leads": len(next(iter(grid["maps"].values()))["enc"])},
+             "stations": mapdata["stations"]}
+    for var, m in grid["maps"].items():
+        for lead in range(len(m["enc"])):
+            parts[f"grid/{var}-{lead}"] = {k: m[k][lead] for k in ("enc", "drop", "rho")}
+    if maps_dir.exists():
+        shutil.rmtree(maps_dir)
+    (maps_dir / "grid").mkdir(parents=True)
+    written = []
+    for name, obj in parts.items():
+        path = maps_dir / f"{name}.js"
+        path.write_text(f"(window.MAPS = window.MAPS || {{}})[{json.dumps(name)}] = "
+                        + json.dumps(obj, separators=(",", ":")) + ";\n")
+        written.append(path)
+    version = maps_version(maps_dir)
+    log.info("wrote %d map parts to %s (%.1f MB, version %s)", len(written), maps_dir,
+             sum(p.stat().st_size for p in written) / 1e6, version)
+    return version, written
+
+
+def maps_version(maps_dir: Path) -> str:
+    """Short content hash of all map parts: the page's cache-busting stamp for them."""
+    h = hashlib.sha1()
+    for path in sorted(maps_dir.rglob("*.js")):
+        h.update(path.relative_to(maps_dir).as_posix().encode())
+        h.update(path.read_bytes())
+    return h.hexdigest()[:10]
 
 
 def _write_js(path: Path, name: str, obj) -> Path:
@@ -365,7 +414,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--n-boot", type=int, default=None,
                     help="bootstrap resamples (default: the manuscript's SIG_NBOOT)")
-    ap.add_argument("--no-maps", action="store_true", help="skip mapdata.js")
+    ap.add_argument("--no-maps", action="store_true", help="skip the map parts (data/maps/)")
     ap.add_argument("--no-figures", action="store_true", help="skip the PDF->PNG step")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")

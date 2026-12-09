@@ -102,7 +102,7 @@ figcaption strong { color: var(--ink); }
 .fig-tabs button.on { background: var(--ink); color: var(--bg); }
 .controls { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; align-items: center; font: .82rem var(--sans);
             background: var(--bg-soft); padding: .5rem .75rem; border-radius: 12px; margin-bottom: .6rem; }
-.controls > span { display: inline-flex; align-items: center; gap: .1rem; }
+.controls > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .1rem; max-width: 100%; }
 /* Fig. 1b: the three sliders share one row, each taking a third, the tracks absorb the width */
 .controls.one-line { flex-wrap: nowrap; gap: 1.6rem; }
 .controls.one-line label { flex: 1 1 0; min-width: 0; }
@@ -113,14 +113,15 @@ figcaption strong { color: var(--ink); }
 .controls select + .seg, .controls .seg + select { margin-left: .75rem; }
 .controls label { display: inline-flex; align-items: center; gap: .6rem; color: var(--muted); }
 .controls .group-label { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: .7rem;
-                         letter-spacing: .06em; margin-right: .2rem; }
+                         letter-spacing: .06em; margin-right: .2rem; white-space: nowrap; }
 .chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
 .chip { font: 600 .76rem var(--sans); padding: .2rem .55rem; border-radius: 999px; border: 1.5px solid var(--c, #999);
         color: var(--c, #333); background: var(--surface); cursor: pointer; }
 .chip.on { background: var(--c, #333); color: #fff; }
 /* segmented switch: a pill track, the chosen option a darker pill inside it */
-.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px;
-       background: var(--surface); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px;
+       background: var(--surface); max-width: 100%; }
+.seg button { white-space: nowrap; }
 .seg button { font: 600 .76rem var(--sans); border: 0; border-radius: 999px; background: transparent;
               padding: .24rem .72rem; cursor: pointer; color: var(--muted); transition: background .15s, color .15s; }
 .seg button:hover:not(.on) { color: var(--ink); background: var(--bg-soft); }
@@ -160,6 +161,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--link); outline-offset
 .panel { position: relative; min-height: 18rem; }
 .panel .letter { position: absolute; left: .1rem; top: .1rem; font: 700 1rem var(--sans); z-index: 2; }
 .panel.map { min-height: 15rem; }
+/* Fig. 4c while the next lead's maps load: dim the old ones instead of blanking them */
+.panels.busy .plot { opacity: .55; transition: opacity .2s .15s; }
 .fig-loading { font: .85rem var(--sans); color: var(--muted); padding: 3rem; text-align: center; background: var(--bg-soft); }
 .legend-note { font: .76rem var(--sans); color: var(--muted); margin: .2rem 0 0; }
 .legend-note .sw { display: inline-block; width: .9rem; height: .55rem; vertical-align: middle; margin: 0 .25rem 0 .7rem; }
@@ -181,7 +184,10 @@ footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem;
 }
 @media (max-width: 620px) {
   h1 { font-size: 1.6rem; }
-  .panels.cols-4, .panels.cols-3, .panels.cols-2 { grid-template-columns: 1fr; }
+  /* minmax(0, ...): a panel never grows past the screen to fit its controls or plot */
+  .panels.cols-4, .panels.cols-3, .panels.cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .seg { border-radius: 16px; }   /* a switch that wraps onto two rows: rounded box, not a stretched pill */
+  .controls { gap: .5rem 1rem; }
 }
 @media print {
   .controls, .fig-tabs, .fig-info, .fig-tip { display: none; }
@@ -426,6 +432,8 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
                  border-radius: 6px; padding: .3rem .45rem; box-shadow: 0 3px 10px rgba(0,0,0,.12);
                  opacity: 0; visibility: hidden; transition: opacity .12s, visibility .12s; pointer-events: none; }
 .va-ctl:hover::after, .va-ctl:focus-visible::after { opacity: 1; visibility: visible; }
+/* touch and narrow screens: Plotly's toolbar has no hover to hide behind and would sit on the panel titles */
+@media (hover: none), (max-width: 620px) { .js-plotly-plot .modebar-container { display: none !important; } }
 @media (max-width: 620px) {
   .visual-abstract .va-wrap:has(.vac) { padding: 1rem .9rem 2.6rem; }   /* room for the controls */
 }

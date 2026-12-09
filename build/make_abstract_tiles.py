@@ -4,7 +4,7 @@ Run from the repository root after export_data.py:
     uv run python paper_page/build/make_abstract_tiles.py
 Writes figures/abstract-enc.png (encoder spread of T2M at the analysis) and
 figures/abstract-drop.png (dropout spread of T2M at day 5), both real model output
-taken from data/mapdata.js, so the abstract shows the same fields as Fig. 4c, and
+taken from the map parts in data/maps/, so the abstract shows the same fields as Fig. 4c, and
 figures/abstract-layer-<var>.png (encoder spread of each of the six variables at the
 analysis, one hue per variable, stacked into the ensemble-member "cubes"), and
 figures/abstract-globe.png, an orthographic Earth drawn from the Natural Earth
@@ -33,10 +33,13 @@ TILES = {  # output name: (field, lead in days, colormap)
 }
 
 
-def load_mapdata(path: Path) -> dict:
-    """Parse the `window.MAPDATA = {...};` script written by export_data.py."""
-    text = path.read_text()
-    return json.loads(text[text.index("{"): text.rindex("}") + 1])
+MAPS_DIR = PAGE_DIR / "data" / "maps"
+
+
+def load_part(name: str) -> dict:
+    """Parse one map part, `(window.MAPS = ...)["<name>"] = {...};`, written by export_data.py."""
+    text = (MAPS_DIR / f"{name}.js").read_text()
+    return json.loads(text[text.index("= {") + 2: text.rindex("}") + 1])
 
 
 def decode(q: dict) -> np.ndarray:
@@ -141,16 +144,15 @@ def render_globe(out: Path) -> None:
 
 
 def main() -> None:
-    data = load_mapdata(PAGE_DIR / "data" / "mapdata.js")
-    grid = data["grid"]
-    lat, lon = np.asarray(grid["lat"]), np.asarray(grid["lon"])
+    base = load_part("base")
+    lat, lon = np.asarray(base["lat"]), np.asarray(base["lon"])
     for name, (kind, lead, cmap) in TILES.items():
-        field = decode(grid["maps"]["t2m"][kind][lead])
-        render(field, lat, lon, data["coast"], cmap, PAGE_DIR / "figures" / name)
+        field = decode(load_part(f"grid/t2m-{lead}")[kind])
+        render(field, lat, lon, base["coast"], cmap, PAGE_DIR / "figures" / name)
         print("wrote", name)
     for var, cmap in LAYERS.items():   # encoder spread at the analysis, per variable
-        field = decode(grid["maps"][var]["enc"][0])
-        render(field, lat, lon, data["coast"], cmap, PAGE_DIR / "figures" / f"abstract-layer-{var}.png", LAYER_PX)
+        field = decode(load_part(f"grid/{var}-0")["enc"])
+        render(field, lat, lon, base["coast"], cmap, PAGE_DIR / "figures" / f"abstract-layer-{var}.png", LAYER_PX)
         print("wrote", f"abstract-layer-{var}.png")
     render_globe(PAGE_DIR / "figures" / "abstract-globe.png")
     print("wrote abstract-globe.png")

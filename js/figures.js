@@ -1,8 +1,8 @@
 /* Interactive figures of the paper page.
  *
- * Data: window.FIGDATA (curves, data/figdata.js) and window.MAPDATA (quantised
- * fields + coastlines, data/mapdata.js, fetched lazily when a map figure nears
- * the viewport). Both are written by build/export_data.py.
+ * Data: window.FIGDATA (curves, data/figdata.js) and window.MAPS (quantised fields
+ * + coastlines, split into parts under data/maps/ that are fetched only when a map
+ * needs them: base, stations, grid/<var>-<lead>). Both are written by build/export_data.py.
  */
 (function () {
   "use strict";
@@ -95,9 +95,25 @@
     }, extra);
   }
 
-  function chips(container, items, onChange, { multi = true, initial } = {}) {
+  // ── shareable view: a control given a `key` registers on its element (data-state + _ctl), and the
+  // figure's address then carries every such control that differs from its default, e.g.
+  // #fig-decomposition-c?var=z500&lead=5 (see writeState / applyState further down)
+  let applyingState = false;
+  function registerCtl(node, key, get, set) {
+    if (!key) return;
+    node.dataset.state = key;
+    node._ctl = { get, set, def: get() };
+  }
+  function stateChanged(node) {
+    if (applyingState) return;
+    const fig = node.closest("figure[data-fig]");
+    if (fig) writeState(fig);
+  }
+
+  function chips(container, items, onChange, { multi = true, initial, key } = {}) {
     const state = new Set(initial || items.map((i) => i.key));
     const wrap = el("span", { class: "chips" });
+    const paint = () => [...wrap.children].forEach((c, i) => c.classList.toggle("on", state.has(items[i].key)));
     items.forEach((it) => {
       const b = el("button", { class: "chip" + (state.has(it.key) ? " on" : ""), type: "button" }, it.label);
       b.style.setProperty("--c", it.color || "#3b4650");
@@ -105,38 +121,70 @@
         if (multi) {
           if (state.has(it.key) && state.size > 1) state.delete(it.key); else state.add(it.key);
         } else { state.clear(); state.add(it.key); }
-        [...wrap.children].forEach((c, i) => c.classList.toggle("on", state.has(items[i].key)));
+        paint();
         onChange(state);
+        stateChanged(wrap);
       });
       wrap.appendChild(b);
     });
     container.appendChild(wrap);
+    registerCtl(wrap, key, () => items.filter((i) => state.has(i.key)).map((i) => i.key).join(","), (v) => {
+      const want = v.split(",").filter((k) => items.some((i) => i.key === k));
+      if (!want.length) return;
+      state.clear();
+      want.forEach((k) => state.add(k));
+      paint();
+      onChange(state);
+    });
     return state;
   }
-  function segmented(container, items, onChange, initial) {
+  function segmented(container, items, onChange, initial, key) {
     let cur = initial ?? items[0].key;
     const wrap = el("span", { class: "seg" });
+    const pick = (k) => {
+      cur = k;
+      [...wrap.children].forEach((c, i) => c.classList.toggle("on", items[i].key === cur));
+      onChange(cur);
+    };
     items.forEach((it) => {
       const b = el("button", { type: "button", class: it.key === cur ? "on" : "" }, it.label);
-      b.addEventListener("click", () => {
-        cur = it.key;
-        [...wrap.children].forEach((c, i) => c.classList.toggle("on", items[i].key === cur));
-        onChange(cur);
-      });
+      b.addEventListener("click", () => { pick(it.key); stateChanged(wrap); });
       wrap.appendChild(b);
     });
     container.appendChild(wrap);
+    registerCtl(wrap, key, () => cur, (v) => { if (v !== cur && items.some((i) => i.key === v)) pick(v); });
     return () => cur;
   }
-  function slider(container, label, min, max, value, onInput, fmtv = (v) => v) {
+  function dropdown(container, items, onChange, initial, key) {
+    const sel = el("select");
+    items.forEach((it) => sel.appendChild(el("option", { value: it.key }, it.label)));
+    sel.value = initial ?? items[0].key;
+    sel.addEventListener("change", () => { onChange(sel.value); stateChanged(sel); });
+    container.appendChild(sel);
+    registerCtl(sel, key, () => sel.value, (v) => {
+      if (v !== sel.value && items.some((i) => i.key === v)) { sel.value = v; onChange(v); }
+    });
+    return sel;
+  }
+  /** `toUrl` / `fromUrl` map the slider position to what the address shows (lead in days, noise 0.6). */
+  function slider(container, label, min, max, value, onInput, fmtv = (v) => v,
+                  { key, toUrl = (v) => v, fromUrl = Number } = {}) {
     const lab = el("label", {}, `${label} `);
     const inp = el("input", { type: "range", min, max, step: 1, value });
     const out = el("span", { class: "val" }, fmtv(value));
     const fill = () => inp.style.setProperty("--p", (inp.value - min) / (max - min || 1));   // filled track
+    const show = () => { fill(); out.textContent = fmtv(+inp.value); };
     fill();
-    inp.addEventListener("input", () => { fill(); out.textContent = fmtv(+inp.value); onInput(+inp.value); });
+    inp.addEventListener("input", () => { show(); onInput(+inp.value); stateChanged(inp); });
     lab.append(inp, out);
     container.appendChild(lab);
+    registerCtl(inp, key, () => String(toUrl(+inp.value)), (v) => {
+      const x = fromUrl(v);
+      if (!Number.isFinite(x) || x < min || x > max || x === +inp.value) return;
+      inp.value = x;
+      show();
+      onInput(x);
+    });
     return inp;
   }
   function group(container, label) {
@@ -203,21 +251,33 @@
     if (!v.length) return [0, 1];
     return [v[Math.floor(lo * (v.length - 1))], v[Math.floor(hi * (v.length - 1))]];
   }
-  let mapPromise = null;
-  function loadMaps() {
-    if (window.MAPDATA) return Promise.resolve(window.MAPDATA);
-    if (!mapPromise) {
-      mapPromise = new Promise((res, rej) => {
-        const s = el("script", { src: "data/mapdata.js" });
-        s.onload = () => res(window.MAPDATA);
-        s.onerror = rej;
+  /** Load one map part (data/maps/<name>.js, which sets window.MAPS[name]); each is fetched once.
+   *  Script tags rather than fetch() so the page also works opened from disk (file://). */
+  const partPromises = {};
+  function loadPart(name) {
+    const M = (window.MAPS = window.MAPS || {});
+    if (M[name]) return Promise.resolve(M[name]);
+    if (!partPromises[name]) {
+      partPromises[name] = new Promise((res, rej) => {
+        const v = D().meta.maps_version;
+        const s = el("script", { src: `data/maps/${name}.js${v ? `?v=${v}` : ""}` });
+        s.onload = () => (M[name] ? res(M[name]) : rej(new Error(`map part ${name} is empty`)));
+        s.onerror = () => { delete partPromises[name]; rej(new Error(`map part ${name} did not load`)); };
         document.head.appendChild(s);
       });
     }
-    return mapPromise;
+    return partPromises[name];
+  }
+  /** Fetch parts one after another in the background (the other leads of the map on screen); a new
+   *  call replaces the queue, so switching variable stops fetching the old one's leads. */
+  let prefetchGen = 0;
+  function prefetchParts(names) {
+    const gen = ++prefetchGen, todo = names.filter((n) => !(window.MAPS || {})[n]);
+    const next = () => { const n = gen === prefetchGen && todo.shift(); if (n) loadPart(n).then(next, next); };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(next);
   }
   const coastTrace = () => ({
-    x: window.MAPDATA.coast.x, y: window.MAPDATA.coast.y, mode: "lines", type: "scattergl",
+    x: window.MAPS.base.coast.x, y: window.MAPS.base.coast.y, mode: "lines", type: "scattergl",
     line: { color: T.coast, width: 0.7 }, hoverinfo: "skip", showlegend: false });
   function mapLayout(t) {
     return {
@@ -241,15 +301,16 @@
     let vars = new Set(V), tail = "above", ssrMode = "mean";
 
     const g1 = group(ctrl, h("group-variables"));
-    chips(g1, V.map((v) => ({ key: v, label: disp(v), color: varColor(v) })), (s) => { vars = s; draw(); });
+    chips(g1, V.map((v) => ({ key: v, label: disp(v), color: varColor(v) })), (s) => { vars = s; draw(); },
+          { key: "vars" });
     const noteA = panelNote(pa);
     const g2 = group(panelCtrl(pb), h("group-events"));
     segmented(g2, [{ key: "above", label: h("events-above") }, { key: "below", label: h("events-below") }],
-              (k) => { tail = k; draw(); });
+              (k) => { tail = k; draw(); }, "above", "events");
     const noteC = panelNote(pc);
     const g3 = group(panelCtrl(pd), h("group-show"));
     segmented(g3, [{ key: "mean", label: h("show-mean") }, { key: "vars", label: h("show-vars") },
-                   { key: "branches", label: h("show-branches") }], (k) => { ssrMode = k; draw(); });
+                   { key: "branches", label: h("show-branches") }], (k) => { ssrMode = k; draw(); }, "mean", "show");
 
     const meanOf = (getter, sel) => {
       const arrs = [...sel].map(getter);
@@ -343,13 +404,15 @@
         tr.push(sigLine(L, pick("encoder_spread"), null, C.enc, "square", p("encoder-branch")));
       }
       react(pd, tr, baseLayout({ title: title(p("title-d"), "d"),
-        yaxis: { ...baseLayout().yaxis, title: { text: p("y-d"), standoff: 4 },
+        // narrow plots: the note goes on a second line, or the rotated title runs past the plot height
+        yaxis: { ...baseLayout().yaxis,
+                 title: { text: `${p("y-d")}${pd.clientWidth < 480 ? "<br>" : " "}${p("y-d-note")}`, standoff: 4 },
                  range: ssrMode === "branches" ? [0, 1.6] : [0.4, 1.7] },
+        ...(pd.clientWidth < 480 ? { margin: { ...baseLayout().margin, l: 66 } } : {}),
         showlegend: ssrMode !== "vars",
-        legend: LEGEND_IN("tl"),
-        shapes: [refLine(1)],
-        annotations: [{ xref: "paper", x: 1, y: 1, yanchor: "bottom", xanchor: "right", text: p("calibrated"),
-                        showarrow: false, font: { size: 10, color: T.muted } }] }));
+        // free corner: below the calibrated line on the right for the curves, above it for the branches
+        legend: LEGEND_IN(ssrMode === "branches" ? "tr" : "br"),
+        shapes: [refLine(1)] }));
     }
     draw();
     const leg = el("p", { class: "legend-note" }, h("help"));
@@ -369,7 +432,8 @@
     host.appendChild(mapHost);
     let v = "tas";
     const g1 = group(ctrl, h("group-variable"));
-    segmented(g1, [{ key: "tas", label: disp("tas") }, { key: "ws", label: disp("ws") }], (k) => { v = k; drawCurves(); });
+    segmented(g1, [{ key: "tas", label: disp("tas") }, { key: "ws", label: disp("ws") }], (k) => { v = k; drawCurves(); },
+              "tas", "var");
 
     const unit = (k) => D().meta.units[k];
     function drawCurves() {
@@ -407,8 +471,7 @@
     mp.style.gridColumn = "1 / -1";
     mapHost.appendChild(mp);
     mplot.appendChild(el("div", { class: "fig-loading" }, hPage("loading-station-map")));
-    loadMaps().then((M) => {
-      const SM = M.stations;
+    Promise.all([loadPart("base"), loadPart("stations")]).then(([, SM]) => {
       let metric = "ssr", li = SM.leads.indexOf(5);
       const metrics = [
         { key: "ssr", label: p("metric-ssr"), cs: "RdBu", fixed: [0, 2], unit: "" },
@@ -418,9 +481,9 @@
         { key: "bias", label: p("metric-bias"), cs: "RdBu", sym: true, unit: "K" },
       ];
       segmented(group(mctrl, h("group-metric")), metrics.map((m) => ({ key: m.key, label: m.label })),
-                (k) => { metric = k; draw(); }, "ssr");
+                (k) => { metric = k; draw(); }, "ssr", "metric");
       slider(group(mctrl, ""), h("slider-lead"), 0, SM.leads.length - 1, li, (i) => { li = i; draw(); },
-             (i) => SM.leads[i]);
+             (i) => SM.leads[i], { key: "lead", toUrl: (i) => SM.leads[i], fromUrl: (d) => SM.leads.indexOf(+d) });
       mplot.innerHTML = "";
       function draw() {
         const m = metrics.find((x) => x.key === metric);
@@ -458,18 +521,13 @@
     let bvar = "mean", bmode = "stack", stream = "iasi";
 
     const g1 = group(panelCtrl(pa), h("group-variable"));
-    const sel = el("select");
-    sel.append(el("option", { value: "mean" }, h("variable-mean")),
-               ...V.map((v) => el("option", { value: v }, disp(v))));
-    sel.addEventListener("change", () => { bvar = sel.value; drawBudget(); });
-    g1.appendChild(sel);
+    dropdown(g1, [{ key: "mean", label: h("variable-mean") }, ...V.map((v) => ({ key: v, label: disp(v) }))],
+             (k) => { bvar = k; drawBudget(); }, "mean", "budget");
     segmented(g1, [{ key: "stack", label: h("mode-stacked") }, { key: "share", label: h("mode-shares") }],
-              (k) => { bmode = k; drawBudget(); });
+              (k) => { bmode = k; drawBudget(); }, "stack", "mode");
     const g2 = group(panelCtrl(pb), h("group-stream"));
-    const ssel = el("select");
-    Object.keys(X.denial).forEach((s) => ssel.appendChild(el("option", { value: s }, streamName(s))));
-    ssel.addEventListener("change", () => { stream = ssel.value; drawDenial(); });
-    g2.appendChild(ssel);
+    dropdown(g2, Object.keys(X.denial).map((s) => ({ key: s, label: streamName(s) })),
+             (k) => { stream = k; drawDenial(); }, stream, "stream");
 
     function drawBudget() {
       const b = X.budget[bvar], L = X.leads;
@@ -521,17 +579,14 @@
     mwrap.append(mctrl, mplots);
     host.appendChild(mwrap);
     mplots.appendChild(el("div", { class: "fig-loading" }, hPage("loading-maps")));
-    loadMaps().then((M) => {
-      const G = M.grid;
+    loadPart("base").then((G) => {
       mplots.innerHTML = "";
       const divs = [0, 1, 2].map(() => { const d = el("div", { class: "plot" }); mplots.appendChild(d); return d; });
       let mv = "t2m", lead = 1;
       const gv = group(mctrl, h("group-variable"));
-      const vsel = el("select");
-      V.forEach((v) => vsel.appendChild(el("option", { value: v }, disp(v))));
-      vsel.addEventListener("change", () => { mv = vsel.value; draw(); });
-      gv.appendChild(vsel);
-      slider(group(mctrl, ""), h("slider-map-lead"), 0, 10, lead, (x) => { lead = x; draw(); }, (x) => tPage("days-short", { n: x }));
+      dropdown(gv, V.map((v) => ({ key: v, label: disp(v) })), (k) => { mv = k; draw(); }, mv, "var");
+      slider(group(mctrl, ""), h("slider-map-lead"), 0, G.n_leads - 1, lead, (x) => { lead = x; draw(); },
+             (x) => tPage("days-short", { n: x }), { key: "lead" });
       const shape = [G.lat.length, G.lon.length];
       const scales = { t2m: "YlOrRd", t850: "Hot", u10: "YlGnBu", v10: "YlGnBu", z500: "Blues", mslp: "Purples" };
       const CB_H = 9, CB_LEN = 0.7, CB_Y = -0.03;   // horizontal colour bar: px, plot fraction, paper y
@@ -561,11 +616,21 @@
         lay.height = Math.round((div.clientWidth || 300) * 0.5) + 90;
         react(div, tr, lay);
       }
+      // one small file per variable and lead: draw the newest request only (a dragged slider
+      // asks for several), then fetch the variable's other leads quietly for the next drag
+      let ticket = 0;
       function draw() {
-        const m = G.maps[mv], u = D().meta.units[mv];
-        one(divs[0], m.enc[lead], `<b>c</b>  ${p("title-c-encoder", { var: disp(mv), lead })}`, scales[mv], u, true);
-        one(divs[1], m.drop[lead], p("title-c-dropout", { var: disp(mv), lead }), scales[mv], u, true);
-        one(divs[2], m.rho[lead], p("title-c-rho", { lead }), "Viridis", p("rho-unit"), false);
+        const want = ++ticket, v = mv, l = lead;
+        mplots.classList.add("busy");
+        loadPart(`grid/${v}-${l}`).then((m) => {
+          if (want !== ticket) return;
+          mplots.classList.remove("busy");
+          const u = D().meta.units[v];
+          one(divs[0], m.enc, `<b>c</b>  ${p("title-c-encoder", { var: disp(v), lead: l })}`, scales[v], u, true);
+          one(divs[1], m.drop, p("title-c-dropout", { var: disp(v), lead: l }), scales[v], u, true);
+          one(divs[2], m.rho, p("title-c-rho", { lead: l }), "Viridis", p("rho-unit"), false);
+          prefetchParts([...Array(G.n_leads).keys()].map((k) => `grid/${v}-${k}`));
+        }, () => { if (want === ticket) mplots.classList.remove("busy"); });
       }
       draw();
     });
@@ -742,7 +807,8 @@
       stageNote.innerHTML = h(`stage-${key}-text`);
       linkFigRefs(stageNote);
     }
-    segmented(group(ctrl, ""), Object.keys(STAGES).map((k) => ({ key: k, label: h(`stage-${k}-label`) })), setStage, "inference");
+    segmented(group(ctrl, ""), Object.keys(STAGES).map((k) => ({ key: k, label: h(`stage-${k}-label`) })), setStage,
+              "inference", "stage");
     wrap.append(panel);
     setStage("inference");
     info.innerHTML = h("component-prompt");
@@ -760,9 +826,13 @@
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     const gauss = () => { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); };
 
-    slider(ctrl, h("slider-encoder-noise"), 0, 20, st.se, (v) => { st.se = v; simulate(); }, (v) => (v / 10).toFixed(1));
-    slider(ctrl, h("slider-dropout-noise"), 0, 20, st.sd, (v) => { st.sd = v; simulate(); }, (v) => (v / 10).toFixed(1));
-    const leadIn = slider(ctrl, h("slider-lead"), 0, 10, st.lead, (v) => { st.lead = v; drawLead(); }, (v) => tPage("days-short", { n: v }));
+    const noise = (key) => ({ key, toUrl: (v) => (v / 10).toFixed(1), fromUrl: (x) => Math.round(10 * x) });
+    slider(ctrl, h("slider-encoder-noise"), 0, 20, st.se, (v) => { st.se = v; simulate(); }, (v) => (v / 10).toFixed(1),
+           noise("encoder-noise"));
+    slider(ctrl, h("slider-dropout-noise"), 0, 20, st.sd, (v) => { st.sd = v; simulate(); }, (v) => (v / 10).toFixed(1),
+           noise("dropout-noise"));
+    const leadIn = slider(ctrl, h("slider-lead"), 0, 10, st.lead, (v) => { st.lead = v; drawLead(); },
+                          (v) => tPage("days-short", { n: v }), { key: "lead" });
 
     const W = 1000, HGT = 330, X0 = 50, XA = 220, XE = 820, YC = 165, AMP = 130;
     const dx = (XE - XA) / 10;
@@ -1074,12 +1144,44 @@
   /** "#fig-skill" -> Figure 2, "#fig-skill-d" -> its panel d; null for any other address. These are the
    *  addresses the links use, so a copied link opens the page on that panel. */
   function parseFigHash(hash) {
-    const m = /^#(fig-[\w-]+?)(?:-([a-z]))?$/.exec(decodeURIComponent(hash || ""));
+    const m = /^#(fig-[\w-]+?)(?:-([a-z]))?(?:\?(.*))?$/.exec(hash || "");
     if (!m) return null;
+    const params = new URLSearchParams(m[3] || "");   // view settings, e.g. ?var=z500&lead=5
     let fig = document.getElementById(m[1]);
-    if (fig?.matches("figure")) return { fig, letter: m[2] || null };
+    if (fig?.matches("figure")) return { fig, letter: m[2] || null, params };
     fig = document.getElementById(m[1] + (m[2] ? "-" + m[2] : ""));   // a figure id that ends in "-x"
-    return fig?.matches("figure") ? { fig, letter: null } : null;
+    return fig?.matches("figure") ? { fig, letter: null, params } : null;
+  }
+
+  /** The figure's controls that differ from their defaults, as "key=value" pairs (commas kept readable). */
+  function stateOf(fig) {
+    return [...fig.querySelectorAll("[data-state]")]
+      .filter((n) => n._ctl.get() !== n._ctl.def)
+      .map((n) => `${n.dataset.state}=${encodeURIComponent(n._ctl.get()).replace(/%2C/g, ",")}`).join("&");
+  }
+  /** Keep the address in step with the controls, so a copied address reopens this view. replaceState:
+   *  moving a slider adds no history entries, and a panel letter already in the address is kept. */
+  function writeState(fig) {
+    const cur = parseFigHash(location.hash), q = stateOf(fig);
+    const letter = cur && cur.fig === fig && cur.letter ? `-${cur.letter}` : "";
+    history.replaceState(history.state, "", `#${fig.id}${letter}${q ? `?${q}` : ""}`);
+  }
+  /** Set the figure's controls from address parameters. Map controls appear only once their data
+   *  has loaded, so keys not found yet are retried for a few seconds. */
+  function applyState(fig, params) {
+    let todo = [...(params || [])];
+    const t0 = performance.now();
+    const pass = () => {
+      applyingState = true;
+      todo = todo.filter(([k, v]) => {
+        const node = fig.querySelector(`[data-state="${CSS.escape(k)}"]`);
+        if (node) node._ctl.set(v);
+        return !node;
+      });
+      applyingState = false;
+      if (todo.length && performance.now() - t0 < 8000) setTimeout(pass, 150);
+    };
+    if (todo.length) pass();
   }
 
   /** Jump to a figure, or to one of its panels once it is drawn (maps load a moment later). */
@@ -1181,7 +1283,7 @@
       live.innerHTML = "";
       BUILDERS[fig.dataset.fig](live);
       linkFigRefs(live);
-      if (fig.dataset.fig === "decomposition" || fig.dataset.fig === "stations") loadMaps();
+      if (fig.dataset.fig === "stations") loadPart("base").then(() => loadPart("stations"), () => {});
       built.add(fig);
     };
     const io = new IntersectionObserver((entries) => {
@@ -1199,7 +1301,7 @@
     // figures around it are drawn, since a figure that builds above it pushes it down the page.
     const followHash = (opts) => {
       const t = parseFigHash(location.hash);
-      if (t) { jumpTo(t.fig, t.letter, opts); return; }
+      if (t) { jumpTo(t.fig, t.letter, opts); applyState(t.fig, t.params); return; }
       let target = null;
       try { target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
       if (target) holdInPlace(target);
@@ -1208,10 +1310,14 @@
     window.addEventListener("hashchange", () => followHash());
 
     // Day / night switch: plot colours are baked into traces and layouts, so rebuild the figures
-    // drawn so far (their controls return to the defaults); figures not yet built pick up T later.
+    // drawn so far (their settings are carried over); figures not yet built pick up T later.
     document.addEventListener("themechange", () => {
       T = THEMES[currentTheme()];
-      built.forEach(build);
+      built.forEach((fig) => {   // keep the reader's settings across the rebuild
+        const q = stateOf(fig);
+        build(fig);
+        applyState(fig, new URLSearchParams(q));
+      });
     });
 
 
