@@ -1,20 +1,22 @@
 """Render the page's social preview image and PNG favicon with headless Chromium.
 
 Run from the repository root:  uv run python paper_page/build/make_social_card.py
-Outputs figures/social-card.png (2400 x 1260: the 1200 x 630 card at 2x pixel density, from build/social_card.html, a
+Outputs figures/social-card.png (the 1200 x 627 card, rendered at 2x and shrunk with a Lanczos filter, from build/social_card.html, a
 text-free enlarged illustration of the visual abstract with the institutions' logos; it draws itself from its own
 inline script, so it does not follow edits to js/abstract.js) and
 favicon.png (64 x 64) and apple-touch-icon.png (180 x 180), both from favicon.svg. Needs the Playwright Chromium browser.
 """
 
+import io
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 PAGE_DIR = Path(__file__).resolve().parents[1]
-CARD_SIZE = {"width": 1200, "height": 630}
-# render at 2x: previews are shown on high-density screens, where a 1:1 render of the abstract's small
-# hairlines and map tiles is upscaled and looks pixelated (X and LinkedIn accept up to 5 MB)
+CARD_SIZE = {"width": 1200, "height": 627}   # LinkedIn's recommended size; fine on X and Slack too
+# render at 2x, then shrink to 1x ourselves with a Lanczos filter: LinkedIn shows the card at ~550-1200 px
+# and its own coarse resampling of a 2x image made the hairlines jagged, so we publish the 1x size
 CARD_SCALE = 2
 FAVICON_PX = 64
 TOUCH_ICON_PX = 180  # iOS home screen / share sheets
@@ -32,7 +34,9 @@ def main() -> None:
         page.evaluate("document.fonts.ready")
         if errors:
             raise RuntimeError("social_card.html failed to draw: " + "; ".join(errors))
-        page.screenshot(path=str(PAGE_DIR / "figures" / "social-card.png"))
+        shot = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
+        small = shot.resize((CARD_SIZE["width"], CARD_SIZE["height"]), Image.LANCZOS)
+        small.save(PAGE_DIR / "figures" / "social-card.png", optimize=True)
         icon = browser.new_page(viewport={"width": FAVICON_PX, "height": FAVICON_PX})
         # the SVG has only a viewBox, so opened directly it fills the 64 px viewport
         icon.goto((PAGE_DIR / "favicon.svg").as_uri())
