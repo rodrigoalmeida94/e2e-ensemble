@@ -574,6 +574,32 @@
     const pulse = (b, color, times, y0 = Y - 35, h = 70) => `<rect x="${b.x - 5}" y="${y0 - 5}" width="${b.w + 10}" height="${h + 10}" rx="19"
         fill="none" stroke="${color}" stroke-width="3" opacity="0">
         ${tl("opacity", times.flatMap((t) => [[t - 0.05, 0], [t, 0.85], [t + 0.6, 0]]))}</rect>`;
+    // the noise injector: a Gaussian above the encoder feeding into it (as on the social card). Each
+    // time the encoder runs, three draws flash on the curve and drop into the box as it pulses
+    const NI = { cx: enc.x + enc.w / 2, w: 100, h: 40, base: Y - 35 - 30 };
+    const bellAt = (z) => [NI.cx + (z / 3) * (NI.w / 2), NI.base - NI.h * Math.exp(-z * z / 2)];
+    const bellPath = Array.from({ length: 41 }, (_, i) => {
+      const [x, y] = bellAt(-3 + (6 * i) / 40);
+      return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join(" ");
+    const DRAWS = [-1.15, 0.35, 1.4];   // the three samples shown per run, in standard deviations
+    const draws = (hit) => DRAWS.map((z, k) => {
+      const [x0, yTop] = bellAt(z), t0 = hit - 0.62 + 0.12 * k, t1 = t0 + 0.42;
+      return `<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${NI.base}" y2="${yTop.toFixed(1)}" stroke="#1f77b4"
+          stroke-width="2" stroke-linecap="round" opacity="0">${tl("opacity", [[0, 0], [t0 - 0.15, 0], [t0, 1], [t1, 0.25], [t1 + 0.3, 0]])}</line>
+        <circle r="4" fill="#a9cdea" stroke="#6fa8d6" stroke-width="0.8" opacity="0">
+          ${tl("cx", [[0, x0], [t0, x0], [t1, NI.cx]])}${tl("cy", [[0, NI.base], [t0, NI.base], [t1, Y - 37]])}
+          ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 1], [t1 - 0.05, 1], [t1, 0]])}</circle>`;
+    }).join("");
+    const fires = [B.enc + 0.1, B.reEnc + 0.1];
+    const noiseInjector = `<g class="vac-noise" data-z="enc">
+      <path d="${bellPath} Z" fill="#1f77b4" fill-opacity="0.16">
+        ${tl("fill-opacity", fires.flatMap((t) => [[t - 0.7, 0.16], [t - 0.4, 0.38], [t + 0.2, 0.38], [t + 0.6, 0.16]]))}</path>
+      <path d="${bellPath}" fill="none" stroke="#1f77b4" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="${NI.cx - NI.w / 2 - 6}" x2="${NI.cx + NI.w / 2 + 6}" y1="${NI.base}" y2="${NI.base}" stroke="#1f77b4" stroke-width="1.3" stroke-opacity="0.5"/>
+      <path d="M${NI.cx} ${NI.base + 4} V${Y - 44}" stroke="#1f77b4" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M${NI.cx - 5} ${Y - 46} L${NI.cx} ${Y - 38} L${NI.cx + 5} ${Y - 46} Z" fill="#1f77b4"/>
+      ${fires.map(draws).join("")}</g>`;
     const denyRing = `<circle cx="${xRing}" cy="${yHit.toFixed(1)}" r="6" fill="none" stroke="#1f77b4" stroke-width="2.5" opacity="0">
         ${tl("r", [[0, 6], [B.denyHit, 6], [B.denyHit + 0.6, 30]])}
         ${tl("opacity", [[0, 0], [B.denyHit - 0.01, 0], [B.denyHit, 0.9], [B.denyHit + 0.6, 0]])}</circle>`;
@@ -806,6 +832,7 @@
 
   <!-- beats: observations into the encoder, analyses to the processor, ensemble to the bar -->
   ${obsFlow}
+  ${noiseInjector}
   ${box(enc, "#1f77b4", h("box-encoder"), h("box-encoder-sub"), "enc")}
   ${pulse(enc, "#1f77b4", [B.enc + 0.1, B.reEnc + 0.1])}
   ${tileStack}
