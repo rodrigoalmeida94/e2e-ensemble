@@ -8,7 +8,8 @@ taken from the map parts in data/maps/, so the abstract shows the same fields as
 figures/abstract-layer-<var>.png (encoder spread of each of the six variables at the
 analysis, one hue per variable, stacked into the ensemble-member "cubes"), and
 figures/abstract-globe.png, an orthographic Earth drawn from the Natural Earth
-50m land polygons (through cartopy's cache) with stylised surface colours.
+50m land polygons (through cartopy's cache) with stylised surface colours, plus a larger copy,
+figures/card-globe.png, for the social card.
 """
 
 import base64
@@ -72,6 +73,9 @@ def render(field: np.ndarray, lat: np.ndarray, lon: np.ndarray, coast: dict, cma
 GLOBE_PX = 520
 GLOBE_CENTRE = (-5.0, 28.0)  # lon, lat: Europe, Africa and the Atlantic face the reader
 GLOBE_RES = 0.25  # degrees of the colour raster
+CARD_GLOBE_PX = 1800  # the social card draws the globe about 5x larger (build/social_card.html)
+CARD_GLOBE_RES = 0.12
+CARD_GLOBE_CENTRE = (-66.0, 30.0)  # the card shows only the eastern limb: Iberia, West Africa (VIEW in social_card.html)
 
 
 def _smooth_noise(shape: tuple[int, int], seed: int = 3, coarse: int = 16) -> np.ndarray:
@@ -87,8 +91,10 @@ def _smooth_noise(shape: tuple[int, int], seed: int = 3, coarse: int = 16) -> np
     return a / np.abs(a).max()
 
 
-def render_globe(out: Path) -> None:
-    """Orthographic Earth with ocean depth tones, vegetation, deserts and ice."""
+def render_globe(out: Path, px: int = GLOBE_PX, res: float = GLOBE_RES,
+                 centre: tuple[float, float] = GLOBE_CENTRE) -> None:
+    """Orthographic Earth with ocean depth tones, vegetation, deserts and ice, `px` pixels across
+    from a colour raster of `res` degrees, viewed from above `centre` (lon, lat)."""
     import cartopy.crs as ccrs
     import cartopy.io.shapereader as shpreader
     import shapely
@@ -97,8 +103,8 @@ def render_globe(out: Path) -> None:
     land = unary_union(list(shpreader.Reader(
         shpreader.natural_earth(resolution="50m", category="physical", name="land")).geometries()))
     shapely.prepare(land)
-    lon = np.arange(-180 + GLOBE_RES / 2, 180, GLOBE_RES)
-    lat = np.arange(-90 + GLOBE_RES / 2, 90, GLOBE_RES)
+    lon = np.arange(-180 + res / 2, 180, res)
+    lat = np.arange(-90 + res / 2, 90, res)
     LON, LAT = np.meshgrid(lon, lat)
     is_land = shapely.contains_xy(land, LON, LAT)
     tex = _smooth_noise(LON.shape)
@@ -129,12 +135,12 @@ def render_globe(out: Path) -> None:
     rgb = np.where(is_land[..., None], rgb, rgb * (1 - sea_ice) + ice * sea_ice)
     rgb = np.clip(rgb, 0, 1)
 
-    proj = ccrs.Orthographic(*GLOBE_CENTRE)
-    fig = plt.figure(figsize=(GLOBE_PX / 100, GLOBE_PX / 100), dpi=100)
+    proj = ccrs.Orthographic(*centre)
+    fig = plt.figure(figsize=(px / 100, px / 100), dpi=100)
     ax = fig.add_axes((0, 0, 1, 1), projection=proj)
     ax.set_global()
     ax.imshow(rgb, origin="lower", extent=(-180, 180, -90, 90), transform=ccrs.PlateCarree(),
-              interpolation="bilinear", regrid_shape=GLOBE_PX)
+              interpolation="bilinear", regrid_shape=px)
     ax.spines["geo"].set_visible(False)
     ax.set_axis_off()
     fig.patch.set_alpha(0)
@@ -156,6 +162,8 @@ def main() -> None:
         print("wrote", f"abstract-layer-{var}.png")
     render_globe(PAGE_DIR / "figures" / "abstract-globe.png")
     print("wrote abstract-globe.png")
+    render_globe(PAGE_DIR / "figures" / "card-globe.png", CARD_GLOBE_PX, CARD_GLOBE_RES, CARD_GLOBE_CENTRE)
+    print("wrote card-globe.png")
 
 
 if __name__ == "__main__":

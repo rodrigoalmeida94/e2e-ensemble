@@ -25,9 +25,13 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport=CARD_SIZE, device_scale_factor=CARD_SCALE)
+        errors = []   # the card draws itself in script: an exception leaves it blank
+        page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(card.as_uri())
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")
+        if errors:
+            raise RuntimeError("social_card.html failed to draw: " + "; ".join(errors))
         page.screenshot(path=str(PAGE_DIR / "figures" / "social-card.png"))
         icon = browser.new_page(viewport={"width": FAVICON_PX, "height": FAVICON_PX})
         # the SVG has only a viewBox, so opened directly it fills the 64 px viewport
