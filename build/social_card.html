@@ -1,36 +1,280 @@
 <!DOCTYPE html>
 <!-- Source of figures/social-card.png (1200 x 630), rendered by build/make_social_card.py.
-     The middle band is the page's own visual abstract (js/abstract.js), frozen on one frame. -->
+     A text-free, enlarged illustration of the visual abstract (js/abstract.js): observations on the
+     globe -> encoder with injected noise -> 7 analyses -> processor under MC dropout -> 49-member fan -> the
+     spread split into its encoder (blue) and dropout (red) shares. Same palette, globe and map tiles as
+     the page's banner; only the institutions' logos carry words. -->
 <html><head><meta charset="utf-8">
 <base href="../">
 <link rel="stylesheet" href="css/paper.css">
 <style>
   :root { color-scheme: light; }
   html, body { margin: 0; background: #fff; }
-  body { width: 1200px; height: 630px; box-sizing: border-box; padding: 40px 56px 34px; display: flex; flex-direction: column;
-         font-family: var(--sans); color: #222; overflow: hidden; }
-  h1 { font-size: 38px; line-height: 1.16; margin: 0 0 10px; letter-spacing: -.01em; font-weight: 700; }
-  .authors { font-size: 20px; color: #5f6b73; }
-  .anim { flex: 1; min-height: 0; margin: 20px 0 18px; background: #f4f6f7; border-radius: 18px; padding: 10px 18px;
-          display: flex; align-items: center; justify-content: center; }
-  .anim #visual-abstract-host { height: 100%; display: flex; align-items: center; justify-content: center; }
-  .anim .va-svg { width: auto; height: 100%; max-width: 100%; min-width: 0; }
-  .foot { display: flex; align-items: center; justify-content: space-between; }
-  .arxiv { font: 600 18px var(--sans); color: #5f6b73; letter-spacing: .01em; }
-  .card-logos { display: flex; align-items: center; gap: 30px; }
-  .card-logos img { height: 34px; width: auto; display: block; }
-  .va-controls, .va-info, .va-tip { display: none !important; }   /* page-only UI, never on the card */
-  .vac-stage { opacity: 1 !important; }   /* a still frame: every stage heading at full strength */
+  body { width: 1200px; height: 630px; box-sizing: border-box; padding: 20px 24px 16px; display: flex; flex-direction: column;
+         overflow: hidden; }
+  .panel { flex: 1; min-height: 0; background: var(--bg-soft); border-radius: 22px; display: flex; }
+  .panel svg { width: 100%; height: 100%; display: block; }
+  .foot { display: flex; align-items: center; justify-content: center; gap: 52px; padding-top: 14px; }
+  .foot img { height: 34px; width: auto; display: block; }
 </style></head><body>
-  <h1>Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions</h1>
-  <div class="authors">Rodrigo Almeida, Noelia Otero, Jost Arndt, Simon Baur, Wojciech Samek, Jackie Ma</div>
-  <div class="anim"><div id="visual-abstract-host"></div></div>
+  <div class="panel"><svg id="card" role="img"
+    aria-label="Observations feed a stochastic encoder whose analyses are rolled out by a processor under Monte Carlo dropout; the ensemble spread is split into observation and model shares"></svg></div>
   <div class="foot">
-    <span class="arxiv">arXiv:2608.30795</span>
-    <span class="card-logos">
-      <img src="logos/hhi.svg" alt="Fraunhofer HHI"><img src="logos/tu-berlin.svg" alt="TU Berlin"><img src="logos/bifold.svg" alt="BIFOLD">
-    </span>
+    <img src="logos/hhi.svg" alt="Fraunhofer HHI"><img src="logos/tu-berlin.svg" alt="TU Berlin"><img src="logos/bifold.svg" alt="BIFOLD">
   </div>
-  <script src="data/figdata.js"></script>
-  <script src="js/abstract.js"></script>
+<script>
+(function () {
+  "use strict";
+  const ENC = "#1f77b4", DROP = "#d62728", RULE = "#cfd4d8", BG = "#f4f6f7", INK = "#2b3138";
+  const Y = 300;                                    // centre line of the flow
+  const VIEW_BOX = [-30, 6, 1206, 562];             // fitted to the drawing (x, y, w, h)
+  const G = { cx: 172, cy: Y, r: 140 };             // globe
+  const enc = { x: 418, w: 120, h: 120 };           // encoder box (the noise injector)
+  const tile = { x: 568, w: 80, h: 32, pitch: 58 }; // one analysis per member
+  const proc = { x: 676, w: 122 };
+  const fanX = [830, 1032];
+  const bar = { x: 1062, w: 50 };            // its height = the fan's day-10 spread
+  const ENC_SHARE = 0.142;                          // day-1 encoder share of the variance (Fig. 4, figdata.js)
+
+  let seed = 11;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rand() || 1e-9)) * Math.cos(2 * Math.PI * rand());
+  const f = (v) => v.toFixed(1);
+
+  // ── globe: the orthographic view of figures/abstract-globe.png (js/abstract.js) ──
+  const VIEW = { lon: -5, lat: 28 };
+  const rad = (d) => (d * Math.PI) / 180;
+  const unit = (lat, lon) => [Math.cos(rad(lat)) * Math.cos(rad(lon)), Math.cos(rad(lat)) * Math.sin(rad(lon)), Math.sin(rad(lat))];
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const OUT = unit(VIEW.lat, VIEW.lon);
+  const EAST = [-Math.sin(rad(VIEW.lon)), Math.cos(rad(VIEW.lon)), 0];
+  const NORTH = [-Math.sin(rad(VIEW.lat)) * Math.cos(rad(VIEW.lon)), -Math.sin(rad(VIEW.lat)) * Math.sin(rad(VIEW.lon)), Math.cos(rad(VIEW.lat))];
+  const project = (v, k = 1) => ({ x: G.cx + G.r * k * dot3(v, EAST), y: G.cy - G.r * k * dot3(v, NORTH), depth: k * dot3(v, OUT) });
+  const orbitVec = (inc, node, u) => {
+    const x = Math.cos(u), y = Math.sin(u) * Math.cos(rad(inc)), z = Math.sin(u) * Math.sin(rad(inc));
+    return [x * Math.cos(rad(node)) - y * Math.sin(rad(node)), x * Math.sin(rad(node)) + y * Math.cos(rad(node)), z];
+  };
+  /** An orbit's far and near halves as two polylines (the far one is drawn behind the globe). */
+  function orbit(inc, node, k) {
+    const back = [], front = [];
+    let cur = null, side = null;
+    for (let i = 0; i <= 360; i++) {
+      const p = project(orbitVec(inc, node, rad(i)), k);
+      const s = p.depth >= 0 || Math.hypot(p.x - G.cx, p.y - G.cy) > G.r ? front : back;
+      if (s !== side) { if (cur) { cur.push([p.x, p.y]); } cur = [[p.x, p.y]]; s.push(cur); side = s; }
+      else cur.push([p.x, p.y]);
+    }
+    const d = (segs) => segs.map((pts) => "M" + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L")).join(" ");
+    return { back: d(back), front: d(front) };
+  }
+  const LEO_K = 1.128, GEO_K = 1.22;
+  const SATS = [{ inc: 98.7, node: 25, u: 200, color: "#e0a93b" }, { inc: 98.7, node: -55, u: 150, color: "#2a9d8f" }];
+  const GEOS = [0, -75.2];
+  const HADISD = [[51.5, -0.1], [40.4, -3.7], [41.9, 12.5], [30.0, 31.2], [14.7, -17.4], [6.5, 3.4], [-1.3, 36.8],
+    [-4.3, 15.3], [-26.2, 28.0], [64.1, -21.9], [59.9, 10.7], [36.7, 3.1], [-8.0, -34.9], [40.7, -74.0],
+    [10.5, -66.9], [-22.9, -43.2], [55.7, 37.6], [24.7, 46.7], [12.0, -1.5], [33.6, -7.6], [48.9, 2.3], [-15.8, -47.9]];
+  const IGRA = [[52.2, 14.1], [32.4, -64.7], [9.0, 38.8], [13.5, 2.2], [64.0, -22.6], [-25.7, 28.2], [-3.1, -60.0]];
+  const ICOADS = [[45, -35], [30, -45], [10, -30], [-10, -20], [-25, -5], [38, -20], [55, -22], [20, -58], [-32, -32], [0, -5]];
+  const onFace = (pts, draw) => pts.map(([la, lo]) => {
+    const p = project(unit(la, lo));
+    return p.depth > 0.12 ? draw(p.x, p.y) : "";
+  }).join("");
+
+  const orbits = SATS.map((s) => orbit(s.inc, s.node, LEO_K));
+  const geo = orbit(0, 0, GEO_K);
+  const satIcon = (x, y, s = 1.55) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><use href="#sat"/></g>`;
+  const leoSats = SATS.map((s) => { const p = project(orbitVec(s.inc, s.node, rad(s.u)), LEO_K); return satIcon(p.x, p.y); }).join("");
+  const geoSats = GEOS.map((lon) => { const p = project(unit(0, lon), GEO_K); return satIcon(p.x, p.y, 1.3); }).join("");
+
+  const globe = `
+    <path d="${geo.back}" class="c-geo" opacity=".4"/>
+    ${orbits.map((o, i) => `<path d="${o.back}" class="c-orbit" stroke="${SATS[i].color}" opacity=".35"/>`).join("")}
+    <circle cx="${G.cx}" cy="${G.cy}" r="${G.r + 9}" fill="url(#glow)"/>
+    <image href="figures/abstract-globe.png" x="${G.cx - G.r}" y="${G.cy - G.r}" width="${2 * G.r}" height="${2 * G.r}" clip-path="url(#globe-clip)"/>
+    <circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" fill="url(#light)"/>
+    ${onFace(ICOADS, (x, y) => `<path transform="translate(${f(x)} ${f(y)}) scale(1.5)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="c-ship"/>`)}
+    ${onFace(HADISD, (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="3.2" class="c-st"/>`)}
+    ${onFace(IGRA, (x, y) => `<g transform="translate(${f(x)} ${f(y)}) scale(1.4)" class="c-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>`)}
+    <path d="${geo.front}" class="c-geo"/>
+    ${orbits.map((o, i) => `<path d="${o.front}" class="c-orbit" stroke="${SATS[i].color}"/>`).join("")}
+    ${geoSats}${leoSats}`;
+
+  // ── observations travelling to the encoder, in the colours of the streams ──
+  const obsX = [G.cx + G.r + 26, enc.x - 10];
+  const obsCols = ["#f2b134", "#2a9d8f", "#e0a93b", "#e9ecef"];   // stations, NOAA, MetOp, ships
+  const obs = obsCols.map((c, k) => {
+    const x = obsX[0] + ((k + 0.5) / obsCols.length) * (obsX[1] - obsX[0]);
+    return `<circle cx="${f(x)}" cy="${Y}" r="6.5" fill="${c}" stroke="#8a96a0" stroke-width="1"/>`;
+  }).join("");
+
+  // ── encoder: the noise injector. A Gaussian above the box feeds into it (as the processor's
+  //    rollout loop sits above its box); inside, a grid of units whose activations the noise perturbs ──
+  const ey = Y - enc.h / 2, ecx = enc.x + enc.w / 2;
+  const EU = 15, egrid = 4, gap = (enc.w - 44 - EU) / (egrid - 1);
+  let units = "";
+  for (let r = 0; r < egrid; r++) {
+    for (let c = 0; c < egrid; c++) {
+      const x = enc.x + 22 + c * gap, y = ey + 22 + r * gap;
+      units += `<rect x="${f(x)}" y="${f(y)}" width="${EU}" height="${EU}" rx="3" fill="${ENC}"
+        fill-opacity="${(0.12 + 0.88 * rand()).toFixed(2)}" stroke="${ENC}" stroke-width="1.2"/>`;
+    }
+  }
+  const bw = 78, bh = 34, bBase = ey - 34;      // bell curve: N(0, 1) over +-3 sigma
+  const bell = Array.from({ length: 41 }, (_, i) => {
+    const z = -3 + (6 * i) / 40;
+    return `${i ? "L" : "M"}${f(ecx + (z / 3) * (bw / 2))} ${f(bBase - bh * Math.exp(-z * z / 2))}`;
+  }).join(" ");
+  const encoder = `
+    <path d="${bell} Z" fill="${ENC}" fill-opacity=".18"/>
+    <path d="${bell}" fill="none" stroke="${ENC}" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="${ecx - bw / 2 - 6}" x2="${ecx + bw / 2 + 6}" y1="${bBase}" y2="${bBase}" stroke="${ENC}" stroke-width="1.6" stroke-opacity=".5"/>
+    <path d="M${ecx} ${bBase + 4} V${ey - 6}" stroke="${ENC}" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+    <rect x="${enc.x}" y="${ey}" width="${enc.w}" height="${enc.h}" rx="20" class="c-box" stroke="${ENC}"/>
+    ${units}`;
+
+  // ── seven analyses: one T2M tile per member, edged in the encoder's blue, each overlaid with
+  //    its own noise texture (a different turbulence seed) so the members visibly differ ──
+  const memberY = (m) => Y + (m - 3) * tile.pitch;
+  const noiseDefs = Array.from({ length: 7 }, (_, m) => `
+    <filter id="noise${m}" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="${3 + 7 * m}"/>
+      <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.47  0 0 0 0 0.71  0 0 0 1.6 -0.62"/>
+    </filter>`).join("");
+  const tiles = Array.from({ length: 7 }, (_, m) => {
+    const my = memberY(m), ty = my - tile.h / 2, ex = enc.x + enc.w, lx = tile.x - 6;
+    return `<path d="M${ex} ${Y} C${ex + 18} ${Y} ${lx - 18} ${my} ${lx} ${my}" class="c-link"/>
+      <path d="M${tile.x + tile.w + 6} ${my} H${proc.x}" class="c-link"/>
+      <clipPath id="tclip${m}"><rect x="${tile.x}" y="${ty}" width="${tile.w}" height="${tile.h}" rx="4"/></clipPath>
+      <g clip-path="url(#tclip${m})">
+        <image href="figures/abstract-layer-t2m.png" x="${tile.x}" y="${ty}" width="${tile.w}" height="${tile.h}" preserveAspectRatio="none"/>
+        <rect x="${tile.x}" y="${ty}" width="${tile.w}" height="${tile.h}" filter="url(#noise${m})" opacity=".85"/></g>
+      <rect x="${tile.x}" y="${ty}" width="${tile.w}" height="${tile.h}" rx="4" fill="none" stroke="${ENC}" stroke-width="2.2"/>`;
+  }).join("");
+
+  // ── processor: one lane per analysis, its own dropout mask on every pass, rolled out over 10 days ──
+  const PB = { y: memberY(0) - 32, h: 6 * tile.pitch + 64 };
+  const U = 14, cols = 4;
+  const lanes = Array.from({ length: 7 }, (_, m) => {
+    const y = memberY(m);
+    const units = Array.from({ length: cols }, (_, j) => {
+      const x = proc.x + 26 + j * ((proc.w - 52) / (cols - 1));
+      const off = rand() < 0.38;
+      return `<rect x="${f(x - U / 2)}" y="${f(y - U / 2)}" width="${U}" height="${U}" rx="2.5"
+        ${off ? `fill="${DROP}" stroke="${DROP}"` : 'class="c-unit"'}/>`;
+    }).join("");
+    return `<line x1="${proc.x}" x2="${proc.x + proc.w}" y1="${y}" y2="${y}" class="c-link"/>${units}`;
+  }).join("");
+  // the autoregressive rollout: a loop over the top of the box, as in the banner
+  const loopY = PB.y - 30, l0 = proc.x + proc.w - 34, l1 = proc.x + 34;
+  const loop = `<path d="M${l0} ${PB.y - 2} V${loopY + 12} Q${l0} ${loopY} ${l0 - 12} ${loopY} H${l1 + 12} Q${l1} ${loopY} ${l1} ${loopY + 12} V${PB.y - 12}"
+      fill="none" stroke="${DROP}" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-red)"/>`;
+  const processor = `
+    <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="20" class="c-box" stroke="${DROP}"/>
+    ${lanes}${loop}`;
+
+  // ── the 7 x 7 ensemble: blue encoder means, red dropout rollouts, widening with lead ──
+  const smooth = (pts) => {
+    let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
+    }
+    return d;
+  };
+  const STEPS = 6, xs = Array.from({ length: STEPS + 1 }, (_, t) => fanX[0] + (t / STEPS) * (fanX[1] - fanX[0]));
+  const Z = [0.35, -1.37, 0.76, 0, -0.76, 1.37, -0.35];
+  const means = Z.map((z) => {
+    const a = 22 * z, amp = 5 + 6 * rand(), ph = 2 * Math.PI * rand(), drift = 12 * gauss();
+    return xs.map((x, t) => [x, Y + a * (1 + 0.25 * t) + (t / STEPS) * (amp * Math.sin(ph + 1.3 * t) + drift * (t / STEPS))]);
+  });
+  let fan = "";
+  const fanTops = [], fanBots = [];
+  const upper = xs.map((x, t) => [x, Math.min(...means.map((m) => m[t][1])) - 4]);
+  const lower = xs.map((x, t) => [x, Math.max(...means.map((m) => m[t][1])) + 4]).reverse();
+  fan += `<path d="${smooth(upper)} ${smooth(lower).replace(/^M/, "L")} Z" fill="${ENC}" fill-opacity=".14"/>`;
+  means.forEach((m) => {
+    for (let j = 0; j < 7; j++) {
+      let walk = 0;
+      const pts = m.map(([x, y], t) => { if (t) walk += 13 * gauss() * Math.sqrt(t / STEPS + 0.2); return [x, y + walk]; });
+      fanTops.push(pts[STEPS][1]); fanBots.push(pts[STEPS][1]);
+      fan += `<path d="${smooth(pts)}" fill="none" stroke="${DROP}" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".5"/>`;
+    }
+  });
+  fan += means.map((m) => `<path d="${smooth(m)}" fill="none" stroke="${ENC}" stroke-width="2.6" stroke-opacity=".9"/>`).join("");
+  fan += means.map((m) => `<circle cx="${f(m[0][0])}" cy="${f(m[0][1])}" r="5" fill="${ENC}" stroke="${BG}" stroke-width="1.6"/>`).join("");
+
+  // the spread at day 10 drains into the bar through a soft funnel
+  const endTop = Math.min(...fanTops) - 6, endBot = Math.max(...fanBots) + 6;
+  bar.h = endBot - endTop;
+  const by = endTop, eh = bar.h * ENC_SHARE;
+  const fx0 = fanX[1] - 50, fx1 = bar.x - 4;
+  const funnel = `<path d="M${fx0} ${f(endTop)} H${fx1} V${f(endBot)} H${fx0} Z" fill="url(#funnel)"/>`;
+
+  // ── spread by source: encoder (observations) at the bottom, dropout (model) above ──
+  const barSvg = `
+    <rect x="${bar.x}" y="${by}" width="${bar.w}" height="${bar.h}" rx="12" fill="${DROP}"/>
+    <rect x="${bar.x}" y="${f(by + bar.h - eh)}" width="${bar.w}" height="${f(eh)}" rx="12" fill="${ENC}"/>
+    <rect x="${bar.x}" y="${f(by + bar.h - eh)}" width="${bar.w}" height="12" fill="${ENC}"/>
+    <line x1="${bar.x}" x2="${bar.x + bar.w}" y1="${f(by + bar.h - eh)}" y2="${f(by + bar.h - eh)}" stroke="${BG}" stroke-width="3"/>
+    <g transform="translate(${bar.x + bar.w + 22} ${f(by + bar.h - eh / 2 - 12)})">
+      ${[[0, 0, 0.85], [14, 0, 0.3], [0, 14, 0.5], [14, 14, 1]].map(([x, y, o]) =>
+        `<rect x="${x}" y="${y}" width="11" height="11" rx="2.2" fill="${ENC}" fill-opacity="${o}" stroke="${ENC}" stroke-width="1.1"/>`).join("")}</g>
+    <g transform="translate(${bar.x + bar.w + 22} ${f(by + (bar.h - eh) / 2 - 12)})">
+      ${[[0, 0, 1], [14, 0, 0], [0, 14, 0], [14, 14, 1]].map(([x, y, on]) =>
+        `<rect x="${x}" y="${y}" width="11" height="11" rx="2.2" ${on ? `fill="${DROP}" stroke="${DROP}"` : 'class="c-unit"'}/>`).join("")}</g>`;
+
+  const arrow = (x0, x1) => `<path d="M${x0} ${Y} H${x1}" class="c-line" marker-end="url(#arrow)"/>`;
+  document.getElementById("card").innerHTML = `
+  <defs>
+    <radialGradient id="light" cx="0.34" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#000" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0.48"/></radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.86" stop-color="#7cc0ff" stop-opacity="0.55"/><stop offset="1" stop-color="#7cc0ff" stop-opacity="0"/></radialGradient>
+    ${noiseDefs}
+    <linearGradient id="fade" x1="${fanX[0]}" x2="${fanX[1]}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0.7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0.1"/></linearGradient>
+    <mask id="fan-fade" maskUnits="userSpaceOnUse" x="${fanX[0] - 20}" y="0" width="${fanX[1] - fanX[0] + 40}" height="${2 * Y}">
+      <rect x="${fanX[0] - 20}" y="0" width="${fanX[1] - fanX[0] + 40}" height="${2 * Y}" fill="url(#fade)"/></mask>
+    <linearGradient id="funnel" x1="${fanX[1] - 40}" x2="${bar.x}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c3cad0" stop-opacity="0"/><stop offset="1" stop-color="#c3cad0" stop-opacity="0.22"/></linearGradient>
+    <clipPath id="globe-clip"><circle cx="${G.cx}" cy="${G.cy}" r="${G.r}"/></clipPath>
+    <g id="sat">
+      <rect x="-19" y="-4" width="12" height="8" rx="1.2" fill="#2f6db5" stroke="#cfe3f7" stroke-width="0.7"/>
+      <rect x="7" y="-4" width="12" height="8" rx="1.2" fill="#2f6db5" stroke="#cfe3f7" stroke-width="0.7"/>
+      <rect x="-6" y="-5.5" width="12" height="11" rx="2" fill="#e0a93b" stroke="#8a6416" stroke-width="0.7"/>
+    </g>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="${RULE}"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="${ENC}"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="${DROP}"/></marker>
+  </defs>
+  <style>
+    .c-line { stroke: ${RULE}; stroke-width: 3; fill: none; }
+    .c-link { stroke: ${RULE}; stroke-width: 1.6; fill: none; }
+    .c-box { fill: #fff; stroke-width: 3; }
+    .c-tile { stroke: ${INK}; stroke-opacity: .3; }
+    .c-unit { fill: #fff; stroke: #8a96a0; stroke-width: 1.2; }
+    .c-orbit { fill: none; stroke-width: 2; }
+    .c-geo { fill: none; stroke: #5f6b73; stroke-width: 1.4; stroke-dasharray: 3 5; }
+    .c-st { fill: #ffd27a; stroke: #6b4f0e; stroke-width: .8; }
+    .c-sonde path { stroke: #e9ecef; stroke-width: .9; fill: none; }
+    .c-sonde circle { fill: #fff; stroke: #59636b; stroke-width: .7; }
+    .c-ship { fill: #e9ecef; stroke: #1e2a33; stroke-width: .6; }
+  </style>
+  ${arrow(obsX[0], enc.x - 6)}${obs}
+  ${arrow(proc.x + proc.w + 2, fanX[0] - 12)}
+  ${funnel}
+  ${globe}
+  ${encoder}
+  ${tiles}
+  ${processor}
+  <g mask="url(#fan-fade)">${fan}</g>
+  ${barSvg}`;
+  document.getElementById("card").setAttribute("viewBox", VIEW_BOX.join(" "));
+})();
+</script>
 </body></html>

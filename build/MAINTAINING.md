@@ -113,9 +113,9 @@ uv run python paper_page/build/export_data.py --no-maps    # curves only
 The page is published from <https://github.com/rodrigoalmeida94/e2e-ensemble> at
 <https://rodrigoalmeida94.github.io/e2e-ensemble/>; the social-image URLs, `og:url` and the canonical link in
 `index.html` point there, so change them if the page moves. Bump the `?v=` query on the CSS and script links in `index.html` when those files change, so
-returning visitors get the new versions. Re-render the social card after changing its title or
-authors (`build/social_card.html`), the visual abstract (`js/abstract.js`) or the abstract's words
-(the `abstract` text block in `index.html`, which the script copies into the card):
+returning visitors get the new versions. The social card (`build/social_card.html`) is a
+text-free, enlarged illustration of the visual abstract with the institutions' logos; it draws itself from its own inline
+script (same palette, globe and map tiles as `js/abstract.js`, but not linked to it), so restyle it there and re-render:
 
 ```bash
 uv run python paper_page/build/make_social_card.py
