@@ -592,8 +592,10 @@
           ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 1], [t1 - 0.05, 1], [t1, 0]])}</circle>`;
     }).join("");
     const fires = [B.enc + 0.1, B.reEnc + 0.1];
-    const noiseInjector = `<g class="vac-noise" data-z="enc">
-      <path d="${bellPath} Z" fill="#1f77b4" fill-opacity="0.16">
+    // only the bell carries the encoder's hover zone: the falling samples have no static position, and the
+    // zone is fitted to its elements' boxes (wireZones), so they would stretch it
+    const noiseInjector = `<g class="vac-noise">
+      <path d="${bellPath} Z" fill="#1f77b4" fill-opacity="0.16" data-z="enc">
         ${tl("fill-opacity", fires.flatMap((t) => [[t - 0.7, 0.16], [t - 0.4, 0.38], [t + 0.2, 0.38], [t + 0.6, 0.16]]))}</path>
       <path d="${bellPath}" fill="none" stroke="#1f77b4" stroke-width="2.4" stroke-linejoin="round"/>
       <line x1="${NI.cx - NI.w / 2 - 6}" x2="${NI.cx + NI.w / 2 + 6}" y1="${NI.base}" y2="${NI.base}" stroke="#1f77b4" stroke-width="1.3" stroke-opacity="0.5"/>
