@@ -348,7 +348,7 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 /* ── visual abstract ── */
 .visual-abstract { margin: 1.6rem 0 0; }
 .visual-abstract .va-scroll { overflow-x: auto; border-radius: 18px; }
-.visual-abstract .va-wrap:has(.vac) { background: var(--bg-soft); padding: 1.3rem 1.5rem .6rem; border-radius: 14px; }  /* same box as .abstract (TL;DR) */
+.visual-abstract .va-wrap:has(.vac) { background: var(--bg-soft); padding: .75rem 1.5rem .6rem; border-radius: 14px; }  /* same box as .abstract (TL;DR) */
 .visual-abstract .va-scroll:has(.vac) { border-radius: 0; scrollbar-width: thin; }
 .va-svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--sans);
           text-rendering: geometricPrecision; }   /* no per-glyph pixel snapping in the scaled SVG */
@@ -405,9 +405,12 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 .vac-legend .vac-sonde path { stroke: var(--muted); }
 .vac-strike { stroke: #d62728; stroke-width: 2.6; stroke-linecap: round; }
 .vac-abbr { fill: var(--muted); }
+.vac-bar-track { fill: none; stroke: var(--rule); stroke-width: 1.5; }
 .vac-stage.vac-stage-withheld { fill: #d62728; }
 
 .vac-satg { transition: opacity .25s; }
+/* satellite name tags on the globe are switched off: one legend entry names both polar orbiters */
+.vac-tag, .vac-leader { display: none; }
 .vac-tag { font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg-soft); stroke-width: 3px; }
 
 /* info button on the visual abstract: the explanation lives in a tooltip */
@@ -443,8 +446,21 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 /* touch and narrow screens: Plotly's toolbar has no hover to hide behind and would sit on the panel titles */
 @media (hover: none), (max-width: 620px) { .js-plotly-plot .modebar-container { display: none !important; } }
 @media (max-width: 620px) {
-  .visual-abstract .va-wrap:has(.vac) { padding: 1rem .9rem 2.6rem; }   /* room for the controls */
+  .visual-abstract .va-wrap:has(.vac) { padding: 1rem .9rem .7rem; }
 }
+/* banner wider than the screen (set by js/abstract.js): the controls leave the drawing for a bar beneath it,
+   next to a position track that replaces the (on phones invisible) native scrollbar */
+.va-track { display: none; }
+.va-wrap.scrolls .va-scroll { scrollbar-width: none; }
+.va-wrap.scrolls .va-scroll::-webkit-scrollbar { display: none; }
+.va-wrap.scrolls .va-foot { position: static; display: flex; align-items: center; gap: .9rem; margin-top: .55rem; }
+.va-wrap.scrolls .va-foot[hidden] { display: none; }
+.va-wrap.scrolls .va-track { display: block; position: relative; flex: 1; height: 1.6rem; cursor: pointer; touch-action: none; }
+.va-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
+                    border-radius: 2px; background: var(--rule); }
+.va-thumb { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: var(--muted);
+            transition: background .15s; }
+.va-track:active .va-thumb, .va-track:hover .va-thumb { background: var(--ink); }
 @media print { .va-foot { display: none; } }
 /* the banner's own marks for the new beats */
 .vac-cursor { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }

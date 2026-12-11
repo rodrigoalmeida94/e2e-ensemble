@@ -16,11 +16,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions">
 <meta property="og:description" content="A probabilistic Aardvark Weather: better mean forecasts, a near-calibrated ensemble, and uncertainty split into observation and model contributions.">
-<meta property="og:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3">
+<meta property="og:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3">
+<meta name="twitter:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=5">
 <meta property="og:image:alt" content="Illustration of the method: observations from satellites, stations, ships and radiosondes feed a stochastic encoder whose seven analyses a processor rolls out under Monte Carlo dropout, and the ensemble spread splits into an observation share and a larger model share">
 <meta property="og:site_name" content="Uncertainty-Aware End-to-End AI Weather Forecasting">
 <meta property="og:locale" content="en_GB">
@@ -54,7 +54,7 @@
   "description": "A probabilistic Aardvark Weather: better mean forecast, a near-calibrated ensemble, and uncertainty split into observation and model contributions.",
   "datePublished": "2026-08-31",
   "dateModified": "2026-12-01",
-  "image": "https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3",
+  "image": "https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=5",
   "author": [
     {"@type": "Person", "name": "Rodrigo Almeida", "url": "https://rodrigoalmeida.pt", "sameAs": "https://orcid.org/0009-0002-6218-8785"},
     {"@type": "Person", "name": "Noelia Otero", "sameAs": "https://orcid.org/0000-0003-3217-3945"},
@@ -67,13 +67,13 @@
   "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
 }
 </script>
-<link rel="stylesheet" href="css/paper.css?v=20261211a">
+<link rel="stylesheet" href="css/paper.css?v=20261211e">
 <script src="js/theme.js?v=20261209b"></script>
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
 <script defer src="data/figdata.js?v=20261207c"></script>
 <script defer src="js/text.js?v=20261209b"></script>
 <script defer src="js/figures.js?v=20261211e"></script>
-<script defer src="js/abstract.js?v=20261211a"></script>
+<script defer src="js/abstract.js?v=20261211n"></script>
 </head>
 <body>
 <svg id="icon-sprite" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
@@ -196,6 +196,8 @@
       <div class="va-wrap">
         <div class="va-scroll"><div id="visual-abstract-host"></div></div>
         <div class="va-foot" hidden>
+          <!-- where the banner is scrolled to; shown only when it is wider than the screen (.va-wrap.scrolls) -->
+          <div class="va-track" aria-hidden="true"><div class="va-thumb"></div></div>
           <div class="va-controls" role="group" aria-label="Animation controls">
             <button type="button" class="va-ctl" data-act="prev" aria-label="Previous step" data-tip="Previous step">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M13 3 6 8l7 5z"/></svg></button>
@@ -231,23 +233,18 @@
               on the NOAA polar orbiters and GridSat imagery from geostationary
             satellites. In the second run IASI, the infrared sounder on MetOp, is
               withheld.</dd>
-          <dt data-zone="enc">Encoder: learned noise</dt>
+          <dt data-zone="enc">Encoder: seven analyses</dt>
           <dd>The encoder maps the observations onto a global grid, with no data assimilation
-            step. A learned noise input makes it stochastic: every draw gives a different
-              analysis.
-            This is the <span class="enc">encoder</span> branch of the uncertainty.</dd>
-          <dt data-zone="tiles">Ensemble analysis</dt>
-          <dd>Seven encoder draws. When IASI is withheld the
-            same inference runs again and the analyses spread further apart.</dd>
-          <dt data-zone="proc">Processor: Monte Carlo dropout</dt>
+            step. A learned noise input makes it stochastic: every draw gives a different analysis, and
+            seven draws form the ensemble analysis. When IASI is withheld the same inference runs again and
+            the analyses spread further apart. This is the <span class="enc">encoder</span> branch of the
+            uncertainty.</dd>
+          <dt data-zone="proc">Processor: Monte Carlo dropout, 49 members</dt>
           <dd>The processor rolls out every analysis forward one day at a time, out to day 10. Each analysis
-            gets
-            seven passes with fresh dropout masks (the orange squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
-              members. This is the
+            gets seven passes with fresh dropout masks (the orange squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
+            members. Orange lines are the dropout rollouts, the blue band the spread of the seven analyses;
+            both widen with lead time, and after IASI is withheld the new ensemble starts wider. This is the
             <span class="drop">dropout</span> branch of the uncertainty.</dd>
-          <dt data-zone="fan">49-member ensemble</dt>
-          <dd>Orange lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
-            with lead time. After IASI is withheld the new ensemble starts wider.</dd>
           <dt data-zone="bar">Spread by source</dt>
           <dd>A nested analysis of variance splits the spread into its two branches. At day 1,
             <span data-val="enc1"></span> comes from the <span class="enc">encoder</span> (approx.
@@ -279,9 +276,7 @@
           <span data-key="legend-hadisd">Weather stations</span>
           <span data-key="legend-igra">Radiosondes</span>
           <span data-key="legend-icoads">Buoys</span>
-          <span data-key="legend-gridsat">Geostationary imagery</span>
-          <span data-key="legend-metop">MetOp satellites</span>
-          <span data-key="legend-noaa">NOAA satellites</span>
+          <span data-key="legend-satellites">Satellites</span>
           <span data-key="stage-withheld">Observation stream withheld</span>
           <span data-key="aria-banner">Visual abstract: the nine observation streams at their real locations
             and orbits (HadISD stations, IGRA radiosondes, ICOADS ships and buoys, IASI, ASCAT, AMSU-A, MHS
@@ -295,7 +290,7 @@
           <span data-key="bar-encoder-sub">(≈ observations)</span>
           <span data-key="bar-day">Day {n}</span>
           <span data-key="bar-increase">+{pct} %</span>
-          <span data-key="bar-withheld">Satellite withheld</span>
+          <span data-key="bar-withheld">Observation stream<br>withheld</span>
           <span data-key="play-aria">Play animation</span>
           <span data-key="pause-aria">Pause animation</span>
           <span data-key="play-tip">Play</span>

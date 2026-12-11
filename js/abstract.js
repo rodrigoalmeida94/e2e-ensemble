@@ -331,7 +331,7 @@
   // the story's beats, in seconds of the cycle
   const B = { enc: 1.0, tiles: 1.4, toProc: 2.0, toBar: 4.6, bar: 5.3,
               barEnd: 6.0, deny: 6.8, denyFull: 7.4,
-              reEnc: 8.6, reProc: 9.4, reBar: 12.0, denyHit: 12.95, d5: 14.6, d10: 15.9,
+              reEnc: 8.6, reProc: 9.4, reBar: 12.0, denyHit: 13.7, d5: 15.2, d10: 16.4,   // denyHit: after run 2 has refilled the bar
               reset: 17.6, end: 18.1 };
   /** The story in steps: `at` = when it begins, `settle` = the frame the step buttons land on,
    *  `focus` = where the action is (fraction of the banner width; narrow screens scroll there). */
@@ -346,7 +346,7 @@
       { at: 6.8, settle: 7.6, focus: 0.18, text: "Now IASI, the infrared sounder on MetOp, is withheld." },
       { at: 7.7, settle: 9.4, focus: 0.38, text: "The same inference runs again without it: the analyses spread further apart." },
       { at: 9.4, settle: 11.9, focus: 0.62, text: "The new ensemble starts wider than the first one (faint)." },
-      { at: 12.0, settle: 13.8, focus: 0.86, text: `Only the encoder share grows: withholding IASI raises the encoder variance by ${Math.round(L[1].d)} % at day 1.` },
+      { at: 12.0, settle: 14.5, focus: 0.86, text: `Only the encoder share grows: withholding IASI raises the encoder variance by ${Math.round(L[1].d)} % at day 1.` },
       { at: B.d5, settle: B.d5 + 0.8, focus: 0.86, text: `By day 5 dropout dominates: the encoder holds ${pc(L[5].e0)} of the spread, yet withholding IASI still raises its variance by ${Math.round(L[5].d)} %.` },
       { at: B.d10, settle: B.d10 + 0.8, focus: 0.86, text: `By day 10 the encoder holds ${pc(L[10].e0)}, and withholding IASI raises its variance by ${Math.round(L[10].d)} %: observations matter most in the first days.` },
     ];
@@ -385,12 +385,13 @@
   // (1.128 Earth radii). Geostationary satellites sit over the equator at 35 786 km (6.6 Earth
   // radii); that ring is drawn closer in (not to scale) to fit the banner.
   const LEO_K = 1 + 817 / 6371;
-  const GEO_K_DRAWN = 1.4;
+  const GEO_K_DRAWN = 1.24;
+  // orbit colours: purple and pink, kept apart from the encoder blue, dropout orange and total green
   const SATS = [
     { id: "metop", name: "MetOp", inst: ["IASI", "ASCAT", "AMSU-A", "MHS", "HIRS"], inc: 98.7, node: 25,
-      period: CYCLE, frontAt: 13.5, color: "#e0a93b" },   // in front of the globe while IASI is withheld
+      period: CYCLE, frontAt: 13.5, color: "#8E6BB8" },   // in front of the globe while IASI is withheld
     { id: "noaa", name: "NOAA", inst: ["AMSU-A", "AMSU-B", "HIRS"], inc: 98.7, node: -55,
-      period: 13, frontAt: 3.0, color: "#2a9d8f" },
+      period: 13, frontAt: 3.0, color: "#CC79A7" },
   ];
   const GEOS = [{ name: "Meteosat", lon: 0 }, { name: "GOES-E", lon: -75.2 }];
   // in-situ networks at real locations
@@ -402,9 +403,9 @@
 
   function buildClean() {
     const W = 1200, H = 414, Y = 196, PAD = 0;   // PAD: extra SVG margin (the box padding is in CSS)
-    const G = { cx: 190, cy: Y, r: 100 };
-    const enc = { x: 344, w: 126 }, cube = { x: 494, w: 58, h: 22, dx: 4, dy: 2.6, pitch: 36 }, proc = { x: 598, w: 126 };
-    const fanX = [752, 972], bar = { x: 1004, w: 30, y: Y - 78, h: 156 };
+    const G = { cx: 172, cy: Y, r: 126 };
+    const enc = { x: 344, w: 126 }, cube = { x: 494, w: 58, h: 22, dx: 4, dy: 2.6, pitch: 44 }, proc = { x: 598, w: 126 };
+    const fanX = [752, 972], bar = { x: 1004, w: 30, y: Y - 108, h: 216 };
     const LD = Object.fromEntries(DAYS.map((d) => [d, iasiAt(d)]));
     const IA = LD[1], e0 = IA.e0;
     const pct = (v) => Math.round(v);
@@ -429,6 +430,7 @@
     const memberRight = cube.x + cube.w + cube.dx * 5 + 3;
     const memberAt = (i) => [memberRight, Y - 3 * cube.pitch + i * cube.pitch];
     const laneIn = (i) => [proc.x, memberAt(i)[1]], laneOut = (i) => [proc.x + proc.w, memberAt(i)[1]];
+    const FAN_K = 1.35;   // vertical stretch of the fan (encoder offsets and dropout scatter alike)
     const ROLLOUTS = 7;   // dropout passes per analysis: 7 x 7 = 49 members
     const STEPS = 6, xs = Array.from({ length: STEPS + 1 }, (_, t) => fanX[0] + (t / STEPS) * (fanX[1] - fanX[0]));
     // One 7 x 3 ensemble per run. Run 2 (IASI withheld) is a fresh draw whose encoder offsets are wider by
@@ -442,11 +444,11 @@
       const means = [], members = [], arrive = [], pass = [];
       for (let i = 0; i < 7; i++) {
         const { a, amp, ph, drift } = traj[i];
-        const m = xs.map((x, t) => [x, Y + encScale * (a * (1 + 0.25 * t) + (t / STEPS) * (amp * Math.sin(ph + 1.3 * t) + drift * (t / STEPS)))]);
+        const m = xs.map((x, t) => [x, Y + FAN_K * encScale * (a * (1 + 0.25 * t) + (t / STEPS) * (amp * Math.sin(ph + 1.3 * t) + drift * (t / STEPS)))]);
         means.push(m);
         for (let j = 0; j < ROLLOUTS; j++) {
           let walk = 0;
-          members.push({ g: i, pts: m.map(([x, y], t) => { if (t) walk += 6 * gauss() * Math.sqrt(t / STEPS + 0.2); return [x, y + walk]; }) });
+          members.push({ g: i, pts: m.map(([x, y], t) => { if (t) walk += 6 * FAN_K * gauss() * Math.sqrt(t / STEPS + 0.2); return [x, y + walk]; }) });
         }
         // the member's dot leaves its stack, passes the processor and lands as the rollout's init dot
         arrive.push(depart + 0.03 * i + travel(memberAt(i), laneIn(i), laneOut(i), m[0]));
@@ -493,31 +495,89 @@
     };
     // a cursor on the fan marks the lead time the bar shows
     const dayX = (d) => fanX[0] + (d / 10) * (fanX[1] - fanX[0]);
-    const cursor = `<line class="vac-cursor" y1="${Y - 74}" y2="${Y + 66}" x1="${dayX(1)}" x2="${dayX(1)}" opacity="0">
+    const cursor = `<line class="vac-cursor" y1="${Y - 100}" y2="${Y + 90}" x1="${dayX(1)}" x2="${dayX(1)}" opacity="0">
         ${["x1", "x2"].map((a) => tl(a, [[0, dayX(1)], [B.d5, dayX(1)], [B.d5 + 0.6, dayX(5)], [B.d10, dayX(5)],
                                           [B.d10 + 0.6, dayX(10)], [B.end, dayX(10)]])).join("")}
         ${tl("opacity", [[0, 0], [B.bar, 0], [B.bar + 0.3, 1], [B.reEnc, 1], [B.reEnc + 0.3, 0], [B.denyHit, 0], [B.denyHit + 0.3, 1], [B.reset, 1], [B.end, 0]])}</line>`;
     const fanSvg = band(R1) + band(R2) + R1.members.map((mb) => rollout(mb, R1)).join("") + R2.members.map((mb) => rollout(mb, R2)).join("")
       // a lead-time axis under the fan: the init dots are the analysis (day 0), the rollouts run to day 10
       + `<g class="vac-axis">
-          <line x1="${dayX(0)}" x2="${dayX(10)}" y1="${Y + 80}" y2="${Y + 80}"/>
-          ${Array.from({ length: 11 }, (_, d) => `<line x1="${dayX(d)}" x2="${dayX(d)}" y1="${Y + 80}" y2="${Y + (d % 5 && d !== 1 ? 83 : 85)}"/>`).join("")}
-          ${[0, 1, 5, 10].map((d) => `<text x="${dayX(d)}" y="${Y + 99}" text-anchor="middle" class="vac-small">${d}</text>`).join("")}
-          <text x="${dayX(5)}" y="${Y + 118}" text-anchor="middle" class="vac-small">${h("axis-days")}</text></g>`
+          <line x1="${dayX(0)}" x2="${dayX(10)}" y1="${Y + 108}" y2="${Y + 108}"/>
+          ${Array.from({ length: 11 }, (_, d) => `<line x1="${dayX(d)}" x2="${dayX(d)}" y1="${Y + 108}" y2="${Y + (d % 5 && d !== 1 ? 111 : 113)}"/>`).join("")}
+          ${[0, 1, 5, 10].map((d) => `<text x="${dayX(d)}" y="${Y + 127}" text-anchor="middle" class="vac-small">${d}</text>`).join("")}
+          <text x="${dayX(5)}" y="${Y + 146}" text-anchor="middle" class="vac-small">${h("axis-days")}</text></g>`
       + initDots(R1) + initDots(R2) + cursor;
 
-    // the ensemble flows into the bar: one dot from the end of every other rollout, each landing at
-    // its own height on the bar, staggered so they arrive as the bar appears
-    const barWave = (run, base) => run.members.filter((_, k) => k % 4 === 0).map((mb, k, flow) => {
-      const [x0, y0] = mb.pts[mb.pts.length - 1];
-      const x1 = bar.x + 2, y1 = bar.y + 12 + ((bar.h - 24) * (k + 0.5)) / flow.length;
-      const t0 = base + 0.04 * k, t1 = t0 + travel([x0, y0], [x1, y1]);
-      return `<circle r="3.4" fill="#D9640E" opacity="0">
-        ${tl("cx", [[0, x0.toFixed(1)], [t0, x0.toFixed(1)], [t1, x1]])}
-        ${tl("cy", [[0, y0.toFixed(1)], [t0, y0.toFixed(1)], [t1, y1.toFixed(1)]])}
-        ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 0.9], [t1 - 0.08, 0.9], [t1, 0]])}</circle>`;
-    }).join("");
-    const toBar = barWave(R1, B.toBar - 0.1) + barWave(R2, B.reBar);
+    // the ensemble pours into the bar: one dot from the end of every fourth rollout drops onto the bar's
+    // current fill level, and the bar rises by one step as it lands (fillAnim below), so it fills from the
+    // bottom; returns the dots' SVG and their landing times in arrival order
+    const barWave = (run, base) => {
+      const flow = run.members.filter((_, k) => k % 4 === 0), n = flow.length, xIn = bar.x + bar.w / 2;
+      const level = (f) => bar.y + bar.h * (1 - f);   // y of the fill surface at fill fraction f
+      // order of arrival from a first estimate (landing mid-bar), then each dot lands on the level reached so far
+      const est = flow.map((mb, k) => base + 0.04 * k + travel(mb.pts[mb.pts.length - 1], [xIn, bar.y - 6]));
+      const rank = [];
+      est.map((t, k) => k).sort((i, j) => est[i] - est[j]).forEach((k, i) => { rank[k] = i; });
+      const times = [];
+      const svg = flow.map((mb, k) => {
+        const [x0, y0] = mb.pts[mb.pts.length - 1];
+        // in through the bar's open top, then straight down onto the fill
+        const x1 = xIn, y1 = level((rank[k] + 0.5) / n), top = [xIn, bar.y - 6];
+        const t0 = base + 0.04 * k, tTop = t0 + travel([x0, y0], top), t1 = tTop + travel(top, [x1, y1]);
+        times.push(t1);
+        return `<circle r="3.4" fill="#D9640E" opacity="0">
+          ${tl("cx", [[0, x0.toFixed(1)], [t0, x0.toFixed(1)], [tTop, x1], [t1, x1]])}
+          ${tl("cy", [[0, y0.toFixed(1)], [t0, y0.toFixed(1)], [tTop, top[1]], [t1, y1.toFixed(1)]])}
+          ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 0.9], [t1 - 0.08, 0.9], [t1, 0]])}</circle>`;
+      }).join("");
+      return { svg, times: times.sort((p, q) => p - q) };
+    };
+    const W1 = barWave(R1, B.toBar - 0.1), W2 = barWave(R2, B.reBar);
+    const toBar = W1.svg + W2.svg;   // + encWave.svg, added once it is built below
+    // the bar's fill level: empty until run 1's first dot lands, one step up per landing dot, full until
+    // run 2 pours in, emptied just before its first dot lands and refilled the same way (it must be full
+    // again before the IASI step at B.denyHit), empty again at the loop's end
+    const fillPts = (() => {
+      const pts = [[0, 0]];
+      const step = (w) => w.times.forEach((t, i) => { pts.push([t - 0.1, i / w.times.length], [t, (i + 1) / w.times.length]); });
+      step(W1);
+      const drain = W2.times[0] - 0.45;
+      pts.push([drain, 1], [drain + 0.3, 0]);
+      step(W2);
+      pts.push([B.reset, 1], [B.end, 0]);
+      for (let i = 1; i < pts.length; i++) pts[i][0] = Math.max(pts[i][0], pts[i - 1][0]);   // keyTimes never go back
+      return pts;
+    })();
+    if (W2.times[W2.times.length - 1] > B.denyHit) console.warn("visual abstract: run 2 fills the bar only after the IASI step: move B.denyHit later");
+    // IASI withheld: run 2's seven analyses (the hollow init dots) travel into the bar and each one raises
+    // the encoder share by a seventh of its growth, from e0 to e1, landing on top of the blue part; the
+    // landings are spread over half a second from B.denyHit (encStep below drives the blue rect)
+    const encFrom = e0, encTo = LD[1].e1;
+    const encWave = (() => {
+      const order = R2.means.map((m, i) => i).sort((i, j) => R2.means[i][0][1] - R2.means[j][0][1]).reverse();   // lowest first
+      const times = [], dots = order.map((i, r) => {
+        const [x0, y0] = R2.means[i][0];
+        const fTop = encFrom + ((encTo - encFrom) * (r + 0.5)) / order.length;
+        const y1 = bar.y + bar.h * (1 - fTop), side = [bar.x - 12, y1], x1 = bar.x + bar.w / 2;
+        const t1 = B.denyHit + (0.5 * r) / (order.length - 1), dur = travel([x0, y0], side, [x1, y1]);
+        const t0 = t1 - dur, tSide = t0 + travel([x0, y0], side);
+        times.push(t1);
+        return `<circle r="3.6" opacity="0" ${HOLLOW}>
+          ${tl("cx", [[0, x0.toFixed(1)], [t0, x0.toFixed(1)], [tSide, side[0]], [t1, x1]])}
+          ${tl("cy", [[0, y0.toFixed(1)], [t0, y0.toFixed(1)], [tSide, y1.toFixed(1)], [t1, y1.toFixed(1)]])}
+          ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 1], [t1 - 0.06, 1], [t1, 0]])}</circle>`;
+      });
+      if (times[0] - travel(R2.means[order[0]][0], [bar.x, bar.y + bar.h * (1 - encFrom)]) < W2.times[W2.times.length - 1] - 1.5)
+        console.warn("visual abstract: the encoder dots leave long before run 2 has filled the bar");
+      return { svg: dots.join(""), times };
+    })();
+    // the blue rect's share over the loop: e0, then one step per landing dot up to e1, then days 5 and 10
+    const encStep = [[B.denyHit - 0.1, encFrom], ...encWave.times.flatMap((t, k) => [
+      [t - 0.06, encFrom + ((encTo - encFrom) * k) / encWave.times.length],
+      [t, encFrom + ((encTo - encFrom) * (k + 1)) / encWave.times.length]])];
+    const fillY = (f) => (bar.y + bar.h * (1 - f)).toFixed(1), fillH = (f) => (bar.h * f).toFixed(1);
+    const fillAnim = `<clipPath id="vac-bar-fill"><rect x="${bar.x - 1}" width="${bar.w + 2}" y="${fillY(0)}" height="0">
+        ${tl("y", fillPts.map(([t, f]) => [t, fillY(f)]))}${tl("height", fillPts.map(([t, f]) => [t, fillH(f)]))}</rect></clipPath>`;
 
     // the nine observation streams flow into the encoder: one yellow dot per stream, each leaving
     // from where that stream sits (a station, a ship, a radiosonde, a geostationary satellite and
@@ -542,7 +602,8 @@
     const IASI_SRC = 4;   // index of IASI in sources
     const obsWave = (land, skip) => sources.map((q, k) => {
       const x1 = enc.x, y1 = Y - 20 + (40 * k) / (sources.length - 1);
-      const t1 = land + 0.03 * k, t0 = t1 - travel([q.x, q.y], [x1, y1]);
+      // the far streams need longer than the first beat allows: they set off at the loop's start and land late
+      const dur = travel([q.x, q.y], [x1, y1]), t0 = Math.max(0.02, land + 0.03 * k - dur), t1 = t0 + dur;
       if (k === skip) return blocked(q, [x1, y1], t0);
       return `<circle r="3.6" fill="#e0a93b" stroke="var(--bg-soft)" stroke-width="1" opacity="0">
         ${tl("cx", [[0, q.x.toFixed(1)], [t0, q.x.toFixed(1)], [t1, x1]])}
@@ -674,7 +735,7 @@
       return tl("opacity", pts);
     };
     const label = (x, text, cls, k) =>
-      `<text x="${x}" y="34" text-anchor="middle" class="vac-stage ${cls}" opacity="${k ? DIM : 1}">${stageAnim(k)}${h(text)}</text>`;
+      `<text x="${x}" y="20" text-anchor="middle" class="vac-stage ${cls}" opacity="${k ? DIM : 1}">${stageAnim(k)}${h(text)}</text>`;
     const procWave = (run, depart, hollow) => run.means.map((m, i) => {
       const [x0, y0] = memberAt(i), [x2, y2] = m[0];
       const t0 = depart + 0.03 * i, t1 = run.arrive[i];
@@ -774,15 +835,15 @@
     // an item is an icon at x = 0 and its label from x = 9, on the row's baseline
     const item = (icon, text, extra = "") => `<g class="vac-litem">${icon}<text x="9" y="0">${muteParens(text)}</text>${extra}</g>`;
     const row = (k, items) => `<g class="vac-lrow" transform="translate(${G.cx} ${LY + 21 * k})">${items.join("")}</g>`;
-    const satRow = (s0) => {
-      const icon = `<line x1="-5" x2="5" y1="-5" y2="-5" stroke="${s0.color}" stroke-width="2"/>`;
-      if (s0.id !== "metop") return item(icon, h(`legend-${s0.id}`));   // plain name, no instrument list
-      // MetOp (which carries IASI) is struck through and greyed out while IASI is withheld; the strike
-      // is drawn left to right and placed on the measured text by placeText
+    // one legend entry for every satellite (polar orbiters and geostationary; the orbits keep their colours);
+    // it is struck through and greyed out while IASI (on MetOp) is withheld, the strike drawn left to
+    // right and placed on the measured text by placeText
+    const satItem = () => {
+      const icon = `<use href="#vac-sat" transform="translate(-1 -5) scale(0.4)"/>`;   // the globe's satellite glyph
       const strike = `<line id="vac-metop-strike" class="vac-strike" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0">
           ${tl("opacity", [[B.deny, 0], [B.deny + 0.05, 1], [B.reset, 1], [B.end, 0]])}
           ${tl("stroke-dashoffset", [[B.deny, 1], [B.denyFull, 0], [B.end - 0.01, 0], [B.end, 1]])}</line>`;
-      const text = `<tspan id="vac-metop-word">${h("legend-metop")}${tl("fill-opacity",
+      const text = `<tspan id="vac-metop-word">${h("legend-satellites")}${tl("fill-opacity",
           [[B.denyFull, 1], [B.denyFull + 0.4, 0.45], [B.reset, 0.45], [B.end, 1]])}</tspan>`;
       return `<g class="vac-litem">${icon}<text x="9" y="0">${text}</text>${strike}</g>`;
     };
@@ -790,9 +851,7 @@
       <g class="vac-legend" id="vac-legend" data-z="obs">
         ${row(0, [item('<circle cy="-5" r="3.5" class="vac-st"/>', h("legend-hadisd")),
                   item('<g transform="translate(0 1)" class="vac-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>', h("legend-igra"))])}
-        ${row(1, [item(`<g transform="translate(0 -2.5) scale(1.15)">${BUOY}</g>`, h("legend-icoads")),
-                  item('<line x1="-5" x2="5" y1="-5" y2="-5" class="vac-geo"/>', h("legend-gridsat"))])}
-        ${row(2, SATS.map(satRow))}
+        ${row(1, [item(`<g transform="translate(0 -2.5) scale(1.15)">${BUOY}</g>`, h("legend-icoads")), satItem()])}
       </g>`;
 
     return `
@@ -813,9 +872,9 @@
   </defs>
 
   <g opacity="1">${stageAnim(0)}
-    <text x="${G.cx}" y="34" text-anchor="middle" class="vac-stage">${tl("opacity", [[B.deny - 0.2, 1], [B.deny, 0], [B.reset, 0], [B.end, 1]])}${h("stage-streams")}</text></g>
+    <text x="${G.cx}" y="20" text-anchor="middle" class="vac-stage">${tl("opacity", [[B.deny - 0.2, 1], [B.deny, 0], [B.reset, 0], [B.end, 1]])}${h("stage-streams")}</text></g>
   <!-- not dimmed with the other stages: it labels the whole second run -->
-  <text x="${G.cx}" y="34" text-anchor="middle" class="vac-stage vac-stage-withheld" opacity="0">${tl("opacity", [[B.deny - 0.2, 0], [B.deny, 1], [B.reset, 1], [B.end, 0]])}${h("stage-withheld")}</text>
+  <text x="${G.cx}" y="20" text-anchor="middle" class="vac-stage vac-stage-withheld" opacity="0">${tl("opacity", [[B.deny - 0.2, 0], [B.deny, 1], [B.reset, 1], [B.end, 0]])}${h("stage-withheld")}</text>
   ${label(enc.x + enc.w / 2 + 52, "stage-analysis", "enc", 1)}
   ${label((proc.x + fanX[1]) / 2, "stage-rollouts", "drop", 2)}
   ${label(bar.x + 76, "stage-spread", "", 3)}
@@ -848,14 +907,19 @@
   ${toProc}
   <g data-z="fan">${fanSvg}</g>
   ${toBar}
+  ${encWave.svg}
 
   <!-- spread by source, vertical: observations (encoder, blue) at the bottom, model (dropout, orange) above -->
-  <g opacity="0" data-z="bar">${tl("opacity", [[B.bar, 0], [B.bar + 0.3, 1], [B.reset, 1], [B.end, 0]])}
+  ${fillAnim}
+  <g opacity="0" data-z="bar">${tl("opacity", [[0, 0], [W1.times[0] - 0.5, 0], [W1.times[0] - 0.2, 1], [B.reset, 1], [B.end, 0]])}
+    <!-- the empty bar the dots pour into; the two shares below are revealed from the bottom by the fill -->
+    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="8" class="vac-bar-track"/>
+    <g clip-path="url(#vac-bar-fill)">
     <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="8" fill="#D9640E"/>
     <rect x="${bar.x}" width="${bar.w}" rx="8" fill="#31659C" y="${encY(e0)}" height="${encH(e0)}">
-      ${[["y", encY], ["height", encH]].map(([a, f]) => tl(a, [[B.denyHit, f(e0)], [B.denyHit + 0.5, f(LD[1].e1)],
+      ${[["y", encY], ["height", encH]].map(([a, f]) => tl(a, [...encStep.map(([t, v]) => [t, f(v)]),
           [B.d5, f(LD[1].e1)], [B.d5 + 0.6, f(LD[5].e1)], [B.d10, f(LD[5].e1)], [B.d10 + 0.6, f(LD[10].e1)],
-          [B.reset, f(LD[10].e1)], [B.end, f(e0)]])).join("")}</rect>
+          [B.reset, f(LD[10].e1)], [B.end, f(e0)]])).join("")}</rect></g>
     <!-- the encoder share with all streams, kept as a tick once IASI is withheld -->
     <line x1="${bar.x - 4}" x2="${bar.x + bar.w + 4}" class="vac-tick" opacity="0" y1="${encY(e0)}" y2="${encY(e0)}">
       ${["y1", "y2"].map((a) => tl(a, [[0, encY(e0)], [B.d5, encY(e0)], [B.d5 + 0.6, encY(LD[5].e0)], [B.d10, encY(LD[5].e0)],
@@ -879,7 +943,10 @@
         <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 52}" class="vac-deny" opacity="0">${dvis}${h("bar-increase", { pct: pct(LD[d].d) })}</text>`;
     }).join("")}
     <g opacity="0">${tl("opacity", [[B.denyHit + 0.1, 0], [B.denyHit + 0.5, 1], [B.reset, 1], [B.end, 0]])}
-      <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 72}" class="vac-small">${h("bar-withheld")}</text></g>
+      <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 72}" class="vac-small">${
+        // a <br> in the label splits it into lines stacked upwards from the baseline above the "+N %"
+        h("bar-withheld").split(/<br\s*\/?>/i).map((ln, i, all) =>
+          `<tspan x="${bar.x + bar.w + 12}" dy="${i ? 17 : -17 * (all.length - 1)}">${ln.trim()}</tspan>`).join("")}</text></g>
   </g>
   ${denyRing}
   ${hoverZones({ LD })}
@@ -891,8 +958,10 @@
    *  the drawn elements tagged with its key (data-z), since the legend's layout depends on the font.
    *  The wording lives in index.html (<dl class="va-zone-text">: a <dt data-zone> title and a <dd> text per
    *  zone); <span data-val="name"> in a text is filled from VALS, computed here from the figure data. */
-  const ZONE_COLORS = { obs: "#e0a93b", enc: "#31659C", tiles: "#31659C", proc: "#D9640E", fan: "#D9640E",
-                        bar: "#31659C" };
+  const ZONE_COLORS = { obs: "#e0a93b", enc: "#31659C", proc: "#D9640E", bar: "#31659C" };
+  /** Drawn parts (their data-z tags) covered by each hover zone: the encoder's zone includes its seven
+   *  analyses, the processor's its rollouts. */
+  const ZONE_PARTS = { obs: ["obs"], enc: ["enc", "tiles"], proc: ["proc", "fan"], bar: ["bar"] };
   function hoverZones({ LD }) {
     const pc = (v) => `${Math.round(100 * v)}\u00a0%`;
     const L1 = LD[1], L5 = LD[5], L10 = LD[10];
@@ -927,7 +996,7 @@
   /** Move the polar orbiters along their tracks, driven by the SVG clock so pausing and seeking work;
    *  `onTick(t)` is called every frame with the time in the loop. */
   function runOrbits(svgEl, onTick) {
-    const G = { cx: 190, cy: 196, r: 100 };   // must match buildClean
+    const G = { cx: 172, cy: 196, r: 126 };   // must match buildClean
     const N = 360;
     // ── satellite name tags around the globe ──
     const RING = G.r + 12, PAD = 4;   // tags start beyond this radius; gap to their satellite
@@ -1036,7 +1105,8 @@
     // fit every zone to the union of its elements' boxes (none of them carries its own transform)
     const PAD = 7;
     const fit = () => zones.forEach((z) => {
-      const els = [...svgEl.querySelectorAll(`[data-z="${z.dataset.zone}"]`)];
+      const parts = ZONE_PARTS[z.dataset.zone] || [z.dataset.zone];
+      const els = [...svgEl.querySelectorAll(parts.map((k) => `[data-z="${k}"]`).join(", "))];
       if (!els.length) return;
       const bb = els.map((e) => e.getBBox()).filter((b) => b.width || b.height);
       // padded, but kept inside the banner (the GOES-E tag sits right at its left edge)
@@ -1108,6 +1178,34 @@
     const CH = STYLE === "clean" ? chapters() : [];
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
     const REST = CH.length ? CH[7].settle : 5;   // the still frame: the IASI result at day 1
+
+    // banner wider than its box (phones): a position track under it, beside the controls, shows the visible
+    // part and can be tapped or dragged; the wrap's "scrolls" class switches that layout on (css/paper.css)
+    const wrapEl = host.closest(".va-wrap"), track = wrapEl && wrapEl.querySelector(".va-track");
+    const thumb = track && track.querySelector(".va-thumb");
+    const syncTrack = () => {
+      if (!scroller || !wrapEl) return;
+      const sw = scroller.scrollWidth, cw = scroller.clientWidth;
+      wrapEl.classList.toggle("scrolls", sw > cw + 4);
+      if (!thumb || sw <= cw + 4) return;
+      thumb.style.width = `${(100 * cw) / sw}%`;
+      thumb.style.left = `${(100 * scroller.scrollLeft) / sw}%`;
+    };
+    if (scroller) {
+      scroller.addEventListener("scroll", syncTrack, { passive: true });
+      window.addEventListener("resize", syncTrack);
+      if ("ResizeObserver" in window) new ResizeObserver(syncTrack).observe(scroller);
+      syncTrack();
+    }
+    if (track) {
+      // put the thumb's centre under the finger; the scroll listener below then marks it as the reader's scroll
+      const jump = (ev) => {
+        const r = track.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+        scroller.scrollLeft = f * scroller.scrollWidth - scroller.clientWidth / 2;
+      };
+      track.addEventListener("pointerdown", (ev) => { track.setPointerCapture(ev.pointerId); jump(ev); });
+      track.addEventListener("pointermove", (ev) => { if (track.hasPointerCapture(ev.pointerId)) jump(ev); });
+    }
 
     // narrow screens scroll the banner to follow the story, unless the reader has just scrolled it
     let manualUntil = 0, autoUntil = 0;
