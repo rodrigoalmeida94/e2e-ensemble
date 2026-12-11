@@ -75,7 +75,7 @@
       <use href="#va-sat-icon"/>
       <text y="-14" text-anchor="middle" class="va-sat-label">${label}</text></g>
       ${deny ? `<g opacity="0">${denial("opacity", 0, 1)}
-        <rect x="-30" y="-44" width="60" height="17" rx="8.5" fill="#d62728"/>
+        <rect x="-30" y="-44" width="60" height="17" rx="8.5" fill="#D9640E"/>
         <text y="-32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Withheld</text></g>` : ""}
     </g>`;
   }
@@ -93,7 +93,7 @@
     return out;
   }
 
-  /** The 7 x 7 ensemble fan: thin red rollouts around blue group means, widening with lead. */
+  /** The 7 x 7 ensemble fan: thin orange rollouts around blue group means, widening with lead. */
   function fan(x0, x1, yc) {
     const steps = 10, dx = (x1 - x0) / steps;
     const groups = [];
@@ -123,15 +123,15 @@
     }
     const env = hi.map((y, t) => `${(x0 + t * dx).toFixed(1)},${y.toFixed(1)}`)
       .concat(lo.map((y, t) => `${(x0 + t * dx).toFixed(1)},${y.toFixed(1)}`).reverse()).join(" ");
-    let out = `<polygon points="${env}" fill="#d62728" opacity="0.10"/>`;
+    let out = `<polygon points="${env}" fill="#D9640E" opacity="0.10"/>`;
     groups.forEach((members, i) => {
       const delay = 0.06 + 0.02 * i;
       members.forEach((ys) => {
-        out += `<path d="${path(ys)}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#d62728"
+        out += `<path d="${path(ys)}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#D9640E"
                   stroke-width="1" opacity="0.6">${draw(delay)}</path>`;
       });
       const mean = members[0].map((_, t) => members.reduce((s, ys) => s + ys[t], 0) / members.length);
-      out += `<path d="${path(mean)}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#1f77b4"
+      out += `<path d="${path(mean)}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#31659C"
                 stroke-width="2.2">${draw(delay)}</path>`;
     });
     // lead-time axis
@@ -149,17 +149,17 @@
     const [e0, e1] = ENC_SHARE;
     return `
       <rect x="${x}" y="${y0}" width="${w}" height="${h}" rx="6" class="va-bar-bg"/>
-      <rect x="${x}" width="${w}" rx="6" fill="#d62728" y="${y0}" height="${(h * (1 - e0)).toFixed(1)}">
+      <rect x="${x}" width="${w}" rx="6" fill="#D9640E" y="${y0}" height="${(h * (1 - e0)).toFixed(1)}">
         ${denial("height", (h * (1 - e0)).toFixed(1), (h * (1 - e1)).toFixed(1))}</rect>
-      <rect x="${x}" width="${w}" rx="6" fill="#1f77b4" y="${(y0 + h * (1 - e0)).toFixed(1)}" height="${enc(e0)}">
+      <rect x="${x}" width="${w}" rx="6" fill="#31659C" y="${(y0 + h * (1 - e0)).toFixed(1)}" height="${enc(e0)}">
         ${denial("y", (y0 + h * (1 - e0)).toFixed(1), (y0 + h * (1 - e1)).toFixed(1))}
         ${denial("height", enc(e0), enc(e1))}</rect>
-      <text x="${x + w + 12}" y="${y0 + 52}" class="va-lab" fill="#d62728">Model</text>
+      <text x="${x + w + 12}" y="${y0 + 52}" class="va-lab" fill="#D9640E">Model</text>
       <text x="${x + w + 12}" y="${y0 + 68}" class="va-small">Dropout branch</text>
-      <text x="${x + w + 12}" y="${y0 + h - 16}" class="va-lab" fill="#1f77b4">Observations</text>
+      <text x="${x + w + 12}" y="${y0 + h - 16}" class="va-lab" fill="#31659C">Observations</text>
       <text x="${x + w + 12}" y="${y0 + h - 1}" class="va-small">Encoder branch</text>
       <g opacity="0">${denial("opacity", 0, 1)}
-        <text x="${x + w + 12}" y="${y0 + h - 36}" font-size="15" font-weight="800" fill="#1f77b4">+66 %</text></g>
+        <text x="${x + w + 12}" y="${y0 + h - 36}" font-size="15" font-weight="800" fill="#31659C">+66 %</text></g>
       <text x="${x + w / 2}" y="${y0 + h + 18}" text-anchor="middle" class="va-small">Day 1</text>`;
   }
 
@@ -281,8 +281,8 @@
       ${Array.from({ length: 4 }, (_, k) => `<line x1="${702 + k * 20}" x2="${702 + k * 20}" y1="226" y2="258">
         <animate attributeName="opacity" values="1;0.15;1" dur="${0.6 + k * 0.17}s" repeatCount="indefinite"/></line>`).join("")}
     </g>
-    <path d="M764 150 V132 H700 V146" fill="none" stroke="#d62728" stroke-width="1.6" class="va-loop" marker-end="url(#va-arrow-red)"/>
-    <text x="732" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#d62728">×10 days</text>
+    <path d="M764 150 V132 H700 V146" fill="none" stroke="#D9640E" stroke-width="1.6" class="va-loop" marker-end="url(#va-arrow-red)"/>
+    <text x="732" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#D9640E">×10 days</text>
     <path d="M786 215 H800" class="va-flow" marker-end="url(#va-arrow)"/>
 
     <!-- 49-member ensemble -->
@@ -308,7 +308,7 @@
     <marker id="va-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 1 L9 5 L0 9 z" class="va-arrowhead"/></marker>
     <marker id="va-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 1 L9 5 L0 9 z" fill="#d62728"/></marker>
+      <path d="M0 1 L9 5 L0 9 z" fill="#D9640E"/></marker>
   </defs>
 </svg>`;
   }
@@ -324,6 +324,10 @@
     return `<animate attributeName="${attr}" dur="${CYCLE}s" repeatCount="indefinite" ${extra}
       values="${pts.map((q) => q[1]).join(";")}" keyTimes="${pts.map((q) => +(q[0] / CYCLE).toFixed(4)).join(";")}"/>`;
   }
+  /** ICOADS marker: a buoy (half-disc float, mast and pennant), origin at the waterline. */
+  const BUOY = '<path d="M-3.4 0 A3.4 3.4 0 0 0 3.4 0 Z M0 0 V-6.2" class="vac-buoy"/><path d="M0 -6.2 L3.4 -5.1 L0 -4 Z" class="vac-buoy-flag"/>';
+  /** Legend text with every "(...)" muted, so abbreviations such as (HadISD) stay secondary. */
+  const muteParens = (text) => text.replace(/\(([^()<>]*)\)/g, '<tspan class="vac-abbr">($1)</tspan>');
   // the story's beats, in seconds of the cycle
   const B = { enc: 1.0, tiles: 1.4, toProc: 2.0, toBar: 4.6, bar: 5.3,
               barEnd: 6.0, deny: 6.8, denyFull: 7.4,
@@ -406,7 +410,7 @@
     const pct = (v) => Math.round(v);
 
     // the 7 x 7 ensemble as smooth curves: one blue mean per encoder draw (the analysis
-    // noise), with red dropout rollouts scattering around it and growing with lead time
+    // noise), with orange dropout rollouts scattering around it and growing with lead time
     const smooth = (pts) => {   // Catmull-Rom through the points, as cubic Beziers
       let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
       for (let i = 0; i < pts.length - 1; i++) {
@@ -460,12 +464,12 @@
         ? [[0, 0], [s0 - 0.01, 0], [s0, 1], [B.reEnc, 1], [B.reEnc + 0.4, GHOST], [B.reset, GHOST], [B.end, 0]]
         : [[0, 0], [s0 - 0.01, 0], [s0, 1], [B.reset, 1], [B.end, 0]];
       return `<path d="${smooth(mb.pts)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"
-        fill="none" stroke="#d62728" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5" opacity="0">
+        fill="none" stroke="#D9640E" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5" opacity="0">
         ${tl("stroke-dashoffset", [[0, 1], [s0, 1], [s0 + DRAW, 0], [B.reset, 0], [B.end, 1]])}${tl("opacity", op)}</path>`;
     };
     // run 1's init dots are solid and fade to a ghost with its rollouts; run 2's are hollow
-    const SOLID = 'fill="#1f77b4" stroke="var(--bg-soft)" stroke-width="1.2"';
-    const HOLLOW = 'fill="var(--bg-soft)" stroke="#1f77b4" stroke-width="2"';
+    const SOLID = 'fill="#31659C" stroke="var(--bg-soft)" stroke-width="1.2"';
+    const HOLLOW = 'fill="var(--bg-soft)" stroke="#31659C" stroke-width="2"';
     const initDots = (run) => run.means.map((m, i) => {
       const a = run.arrive[i];
       const op = run === R1
@@ -484,7 +488,7 @@
       const fill = run === R1 ? [[0, 0], [t0, 0], [t1, 0.16], [B.reEnc, 0.16], [B.reEnc + 0.4, 0], [B.end, 0]]
                               : [[0, 0], [t0, 0], [t1, 0.16], [B.reset, 0.16], [B.end, 0]];
       const line = run === R1 ? [[0, 0], [B.reEnc, 0], [B.reEnc + 0.4, 0.55], [B.reset, 0.55], [B.end, 0]] : [[0, 0]];
-      return `<path d="${d}" fill="#1f77b4" fill-opacity="0" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="4 3"
+      return `<path d="${d}" fill="#31659C" fill-opacity="0" stroke="#31659C" stroke-width="1.2" stroke-dasharray="4 3"
         stroke-opacity="0">${tl("fill-opacity", fill)}${tl("stroke-opacity", line)}</path>`;
     };
     // a cursor on the fan marks the lead time the bar shows
@@ -508,7 +512,7 @@
       const [x0, y0] = mb.pts[mb.pts.length - 1];
       const x1 = bar.x + 2, y1 = bar.y + 12 + ((bar.h - 24) * (k + 0.5)) / flow.length;
       const t0 = base + 0.04 * k, t1 = t0 + travel([x0, y0], [x1, y1]);
-      return `<circle r="3.4" fill="#d62728" opacity="0">
+      return `<circle r="3.4" fill="#D9640E" opacity="0">
         ${tl("cx", [[0, x0.toFixed(1)], [t0, x0.toFixed(1)], [t1, x1]])}
         ${tl("cy", [[0, y0.toFixed(1)], [t0, y0.toFixed(1)], [t1, y1.toFixed(1)]])}
         ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 0.9], [t1 - 0.08, 0.9], [t1, 0]])}</circle>`;
@@ -585,7 +589,7 @@
     const DRAWS = [-1.15, 0.35, 1.4];   // the three samples shown per run, in standard deviations
     const draws = (hit) => DRAWS.map((z, k) => {
       const [x0, yTop] = bellAt(z), t0 = hit - 0.62 + 0.12 * k, t1 = t0 + 0.42;
-      return `<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${NI.base}" y2="${yTop.toFixed(1)}" stroke="#1f77b4"
+      return `<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="${NI.base}" y2="${yTop.toFixed(1)}" stroke="#31659C"
           stroke-width="2" stroke-linecap="round" opacity="0">${tl("opacity", [[0, 0], [t0 - 0.15, 0], [t0, 1], [t1, 0.25], [t1 + 0.3, 0]])}</line>
         <circle r="4" fill="#a9cdea" stroke="#6fa8d6" stroke-width="0.8" opacity="0">
           ${tl("cx", [[0, x0], [t0, x0], [t1, NI.cx]])}${tl("cy", [[0, NI.base], [t0, NI.base], [t1, Y - 37]])}
@@ -595,14 +599,14 @@
     // only the bell carries the encoder's hover zone: the falling samples have no static position, and the
     // zone is fitted to its elements' boxes (wireZones), so they would stretch it
     const noiseInjector = `<g class="vac-noise">
-      <path d="${bellPath} Z" fill="#1f77b4" fill-opacity="0.16" data-z="enc">
+      <path d="${bellPath} Z" fill="#31659C" fill-opacity="0.16" data-z="enc">
         ${tl("fill-opacity", fires.flatMap((t) => [[t - 0.7, 0.16], [t - 0.4, 0.38], [t + 0.2, 0.38], [t + 0.6, 0.16]]))}</path>
-      <path d="${bellPath}" fill="none" stroke="#1f77b4" stroke-width="2.4" stroke-linejoin="round"/>
-      <line x1="${NI.cx - NI.w / 2 - 6}" x2="${NI.cx + NI.w / 2 + 6}" y1="${NI.base}" y2="${NI.base}" stroke="#1f77b4" stroke-width="1.3" stroke-opacity="0.5"/>
-      <path d="M${NI.cx} ${NI.base + 4} V${Y - 44}" stroke="#1f77b4" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M${NI.cx - 5} ${Y - 46} L${NI.cx} ${Y - 38} L${NI.cx + 5} ${Y - 46} Z" fill="#1f77b4"/>
+      <path d="${bellPath}" fill="none" stroke="#31659C" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="${NI.cx - NI.w / 2 - 6}" x2="${NI.cx + NI.w / 2 + 6}" y1="${NI.base}" y2="${NI.base}" stroke="#31659C" stroke-width="1.3" stroke-opacity="0.5"/>
+      <path d="M${NI.cx} ${NI.base + 4} V${Y - 44}" stroke="#31659C" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M${NI.cx - 5} ${Y - 46} L${NI.cx} ${Y - 38} L${NI.cx + 5} ${Y - 46} Z" fill="#31659C"/>
       ${fires.map(draws).join("")}</g>`;
-    const denyRing = `<circle cx="${xRing}" cy="${yHit.toFixed(1)}" r="6" fill="none" stroke="#1f77b4" stroke-width="2.5" opacity="0">
+    const denyRing = `<circle cx="${xRing}" cy="${yHit.toFixed(1)}" r="6" fill="none" stroke="#31659C" stroke-width="2.5" opacity="0">
         ${tl("r", [[0, 6], [B.denyHit, 6], [B.denyHit + 0.6, 30]])}
         ${tl("opacity", [[0, 0], [B.denyHit - 0.01, 0], [B.denyHit, 0.9], [B.denyHit + 0.6, 0]])}</circle>`;
 
@@ -615,7 +619,7 @@
         <animate attributeName="opacity" values="1;0.4;1" dur="${1.7 + (k % 5) * 0.21}s" repeatCount="indefinite"/></circle>`);
     const sondes = onFace(IGRA, (x, y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="vac-sonde">
         <path d="M0 0 V-6" /><circle cy="-8.6" r="3"/></g>`);
-    const ships = onFace(ICOADS, (x, y) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="vac-ship"/>`);
+    const ships = onFace(ICOADS, (x, y) => `<g transform="translate(${x.toFixed(1)} ${(y + 1).toFixed(1)}) scale(0.75)">${BUOY}</g>`);
 
     // ── orbits: back half before the globe, front half after it ──
     const orbitPaths = (pts) => {
@@ -647,7 +651,7 @@
     // every satellite's name tag sits outside the globe, centred on the ray from the globe's centre
     // through the satellite, with a leader line when the satellite is over the globe's face;
     // runOrbits places them (the polar orbiters' tags move with their satellites)
-    const tags = [...SATS.map((s0) => [s0.id, s0.name]), ...GEOS.map((g, i) => [`geo${i}`, g.name])].map(([id, name]) =>
+    const tags = SATS.map((s0) => [s0.id, s0.name]).map(([id, name]) =>
       `<line id="vac-lead-${id}" class="vac-leader" opacity="0"/>
        <text id="vac-tag-${id}" class="vac-tag" text-anchor="middle" dominant-baseline="central" opacity="0"${id.startsWith("geo") ? ' data-z="obs"' : ""}>${name}</text>`).join("");
 
@@ -675,7 +679,7 @@
       const [x0, y0] = memberAt(i), [x2, y2] = m[0];
       const t0 = depart + 0.03 * i, t1 = run.arrive[i];
       const tOut = t0 + travel([x0, y0], laneIn(i), laneOut(i)), [xo] = laneOut(i);
-      return `<circle r="3.6" opacity="0" ${hollow ? 'fill="var(--bg-soft)" stroke="#1f77b4" stroke-width="2"' : 'fill="#1f77b4" stroke="var(--bg-soft)" stroke-width="1"'}>
+      return `<circle r="3.6" opacity="0" ${hollow ? 'fill="var(--bg-soft)" stroke="#31659C" stroke-width="2"' : 'fill="#31659C" stroke="var(--bg-soft)" stroke-width="1"'}>
         ${tl("cx", [[0, x0], [t0, x0], [tOut, xo], [t1, x2.toFixed(1)]])}
         ${tl("cy", [[0, y0], [t0, y0], [tOut, y0], [t1, y2.toFixed(1)]])}
         ${tl("opacity", [[0, 0], [t0 - 0.01, 0], [t0, 1], [t1 - 0.03, 1], [t1, 0]])}</circle>`;
@@ -683,7 +687,7 @@
     const toProc = procWave(R1, B.toProc, false) + procWave(R2, B.reProc, true);
 
     // the processor: one tall box with a lane per analysis; at rest every lane shows one dropout mask (one
-    // or two units dropped, red), and while an analysis crosses its lane the units flicker through fresh
+    // or two units dropped, orange), and while an analysis crosses its lane the units flicker through fresh
     // random masks (one for each of the 7 passes) before settling back
     const PB = { y: memberAt(0)[1] - 26, h: memberAt(6)[1] - memberAt(0)[1] + 52 + 44 };   // + label strip
     const UNITS = 4, U = 7, FLICK = 0.11;   // seconds per mask
@@ -709,7 +713,7 @@
         });
         const x = proc.x + 26 + k * ((proc.w - 52) / (UNITS - 1)) - U / 2;
         return `<rect x="${x.toFixed(1)}" y="${y - U / 2}" width="${U}" height="${U}" rx="1.5" class="vac-unit"/>
-          <rect x="${x.toFixed(1)}" y="${y - U / 2}" width="${U}" height="${U}" rx="1.5" fill="#d62728" opacity="0">
+          <rect x="${x.toFixed(1)}" y="${y - U / 2}" width="${U}" height="${U}" rx="1.5" fill="#D9640E" opacity="0">
             ${tl("opacity", pts)}</rect>`;
       }).join("");
       return `<line x1="${proc.x}" x2="${proc.x + proc.w}" y1="${y}" y2="${y}" class="vac-lane"/>${units}`;
@@ -734,9 +738,9 @@
           <path d="M ${LA.r} 0 A ${LA.r} ${LA.r} 0 1 1 ${arrowAt(LA.r, -0.75).end}" fill="none"/>
           <path d="${arrowAt(LA.r, -0.75).head}" class="vac-loop-head"/></g></g>`;
     const procBox = `
-      <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="15" class="vac-box" stroke="#d62728" data-z="proc"/>
+      <rect x="${proc.x}" y="${PB.y}" width="${proc.w}" height="${PB.h}" rx="15" class="vac-box" stroke="#D9640E" data-z="proc"/>
       ${lanes}
-      <text x="${proc.x + proc.w / 2}" y="${PB.y + PB.h - 31}" text-anchor="middle" class="vac-box-title" fill="#d62728">${h("box-processor")}</text>
+      <text x="${proc.x + proc.w / 2}" y="${PB.y + PB.h - 31}" text-anchor="middle" class="vac-box-title" fill="#D9640E">${h("box-processor")}</text>
       <text x="${proc.x + proc.w / 2 - 9}" y="${PB.y + PB.h - 12}" text-anchor="middle" class="vac-box-sub">${h("box-processor-sub")}</text>
       ${loopArrow}`;
 
@@ -768,29 +772,27 @@
     const LY = G.cy + G.r + 47;   // legend rows under the globe (below the satellite tags): every stream by name
     // the stream legend: four rows, each centred on the globe by runOrbits once the text is measured;
     // an item is an icon at x = 0 and its label from x = 9, on the row's baseline
-    const item = (icon, text, extra = "") => `<g class="vac-litem">${icon}<text x="9" y="0">${text}</text>${extra}</g>`;
+    const item = (icon, text, extra = "") => `<g class="vac-litem">${icon}<text x="9" y="0">${muteParens(text)}</text>${extra}</g>`;
     const row = (k, items) => `<g class="vac-lrow" transform="translate(${G.cx} ${LY + 21 * k})">${items.join("")}</g>`;
     const satRow = (s0) => {
       const icon = `<line x1="-5" x2="5" y1="-5" y2="-5" stroke="${s0.color}" stroke-width="2"/>`;
-      if (s0.id !== "metop") return item(icon, `<tspan font-weight="700">${s0.name}:</tspan> ${s0.inst.join(" · ")}`);
-      // MetOp carries IASI: highlight, strike-through and grey-out when it is withheld (placed by runOrbits)
-      const hl = `<rect id="vac-iasi-hl" class="vac-iasi-hl" rx="4" opacity="0">
-          ${tl("opacity", [[B.deny - 0.3, 0], [B.deny, 1], [B.deny + 0.3, 0.35], [B.deny + 0.55, 1],
-                           [B.denyFull + 0.4, 0.55], [B.reset, 0.55], [B.end, 0]])}</rect>`;
-      const strike = `<line id="vac-iasi-strike" class="vac-strike" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0">
+      if (s0.id !== "metop") return item(icon, h(`legend-${s0.id}`));   // plain name, no instrument list
+      // MetOp (which carries IASI) is struck through and greyed out while IASI is withheld; the strike
+      // is drawn left to right and placed on the measured text by placeText
+      const strike = `<line id="vac-metop-strike" class="vac-strike" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0">
           ${tl("opacity", [[B.deny, 0], [B.deny + 0.05, 1], [B.reset, 1], [B.end, 0]])}
           ${tl("stroke-dashoffset", [[B.deny, 1], [B.denyFull, 0], [B.end - 0.01, 0], [B.end, 1]])}</line>`;
-      const text = `<tspan font-weight="700">${s0.name}:</tspan> <tspan id="vac-inst-metop"><tspan class="vac-iasi-word">${s0.inst[0]}${tl("fill-opacity",
-          [[B.denyFull, 1], [B.denyFull + 0.4, 0.4], [B.reset, 0.4], [B.end, 1]])}</tspan> · ${s0.inst.slice(1).join(" · ")}</tspan>`;
-      return `<g class="vac-litem">${hl}${icon}<text x="9" y="0">${text}</text>${strike}</g>`;
+      const text = `<tspan id="vac-metop-word">${h("legend-metop")}${tl("fill-opacity",
+          [[B.denyFull, 1], [B.denyFull + 0.4, 0.45], [B.reset, 0.45], [B.end, 1]])}</tspan>`;
+      return `<g class="vac-litem">${icon}<text x="9" y="0">${text}</text>${strike}</g>`;
     };
     const legend = `
       <g class="vac-legend" id="vac-legend" data-z="obs">
         ${row(0, [item('<circle cy="-5" r="3.5" class="vac-st"/>', h("legend-hadisd")),
                   item('<g transform="translate(0 1)" class="vac-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>', h("legend-igra"))])}
-        ${row(1, [item('<path transform="translate(0 -5)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="vac-ship"/>', h("legend-icoads")),
+        ${row(1, [item(`<g transform="translate(0 -2.5) scale(1.15)">${BUOY}</g>`, h("legend-icoads")),
                   item('<line x1="-5" x2="5" y1="-5" y2="-5" class="vac-geo"/>', h("legend-gridsat"))])}
-        ${SATS.map((s0, i) => row(2 + i, [satRow(s0)])).join("")}
+        ${row(2, SATS.map(satRow))}
       </g>`;
 
     return `
@@ -810,7 +812,10 @@
     </g>
   </defs>
 
-  ${label(G.cx, "stage-streams", "", 0)}
+  <g opacity="1">${stageAnim(0)}
+    <text x="${G.cx}" y="34" text-anchor="middle" class="vac-stage">${tl("opacity", [[B.deny - 0.2, 1], [B.deny, 0], [B.reset, 0], [B.end, 1]])}${h("stage-streams")}</text></g>
+  <!-- not dimmed with the other stages: it labels the whole second run -->
+  <text x="${G.cx}" y="34" text-anchor="middle" class="vac-stage vac-stage-withheld" opacity="0">${tl("opacity", [[B.deny - 0.2, 0], [B.deny, 1], [B.reset, 1], [B.end, 0]])}${h("stage-withheld")}</text>
   ${label(enc.x + enc.w / 2 + 52, "stage-analysis", "enc", 1)}
   ${label((proc.x + fanX[1]) / 2, "stage-rollouts", "drop", 2)}
   ${label(bar.x + 76, "stage-spread", "", 3)}
@@ -835,19 +840,19 @@
   <!-- beats: observations into the encoder, analyses to the processor, ensemble to the bar -->
   ${obsFlow}
   ${noiseInjector}
-  ${box(enc, "#1f77b4", h("box-encoder"), h("box-encoder-sub"), "enc")}
-  ${pulse(enc, "#1f77b4", [B.enc + 0.1, B.reEnc + 0.1])}
+  ${box(enc, "#31659C", h("box-encoder"), h("box-encoder-sub"), "enc")}
+  ${pulse(enc, "#31659C", [B.enc + 0.1, B.reEnc + 0.1])}
   ${tileStack}
   ${procBox}
-  ${pulse(proc, "#d62728", [R1, R2].map((r) => r.pass.reduce((a, b) => a + b, 0) / r.pass.length), PB.y, PB.h)}
+  ${pulse(proc, "#D9640E", [R1, R2].map((r) => r.pass.reduce((a, b) => a + b, 0) / r.pass.length), PB.y, PB.h)}
   ${toProc}
   <g data-z="fan">${fanSvg}</g>
   ${toBar}
 
-  <!-- spread by source, vertical: observations (encoder, blue) at the bottom, model (dropout, red) above -->
+  <!-- spread by source, vertical: observations (encoder, blue) at the bottom, model (dropout, orange) above -->
   <g opacity="0" data-z="bar">${tl("opacity", [[B.bar, 0], [B.bar + 0.3, 1], [B.reset, 1], [B.end, 0]])}
-    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="8" fill="#d62728"/>
-    <rect x="${bar.x}" width="${bar.w}" rx="8" fill="#1f77b4" y="${encY(e0)}" height="${encH(e0)}">
+    <rect x="${bar.x}" y="${bar.y}" width="${bar.w}" height="${bar.h}" rx="8" fill="#D9640E"/>
+    <rect x="${bar.x}" width="${bar.w}" rx="8" fill="#31659C" y="${encY(e0)}" height="${encH(e0)}">
       ${[["y", encY], ["height", encH]].map(([a, f]) => tl(a, [[B.denyHit, f(e0)], [B.denyHit + 0.5, f(LD[1].e1)],
           [B.d5, f(LD[1].e1)], [B.d5 + 0.6, f(LD[5].e1)], [B.d10, f(LD[5].e1)], [B.d10 + 0.6, f(LD[10].e1)],
           [B.reset, f(LD[10].e1)], [B.end, f(e0)]])).join("")}</rect>
@@ -856,9 +861,9 @@
       ${["y1", "y2"].map((a) => tl(a, [[0, encY(e0)], [B.d5, encY(e0)], [B.d5 + 0.6, encY(LD[5].e0)], [B.d10, encY(LD[5].e0)],
           [B.d10 + 0.6, encY(LD[10].e0)], [B.end, encY(LD[10].e0)]])).join("")}
       ${tl("opacity", [[0, 0], [B.denyHit + 0.4, 0], [B.denyHit + 0.7, 1], [B.reset, 1], [B.end, 0]])}</line>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + 18}" class="vac-lab" fill="#d62728">${h("bar-dropout")}</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + 18}" class="vac-lab" fill="#D9640E">${h("bar-dropout")}</text>
     <text x="${bar.x + bar.w + 12}" y="${bar.y + 37}" class="vac-small">${h("bar-dropout-sub")}</text>
-    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 21}" class="vac-lab" fill="#1f77b4">${h("bar-encoder")}</text>
+    <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 21}" class="vac-lab" fill="#31659C">${h("bar-encoder")}</text>
     <text x="${bar.x + bar.w + 12}" y="${bar.y + bar.h - 2}" class="vac-small">${h("bar-encoder-sub")}</text>
     ${DAYS.map((d, k) => {
       // each day's label and IASI change shows from its step until the next one
@@ -886,8 +891,8 @@
    *  the drawn elements tagged with its key (data-z), since the legend's layout depends on the font.
    *  The wording lives in index.html (<dl class="va-zone-text">: a <dt data-zone> title and a <dd> text per
    *  zone); <span data-val="name"> in a text is filled from VALS, computed here from the figure data. */
-  const ZONE_COLORS = { obs: "#e0a93b", enc: "#1f77b4", tiles: "#1f77b4", proc: "#d62728", fan: "#d62728",
-                        bar: "#1f77b4" };
+  const ZONE_COLORS = { obs: "#e0a93b", enc: "#31659C", tiles: "#31659C", proc: "#D9640E", fan: "#D9640E",
+                        bar: "#31659C" };
   function hoverZones({ LD }) {
     const pc = (v) => `${Math.round(100 * v)}\u00a0%`;
     const L1 = LD[1], L5 = LD[5], L10 = LD[10];
@@ -961,8 +966,8 @@
       }
       return { ...s0, uf, el: svgEl.querySelector(`#vac-sat-${s0.id}`), tag: tagOf(s0.id) };
     });
-    const geos = GEOS.map((g, i) => ({ q: project(G, unit(0, g.lon), GEO_K_DRAWN), tag: tagOf(`geo${i}`) }));
-    // centre the stream legend's rows under the globe and strike through "IASI": both depend on the text
+    const geos = [];   // the geostationary satellites carry no name tag (the GridSat legend entry covers them)
+    // centre the stream legend's rows under the globe: that depends on the text
     // widths, so place them now and again once the vendored font has loaded
     function placeText() {
       sats.forEach((s0) => measure(s0.tag));
@@ -982,17 +987,12 @@
         const y = r.transform.baseVal.consolidate()?.matrix.f ?? 0;
         r.setAttribute("transform", `translate(${(G.cx - x / 2).toFixed(1)} ${y.toFixed(1)})`);
       });
-      const tsp = svgEl.querySelector("#vac-inst-metop"), strike = svgEl.querySelector("#vac-iasi-strike");
-      if (tsp && strike) {
-        // the strike and the highlight live in the MetOp item, so the character positions apply as they are
-        const x0 = tsp.getStartPositionOfChar(0), n = "IASI".length, x1 = tsp.getEndPositionOfChar(n - 1);
-        strike.setAttribute("x1", x0.x - 1); strike.setAttribute("x2", x1.x + 1);
-        strike.setAttribute("y1", x0.y - 4.5); strike.setAttribute("y2", x0.y - 4.5);
-        const hl = svgEl.querySelector("#vac-iasi-hl");
-        if (hl) {
-          hl.setAttribute("x", x0.x - 4); hl.setAttribute("y", x0.y - 14);
-          hl.setAttribute("width", x1.x - x0.x + 8); hl.setAttribute("height", 18);
-        }
+      // the MetOp strike lives in the same item as its text, so the text's box applies as it is
+      const word = svgEl.querySelector("#vac-metop-word"), strike = svgEl.querySelector("#vac-metop-strike");
+      if (word && strike) {
+        const bb = word.parentNode.getBBox(), yMid = bb.y + bb.height * 0.5;
+        strike.setAttribute("x1", bb.x - 1); strike.setAttribute("x2", bb.x + bb.width + 1);
+        strike.setAttribute("y1", yMid); strike.setAttribute("y2", yMid);
       }
     }
     placeText();

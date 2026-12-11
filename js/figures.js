@@ -309,8 +309,8 @@
               (k) => { tail = k; draw(); }, "above", "events");
     const noteC = panelNote(pc);
     const g3 = group(panelCtrl(pd), h("group-show"));
-    segmented(g3, [{ key: "mean", label: h("show-mean") }, { key: "vars", label: h("show-vars") },
-                   { key: "branches", label: h("show-branches") }], (k) => { ssrMode = k; draw(); }, "mean", "show");
+    segmented(g3, [{ key: "mean", label: h("show-mean") }, { key: "vars", label: h("show-vars") }],
+              (k) => { ssrMode = k; draw(); }, "mean", "show");
 
     const meanOf = (getter, sel) => {
       const arrs = [...sel].map(getter);
@@ -394,24 +394,19 @@
                   marker: { symbol: "diamond", size: 6, color: T.ref }, hovertemplate: p("hover-ifs") });
         tr.push({ x: L, y: ifsA, name: p("ifs-analysis"), mode: "lines",
                   line: { color: T.ref, dash: "dashdot", width: 1.6 }, hovertemplate: p("hover-ifs-analysis") });
-      } else if (ssrMode === "vars") {
+      } else {
         sel.forEach((v) => tr.push(sigLine(L, S.ssr.per_var[v].spread, null, varColor(v), varSymbol(v), disp(v),
                                            { hovertemplate: p("hover-value", { var: disp(v) }) })));
-      } else {
-        const pick = (k) => (sel.length === V.length ? S.ssr.mean[k] : meanOf((v) => S.ssr.per_var[v][k], sel));
-        tr.push(sigLine(L, pick("spread"), null, C.tot, "circle", p("total")));
-        tr.push(sigLine(L, pick("dropout_spread"), null, C.drop, "triangle-up", p("dropout-branch")));
-        tr.push(sigLine(L, pick("encoder_spread"), null, C.enc, "square", p("encoder-branch")));
       }
       react(pd, tr, baseLayout({ title: title(p("title-d"), "d"),
         // narrow plots: the note goes on a second line, or the rotated title runs past the plot height
         yaxis: { ...baseLayout().yaxis,
                  title: { text: `${p("y-d")}${pd.clientWidth < 480 ? "<br>" : " "}${p("y-d-note")}`, standoff: 4 },
-                 range: ssrMode === "branches" ? [0, 1.6] : [0.4, 1.7] },
+                 range: [0.4, 1.7] },
         ...(pd.clientWidth < 480 ? { margin: { ...baseLayout().margin, l: 66 } } : {}),
         showlegend: ssrMode !== "vars",
-        // free corner: below the calibrated line on the right for the curves, above it for the branches
-        legend: LEGEND_IN(ssrMode === "branches" ? "tr" : "br"),
+        // free corner: below the calibrated line on the right
+        legend: LEGEND_IN("br"),
         shapes: [refLine(1)] }));
     }
     draw();
@@ -677,7 +672,9 @@
 
   function pipelinePanel(host) {
     const [h, , t] = UIText.scope("method");
-    const C = { enc: "#1f77b4", drop: "#d62728", det: "#6b7680", train: "#c41e3a", ink: "#2b3138" };
+    const C = { enc: "#31659C", drop: "#D9640E", det: "#7A7A7A", train: "#c41e3a", ink: "#2b3138" };
+    // box tints of the published Fig. 1 (fig_methodology_slim_standalone_v2.tex: aleaFill, episFill, detFill)
+    const TINT = { [C.enc]: "#E4ECF5", [C.drop]: "#FCEADA", [C.det]: "#F1F1F1" };
     const wrap = el("div", { class: "method-a" });
     host.appendChild(wrap);
     const ctrl = el("div", { class: "controls" });
@@ -700,12 +697,13 @@
 
     function box(key, x, w, color, fillId, title, kind, math) {
       const g = svg("g", { class: "node", "data-key": key, tabindex: 0 }, s);
-      svg("rect", { x, y: TOP, width: w, height: H, rx: 14, fill: color, stroke: color,
-                    "stroke-width": 1.6, class: "node-box" }, g);
-      svgText(g, x + w / 2, TOP + 26, title, { "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: "#fff" });
+      // light tint, coloured outline and dark text, as in the published figure
+      svg("rect", { x, y: TOP, width: w, height: H, rx: 14, fill: TINT[color], stroke: color,
+                    "stroke-width": 2, class: "node-box tint" }, g);
+      svgText(g, x + w / 2, TOP + 26, title, { "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: C.ink });
       svg("text", { x: x + w / 2, y: TOP + 44, "text-anchor": "middle", "font-size": 10, "font-weight": 700,
-                    fill: "#fff", "letter-spacing": ".08em", opacity: 0.85 }, g, kind.toUpperCase());
-      svgText(g, x + w / 2, TOP + 72, math, { "text-anchor": "middle", "font-size": 15, fill: "#fff" });
+                    fill: color, "letter-spacing": ".08em" }, g, kind.toUpperCase());
+      svgText(g, x + w / 2, TOP + 72, math, { "text-anchor": "middle", "font-size": 15, fill: C.ink });
       const tag = svg("g", { class: "train-tag", opacity: 0 }, g);
       svg("rect", { x: x + w - 62, y: TOP - 11, width: 58, height: 20, rx: 10, fill: C.train, stroke: "#fff", "stroke-width": 2 }, tag);
       svg("text", { x: x + w - 33, y: TOP + 3, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#fff" }, tag, t("trained-tag"));
@@ -714,7 +712,7 @@
     function source(key, cx, label, color, fillId) {
       const g = svg("g", { class: "node", "data-key": key, tabindex: 0 }, s);
       svg("rect", { x: cx - 62, y: BOT + 42, width: 124, height: 34, rx: 17, fill: "#fff", stroke: color,
-                    "stroke-width": 1.8, class: "node-box" }, g);
+                    "stroke-width": 1.8, "stroke-dasharray": "6 4", class: "node-box" }, g);   // dashed, as published
       svgText(g, cx, BOT + 64, label, { "text-anchor": "middle", "font-size": 15, fill: color });
       nodes[key] = { g, x: cx - 62, w: 124 };
       line([[cx, BOT + 42], [cx, BOT + 3]], "flow", color, color === C.enc ? "arr-enc" : "arr-drop");
@@ -816,7 +814,7 @@
 
   function nestedPanel(host) {
     const [h, , t] = UIText.scope("method"), tx = t;   // drawLead's `t` is the lead time
-    const C = { enc: "#1f77b4", drop: "#d62728", tot: "#2ca02c" };
+    const C = { enc: "#31659C", drop: "#D9640E", tot: "#59A14F" };
     const wrap = el("div", { class: "method-b" });
     host.appendChild(wrap);
     const ctrl = el("div", { class: "controls one-line" });
@@ -981,19 +979,32 @@
     document.querySelectorAll(".finding [data-spark]").forEach((host) => {
       const d = sparkSeries(host.dataset.spark);
       if (!d) return;
-      const W = Math.max(120, Math.round(host.clientWidth || 200)), H = 38, P = 4;
-      const ys = d.y.filter((v) => v != null).concat([d.ref]);
-      const lo = Math.min(...ys), hi = Math.max(...ys);
-      const sx = (x) => P + (x - d.x[0]) / (d.x[d.x.length - 1] - d.x[0]) * (W - 2 * P);
-      const sy = (y) => H - P - (y - lo) / (hi - lo || 1) * (H - 2 * P);
-      const sv = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "spark", "aria-hidden": "true" });
-      svg("line", { x1: P, x2: W - P, y1: sy(d.ref), y2: sy(d.ref), class: "spark-ref" }, sv);
-      const pts = d.x.map((x, i) => [sx(x), sy(d.y[i])]).filter((_, i) => d.y[i] != null);
-      svg("path", { d: "M " + pts.map((q) => q.join(" ")).join(" L "), class: "spark-line" }, sv);
-      const [ex, ey] = pts[pts.length - 1];
-      svg("circle", { cx: ex, cy: ey, r: 2.6, class: "spark-dot" }, sv);
-      host.appendChild(sv);
-      host.insertAdjacentHTML("beforeend", `<span class="spark-axis">${hPage("spark-day", { n: d.x[0] })}<span>${hPage("spark-day", { n: d.x[d.x.length - 1] })}</span></span>`);
+      // The viewBox is sized to the card's pixel width (so the end dot stays round), hence the
+      // sparkline must be redrawn whenever the card changes width (resize, zoom, late font load);
+      // drawn once, it would shrink and centre inside a wider card.
+      const draw = () => {
+        host.querySelectorAll(".spark, .spark-axis").forEach((e) => e.remove());
+        const W = Math.max(120, Math.round(host.clientWidth || 200)), H = 38, P = 4;
+        const ys = d.y.filter((v) => v != null).concat([d.ref]);
+        const lo = Math.min(...ys), hi = Math.max(...ys);
+        const sx = (x) => P + (x - d.x[0]) / (d.x[d.x.length - 1] - d.x[0]) * (W - 2 * P);
+        const sy = (y) => H - P - (y - lo) / (hi - lo || 1) * (H - 2 * P);
+        const sv = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "spark", "aria-hidden": "true" });
+        svg("line", { x1: P, x2: W - P, y1: sy(d.ref), y2: sy(d.ref), class: "spark-ref" }, sv);
+        const pts = d.x.map((x, i) => [sx(x), sy(d.y[i])]).filter((_, i) => d.y[i] != null);
+        svg("path", { d: "M " + pts.map((q) => q.join(" ")).join(" L "), class: "spark-line" }, sv);
+        const [ex, ey] = pts[pts.length - 1];
+        svg("circle", { cx: ex, cy: ey, r: 2.6, class: "spark-dot" }, sv);
+        host.appendChild(sv);
+        host.insertAdjacentHTML("beforeend", `<span class="spark-axis">${hPage("spark-day", { n: d.x[0] })}<span>${hPage("spark-day", { n: d.x[d.x.length - 1] })}</span></span>`);
+        host.dataset.sparkW = W;
+      };
+      draw();
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => {
+          if (Math.round(host.clientWidth) !== +host.dataset.sparkW) draw();
+        }).observe(host);
+      }
     });
   }
 

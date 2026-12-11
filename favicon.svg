@@ -11,10 +11,10 @@
   </g>
   <circle cx="16" cy="32" r="11" fill="none" stroke="#9fcdf2" stroke-opacity=".6" stroke-width="1.2"/>
   <g fill="none" stroke-linecap="round" stroke-width="4">
-    <path d="M28 32 L34 32" stroke="#4c9fe0"/>
-    <path d="M34 32 L55 16" stroke="#f05d5d"/>
-    <path d="M34 32 L55 32" stroke="#f05d5d"/>
-    <path d="M34 32 L55 48" stroke="#f05d5d"/>
+    <path d="M28 32 L34 32" stroke="#6a9fd8"/>
+    <path d="M34 32 L55 16" stroke="#f08a3c"/>
+    <path d="M34 32 L55 32" stroke="#f08a3c"/>
+    <path d="M34 32 L55 48" stroke="#f08a3c"/>
   </g>
-  <circle cx="34" cy="32" r="4.5" fill="#4c9fe0"/>
+  <circle cx="34" cy="32" r="4.5" fill="#6a9fd8"/>
 </svg>

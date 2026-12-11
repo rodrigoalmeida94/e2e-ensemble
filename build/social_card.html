@@ -23,7 +23,7 @@
 <script>
 (function () {
   "use strict";
-  const ENC = "#1f77b4", DROP = "#d62728", RULE = "#cfd4d8", BG = "#fff", INK = "#2b3138";
+  const ENC = "#31659C", DROP = "#D9640E", RULE = "#cfd4d8", BG = "#fff", INK = "#2b3138";
   const Y = 300;                                    // centre line of the flow
   // the globe is far larger than the frame and centred off its left edge: only its eastern limb
   // rises into view, which frees the width for everything else
@@ -111,7 +111,7 @@
     <circle cx="${G.cx}" cy="${G.cy}" r="${G.r + 9}" fill="url(#glow)"/>
     <image href="figures/card-globe.png" x="${G.cx - G.r}" y="${G.cy - G.r}" width="${2 * G.r}" height="${2 * G.r}" clip-path="url(#globe-clip)"/>
     <circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" fill="url(#light)"/>
-    ${onFace(ICOADS, (x, y) => `<path transform="translate(${f(x)} ${f(y)}) scale(2.4)" d="M-4 -1 L4 -1 L2.6 2 L-2.6 2 Z" class="c-ship"/>`)}
+    ${onFace(ICOADS, (x, y) => `<g transform="translate(${f(x)} ${f(y + 2.4)}) scale(1.9)"><path d="M-3.4 0 A3.4 3.4 0 0 0 3.4 0 Z M0 0 V-6.2" class="c-buoy"/><path d="M0 -6.2 L3.4 -5.1 L0 -4 Z" class="c-buoy-flag"/></g>`)}
     ${onFace(HADISD, (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="4.6" class="c-st"/>`)}
     ${onFace(IGRA, (x, y) => `<g transform="translate(${f(x)} ${f(y)}) scale(2.2)" class="c-sonde"><path d="M0 0 V-6"/><circle cy="-8.6" r="3"/></g>`)}
     <path d="${geo.front}" class="c-geo"/>
@@ -282,7 +282,9 @@
     .c-st { fill: #ffd27a; stroke: #6b4f0e; stroke-width: 1.2; }
     .c-sonde path { stroke: #e9ecef; stroke-width: 1.3; fill: none; }
     .c-sonde circle { fill: #fff; stroke: #59636b; stroke-width: 1; }
-    .c-ship { fill: #e9ecef; stroke: #1e2a33; stroke-width: .9; }
+    /* buoys: the same glyph as the page's visual abstract (BUOY in js/abstract.js) */
+    .c-buoy { fill: #f4f6f7; stroke: #1e2a33; stroke-width: .8; stroke-linejoin: round; }
+    .c-buoy-flag { fill: #1e2a33; }
   </style>
   ${arrow(obsX[0], enc.x - 6)}${obs}
   ${arrow(proc.x + proc.w + 2, fanX[0] - 12)}

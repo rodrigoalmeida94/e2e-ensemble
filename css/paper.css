@@ -12,9 +12,10 @@
   --bg-soft: #f4f6f7;
   --link: #025e8d;
   --accent: #c41e3a;
-  --enc: #1f77b4;
-  --drop: #d62728;
-  --tot: #2ca02c;
+  /* the paper's palette (paper_figures.set_paper_style), so page text, schematics and the published figures match */
+  --enc: #31659C;
+  --drop: #D9640E;
+  --tot: #59A14F;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --wide-w: 62rem;   /* header, cards, figures */
   --text-w: none;    /* running text spans the full width, like the figures */
@@ -244,6 +245,12 @@ sup.cite a { color: var(--link); }
 
 /* buttons with icons */
 .btn svg { width: 1rem; height: 1rem; flex: none; }
+.btn .btn-src { font-weight: 500; opacity: .7; margin-left: -.1rem; }
+.btn svg.btn-logo { width: 1.3rem; height: 1.2rem; }
+.btn svg.btn-logo.btn-word { width: auto; margin-left: .15rem; opacity: .85; }
+.btn svg.btn-logo-arxiv { height: 1.1rem; }    /* its X dips below the baseline, so it needs more height */
+.btn svg.btn-logo-zenodo { height: .8rem; transform: translateY(-10%); }   /* the d ascenders fill the top of its box: lift the letters onto the text's centre line */
+.btn svg.btn-ext { width: .8rem; height: .8rem; opacity: .7; margin-left: -.05rem; }
 
 /* Figure 1: interactive schematic */
 .method-a, .method-b { margin-bottom: 1.4rem; }
@@ -296,9 +303,8 @@ article > :where(p, h2, h3, ul, ol, .eq, details, pre, .legend-note) {
 a.finding { display: flex; flex-direction: column; }
 .finding .num { font-size: 2.5rem; color: var(--k, var(--ink)); }
 .finding .num small { color: var(--k, var(--muted)); opacity: .75; }
-.k-rmse { --k: var(--ink); }
-.k-ssr { --k: var(--tot); }
-.k-enc { --k: var(--enc); }
+/* all three cards in ink: the page reserves blue / red / green for the encoder / dropout / total split */
+.k-rmse, .k-ssr, .k-enc { --k: var(--ink); }
 .spark-host { margin-top: auto; padding-top: .8rem; color: var(--k, var(--ink)); }
 .spark { width: 100%; height: 2.4rem; display: block; overflow: visible; }
 .spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round;
@@ -335,7 +341,7 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
   .logos { gap: 1.1rem; }
   .logos img { height: 1.35rem; }
   .actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .actions .btn { justify-content: center; }
+  .actions .btn { justify-content: center; white-space: nowrap; padding: .45rem .5rem; gap: .25rem; font-size: .8rem; }
   .finding .num { font-size: 2.1rem; }
 }
 
@@ -390,14 +396,16 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 .vac-st { fill: #ffd27a; stroke: #6b4f0e; stroke-width: .6; }
 .vac-sonde path { stroke: #e9ecef; stroke-width: .9; fill: none; }
 .vac-sonde circle { fill: #fff; stroke: #59636b; stroke-width: .7; }
-.vac-ship { fill: #e9ecef; stroke: #1e2a33; stroke-width: .6; }
+.vac-buoy { fill: #f4f6f7; stroke: #1e2a33; stroke-width: .8; stroke-linejoin: round; }
+.vac-buoy-flag { fill: #1e2a33; }
 .vac-orbit-name { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
 .vac-inst { font-size: 10px; font-weight: 400; fill: var(--muted); }
 .vac-geo-name { font-size: 10px; fill: var(--muted); }
 .vac-legend text { font-size: 13.5px; fill: var(--ink); }
 .vac-legend .vac-sonde path { stroke: var(--muted); }
 .vac-strike { stroke: #d62728; stroke-width: 2.6; stroke-linecap: round; }
-.vac-iasi-hl { fill: #d62728; fill-opacity: .16; stroke: #d62728; stroke-width: 1.2; }
+.vac-abbr { fill: var(--muted); }
+.vac-stage.vac-stage-withheld { fill: #d62728; }
 
 .vac-satg { transition: opacity .25s; }
 .vac-tag { font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg-soft); stroke-width: 3px; }
@@ -444,8 +452,8 @@ article > .eq, article > .callout { max-width: var(--text-w); margin-left: auto;
 .vac-tag, .vac-leader { transition: opacity .3s; }
 .vac-lane { stroke: var(--rule); stroke-width: 1.2; }
 .vac-axis line { stroke: var(--muted); stroke-width: 1; }
-.vac-loop path { stroke: #d62728; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.vac-loop .vac-loop-head { fill: #d62728; stroke: none; }
+.vac-loop path { stroke: var(--drop); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vac-loop .vac-loop-head { fill: var(--drop); stroke: none; }
 .vac-block { stroke: #d62728; stroke-width: 2; stroke-linecap: round; fill: none; }
 .vac-off { fill: var(--bg-soft); stroke: #d62728; stroke-width: 2; }
 .vac-off-bar { stroke: #d62728; stroke-width: 2; stroke-linecap: round; }
@@ -493,8 +501,13 @@ a.resource:hover { background: var(--hover); text-decoration: none; }
 .res-icon { width: 1.7rem; height: 1.7rem; color: var(--link); margin-bottom: .2rem; }
 .res-title { font-weight: 700; font-size: 1.05rem; }
 .res-desc { font-size: .86rem; line-height: 1.45; color: var(--muted); flex: 1; }
-.res-id { font: 600 .78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--link); margin-top: .35rem;
-          overflow-wrap: anywhere; }
+.res-link { display: flex; align-items: center; gap: .55rem; margin-top: .35rem; min-height: 1.45rem; }
+.res-logo { flex: none; width: auto; color: var(--ink); }   /* wordmark letters follow the text colour */
+.res-logo-arxiv { height: 1.3rem; }
+.res-logo-zenodo { height: .95rem; transform: translateY(-10%); }
+.res-logo-hf { height: 1.45rem; }
+.res-id { font: 600 .78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--link);
+          overflow-wrap: anywhere; min-width: 0; }
 a.resource:hover .res-id::after { content: " →"; }
 
 a.author-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule);
@@ -539,7 +552,7 @@ a.author-link:hover { color: var(--link); text-decoration-color: currentColor; }
   color-scheme: dark;
   --ink: #e3e6e8; --muted: #9aa4ab; --rule: #31373d; --bg-soft: #1f2428;
   --sel: #e3e6e8; --sel-ink: #15181b; --track: #3d454c; --link: #6db3e6; --accent: #ff7088;
-  --enc: #4c9fe0; --drop: #f05d5d; --tot: #4fc04f; --bg: #15181b; --surface: #15181b; --hover: #282e33;
+  --enc: #6a9fd8; --drop: #f08a3c; --tot: #76c06b; --bg: #15181b; --surface: #15181b; --hover: #282e33;
 }
 [data-theme="dark"] .callout { background: #2a2416; border-color: #5b4a1f; }
 [data-theme="dark"] .va-sky0 { stop-color: #0b1624; }
@@ -551,6 +564,7 @@ a.author-link:hover { color: var(--link); text-decoration-color: currentColor; }
 /* Figure 1 SVG: presentation attributes are overridden by these rules */
 [data-theme="dark"] .method-svg rect[fill="#fff"], [data-theme="dark"] .method-svg rect[fill="#f4f6f7"] { fill: var(--bg-soft); }
 [data-theme="dark"] .method-svg [stroke="#fff"] { stroke: var(--bg); }
+[data-theme="dark"] .method-svg .node-box.tint { fill: var(--bg-soft); }
 [data-theme="dark"] .method-svg [fill="#2b3138"], [data-theme="dark"] .method-svg [fill="#333"], [data-theme="dark"] .method-svg [fill="#555"],
 [data-theme="dark"] .method-svg text:not([fill]) { fill: var(--ink); }
 [data-theme="dark"] .method-svg [stroke="#2b3138"], [data-theme="dark"] .method-svg [stroke="#333"] { stroke: var(--ink); }

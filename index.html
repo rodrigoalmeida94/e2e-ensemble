@@ -16,11 +16,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Uncertainty-Aware End-to-End AI Weather Forecasting: Disentangling Observation and Model Contributions">
 <meta property="og:description" content="A probabilistic Aardvark Weather: better mean forecasts, a near-calibrated ensemble, and uncertainty split into observation and model contributions.">
-<meta property="og:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=2">
+<meta property="og:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=2">
+<meta name="twitter:image" content="https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3">
 <meta property="og:image:alt" content="Illustration of the method: observations from satellites, stations, ships and radiosondes feed a stochastic encoder whose seven analyses a processor rolls out under Monte Carlo dropout, and the ensemble spread splits into an observation share and a larger model share">
 <meta property="og:site_name" content="Uncertainty-Aware End-to-End AI Weather Forecasting">
 <meta property="og:locale" content="en_GB">
@@ -54,7 +54,7 @@
   "description": "A probabilistic Aardvark Weather: better mean forecast, a near-calibrated ensemble, and uncertainty split into observation and model contributions.",
   "datePublished": "2026-08-31",
   "dateModified": "2026-12-01",
-  "image": "https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=2",
+  "image": "https://rodrigoalmeida94.github.io/e2e-ensemble/figures/social-card.png?v=3",
   "author": [
     {"@type": "Person", "name": "Rodrigo Almeida", "url": "https://rodrigoalmeida.pt", "sameAs": "https://orcid.org/0009-0002-6218-8785"},
     {"@type": "Person", "name": "Noelia Otero", "sameAs": "https://orcid.org/0000-0003-3217-3945"},
@@ -67,13 +67,13 @@
   "isBasedOn": ["https://doi.org/10.5281/zenodo.24534696", "https://doi.org/10.57967/hf/11853"]
 }
 </script>
-<link rel="stylesheet" href="css/paper.css?v=20261209p">
+<link rel="stylesheet" href="css/paper.css?v=20261211a">
 <script src="js/theme.js?v=20261209b"></script>
 <script defer src="vendor/plotly-custom-2.35.2.min.js"></script>
 <script defer src="data/figdata.js?v=20261207c"></script>
 <script defer src="js/text.js?v=20261209b"></script>
-<script defer src="js/figures.js?v=20261209p"></script>
-<script defer src="js/abstract.js?v=20261210c"></script>
+<script defer src="js/figures.js?v=20261211a"></script>
+<script defer src="js/abstract.js?v=20261211a"></script>
 </head>
 <body>
 <svg id="icon-sprite" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
@@ -85,6 +85,14 @@
   <symbol id="i-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></g></symbol>
   <symbol id="i-data" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g></symbol>
   <symbol id="i-cite" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></g></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></g></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></g></symbol>
+  <!-- arXiv and Zenodo wordmarks (arxiv.org primary logo, about.zenodo.org zenodo-black.svg); the grey/black
+       letters use currentColor so they follow the button text in both themes, arXiv's red X stays red -->
+  <symbol id="i-arxiv" viewBox="0 0 246.978 111.119"><path d="M427.571,255.154c1.859,0,3.1,1.24,3.985,3.453,1.062-2.213,2.568-3.453,4.694-3.453h14.878a4.062,4.062,0,0,1,4.074,4.074v7.828c0,2.656-1.327,4.074-4.074,4.074-2.656,0-4.074-1.418-4.074-4.074V263.3H436.515a2.411,2.411,0,0,0-2.656,2.745v27.188h10.007c2.658,0,4.074,1.329,4.074,4.074s-1.416,4.074-4.074,4.074h-26.39c-2.659,0-3.986-1.328-3.986-4.074s1.327-4.074,3.986-4.074h8.236V263.3h-7.263c-2.656,0-3.985-1.329-3.985-4.074,0-2.658,1.329-4.074,3.985-4.074Z" transform="translate(-358.165 -222.27)" fill="currentColor"/><path d="M539.233,255.154c2.656,0,4.074,1.416,4.074,4.074v34.007h10.1c2.746,0,4.074,1.329,4.074,4.074s-1.328,4.074-4.074,4.074H524.8c-2.656,0-4.074-1.328-4.074-4.074s1.418-4.074,4.074-4.074h10.362V263.3h-8.533c-2.744,0-4.073-1.329-4.073-4.074,0-2.658,1.329-4.074,4.073-4.074Zm4.22-17.615a5.859,5.859,0,1,1-5.819-5.819A5.9,5.9,0,0,1,543.453,237.539Z" transform="translate(-358.165 -222.27)" fill="currentColor"/><path d="M605.143,259.228a4.589,4.589,0,0,1-.267,1.594L590,298.9a3.722,3.722,0,0,1-3.721,2.48h-5.933a3.689,3.689,0,0,1-3.808-2.48l-15.055-38.081a3.23,3.23,0,0,1-.355-1.594,4.084,4.084,0,0,1,4.164-4.074,3.8,3.8,0,0,1,3.718,2.656l14.348,36.134,13.9-36.134a3.8,3.8,0,0,1,3.72-2.656A4.084,4.084,0,0,1,605.143,259.228Z" transform="translate(-358.165 -222.27)" fill="currentColor"/><path d="M486.149,277.877l-32.741,38.852c-1.286,1.372-2.084,3.777-1.365,5.5a4.705,4.705,0,0,0,4.4,2.914,4.191,4.191,0,0,0,3.16-1.563l40.191-42.714a4.417,4.417,0,0,0,.042-6.042Z" transform="translate(-358.165 -222.27)" fill="#aa142d"/><path d="M486.149,277.877l31.187-38.268c1.492-1.989,2.2-3.03,1.492-4.723a5.142,5.142,0,0,0-4.481-3.161h0a4.024,4.024,0,0,0-3.008,1.108L472.711,274.6a4.769,4.769,0,0,0,.015,6.53L520.512,332.2a3.913,3.913,0,0,0,3.137,1.192,4.394,4.394,0,0,0,4.027-2.818c.719-1.727-.076-3.438-1.4-5.23l-40.124-47.464" transform="translate(-358.165 -222.27)" fill="currentColor"/><path d="M499.833,274.828,453.169,224.4s-1.713-2.08-3.524-2.124a4.607,4.607,0,0,0-4.338,2.788c-.705,1.692-.2,2.88,1.349,5.1l40.093,48.422" transform="translate(-358.165 -222.27)" fill="#aa142d"/><path d="M390.61,255.154c5.018,0,8.206,3.312,8.206,8.4v37.831H363.308a4.813,4.813,0,0,1-5.143-4.929V283.427a8.256,8.256,0,0,1,7-8.148l25.507-3.572v-8.4H362.306a4.014,4.014,0,0,1-4.141-4.074c0-2.87,2.143-4.074,4.355-4.074Zm.059,38.081V279.942l-24.354,3.4v9.9Z" transform="translate(-358.165 -222.27)" fill="currentColor"/></symbol>
+  <symbol id="i-zenodo" viewBox="0 0 146.355 47.955"><g><path fill="currentColor" d="M145.301,18.875c-0.705-1.602-1.656-2.997-2.846-4.19c-1.189-1.187-2.584-2.125-4.188-2.805 c-1.604-0.678-3.307-1.02-5.102-1.02c-1.848,0-3.564,0.342-5.139,1.02c-0.787,0.339-1.529,0.74-2.225,1.205 c-0.701,0.469-1.357,1.003-1.967,1.6c-0.377,0.37-0.727,0.761-1.051,1.17c-0.363,0.457-0.764,1.068-0.992,1.439 c-0.281,0.456-0.957,1.861-1.254,2.828c0.041-1.644,0.281-4.096,1.254-5.472V2.768c0-0.776-0.279-1.431-0.84-1.965 C120.396,0.268,119.75,0,119.021,0c-0.777,0-1.43,0.268-1.969,0.803c-0.531,0.534-0.801,1.189-0.801,1.965v10.569 c-1.117-0.778-2.322-1.386-3.605-1.824c-1.285-0.436-2.637-0.654-4.045-0.654c-1.799,0-3.496,0.342-5.1,1.02 c-1.605,0.679-3,1.618-4.195,2.805c-1.186,1.194-2.139,2.588-2.836,4.19c-0.053,0.12-0.1,0.242-0.15,0.364 c-0.047-0.122-0.094-0.244-0.146-0.364c-0.705-1.602-1.656-2.997-2.846-4.19c-1.189-1.187-2.586-2.125-4.188-2.805 c-1.604-0.678-3.307-1.02-5.102-1.02c-1.848,0-3.564,0.342-5.139,1.02c-1.584,0.679-2.979,1.618-4.191,2.805 c-1.213,1.194-2.164,2.588-2.842,4.19c-0.049,0.115-0.092,0.23-0.137,0.344c-0.047-0.114-0.092-0.229-0.141-0.344 c-0.701-1.602-1.65-2.997-2.84-4.19c-1.191-1.187-2.588-2.125-4.193-2.805c-1.604-0.678-3.301-1.02-5.104-1.02 c-1.842,0-3.557,0.342-5.137,1.02c-1.578,0.679-2.977,1.618-4.186,2.805c-1.221,1.194-2.166,2.588-2.848,4.19 c-0.043,0.106-0.082,0.214-0.125,0.32c-0.043-0.106-0.084-0.214-0.131-0.32c-0.707-1.602-1.656-2.997-2.848-4.19 c-1.188-1.187-2.582-2.125-4.184-2.805c-1.605-0.678-3.309-1.02-5.104-1.02c-1.85,0-3.564,0.342-5.137,1.02 c-1.467,0.628-2.764,1.488-3.91,2.552V13.99c0-1.557-1.262-2.822-2.82-2.822H3.246c-1.557,0-2.82,1.265-2.82,2.822 c0,1.559,1.264,2.82,2.82,2.82h15.541L0.557,41.356C0.195,41.843,0,42.433,0,43.038v1.841c0,1.558,1.264,2.822,2.822,2.822 h21.047c1.488,0,2.705-1.153,2.812-2.614c0.932,0.743,1.967,1.364,3.109,1.848c1.605,0.684,3.299,1.021,5.102,1.021 c2.723,0,5.15-0.726,7.287-2.187c1.727-1.176,3.092-2.639,4.084-4.389v3.805c0,0.778,0.264,1.436,0.805,1.968 c0.531,0.537,1.189,0.803,1.967,0.803c0.73,0,1.369-0.266,1.93-0.803c0.561-0.532,0.838-1.189,0.838-1.968v-9.879h-0.01 c0-0.002,0.01-0.013,0.01-0.013s-6.137,0-6.912,0c-0.58,0-1.109,0.154-1.566,0.472c-0.463,0.316-0.793,0.744-0.982,1.275 l-0.453,0.93c-0.631,1.365-1.566,2.443-2.809,3.244c-1.238,0.803-2.633,1.201-4.188,1.201c-1.023,0-2.004-0.191-2.955-0.579 c-0.941-0.39-1.758-0.935-2.439-1.64c-0.682-0.703-1.227-1.52-1.641-2.443c-0.41-0.924-0.617-1.893-0.617-2.916v-2.476h17.715 h1.309h5.539v-8.385c0-1.015,0.191-1.99,0.582-2.912c0.389-0.922,0.936-1.74,1.645-2.444c0.699-0.703,1.514-1.249,2.441-1.641 c0.918-0.388,1.92-0.581,2.982-0.581c1.023,0,2.01,0.193,2.955,0.581c0.945,0.393,1.762,0.938,2.439,1.641 c0.682,0.704,1.225,1.521,1.641,2.444c0.412,0.922,0.621,1.896,0.621,2.912v21.208c0,0.778,0.266,1.436,0.799,1.968 c0.535,0.537,1.191,0.803,1.971,0.803c0.729,0,1.371-0.266,1.934-0.803c0.553-0.532,0.834-1.189,0.834-1.968v-3.803 c0.588,1.01,1.283,1.932,2.1,2.749c1.189,1.189,2.586,2.124,4.191,2.804c1.602,0.684,3.303,1.021,5.102,1.021 c1.795,0,3.498-0.337,5.102-1.021c1.602-0.68,3.01-1.614,4.227-2.804c1.211-1.19,2.162-2.589,2.842-4.189 c0.037-0.095,0.074-0.19,0.109-0.286c0.039,0.096,0.074,0.191,0.113,0.286c0.678,1.601,1.625,2.999,2.842,4.189 c1.213,1.189,2.607,2.124,4.189,2.804c1.574,0.684,3.293,1.021,5.139,1.021c1.795,0,3.5-0.337,5.105-1.021 c1.6-0.68,2.994-1.614,4.184-2.804c1.191-1.19,2.141-2.589,2.848-4.189c0.051-0.12,0.098-0.239,0.146-0.36 c0.049,0.121,0.094,0.24,0.146,0.36c0.703,1.601,1.652,2.999,2.842,4.189c1.189,1.189,2.586,2.124,4.191,2.804 c1.604,0.684,3.303,1.021,5.102,1.021c1.795,0,3.498-0.337,5.102-1.021c1.604-0.68,3.01-1.614,4.227-2.804 c1.211-1.19,2.16-2.589,2.842-4.189c0.678-1.606,1.02-3.306,1.02-5.104v-10.86C146.355,22.182,146.002,20.479,145.301,18.875z M7.064,42.06l14.758-19.874c-0.078,0.587-0.121,1.184-0.121,1.791v10.86c0,1.799,0.35,3.498,1.059,5.104 c0.328,0.752,0.719,1.458,1.156,2.119c-0.016,0-0.031-0.001-0.047-0.001H7.064z M42.541,26.817H27.24v-2.841 c0-1.015,0.189-1.99,0.58-2.912c0.391-0.922,0.936-1.74,1.645-2.444c0.697-0.703,1.516-1.249,2.438-1.641 c0.922-0.388,1.92-0.581,2.99-0.581c1.02,0,2.002,0.193,2.949,0.581c0.949,0.393,1.764,0.938,2.441,1.641 c0.682,0.704,1.225,1.521,1.641,2.444c0.414,0.922,0.617,1.896,0.617,2.912V26.817z M91.688,34.837 c0,1.023-0.189,1.992-0.582,2.916c-0.389,0.924-0.936,1.74-1.637,2.443c-0.705,0.705-1.523,1.25-2.445,1.64 c-0.92,0.388-1.92,0.579-2.984,0.579c-1.023,0-2.004-0.191-2.955-0.579c-0.945-0.39-1.758-0.935-2.439-1.64 c-0.682-0.703-1.229-1.52-1.641-2.443s-0.617-1.893-0.617-2.916v-10.86c0-1.015,0.191-1.99,0.582-2.912 c0.387-0.922,0.934-1.74,1.639-2.444c0.701-0.703,1.52-1.249,2.441-1.641c0.922-0.388,1.92-0.581,2.99-0.581 c1.018,0,2.004,0.193,2.947,0.581c0.951,0.393,1.764,0.938,2.443,1.641c0.68,0.704,1.223,1.521,1.641,2.444 c0.412,0.922,0.617,1.896,0.617,2.912V34.837z M116.252,34.837c0,1.023-0.203,1.992-0.617,2.916 c-0.412,0.924-0.961,1.74-1.641,2.443c-0.68,0.705-1.492,1.25-2.443,1.64c-0.943,0.388-1.93,0.579-2.949,0.579 c-1.07,0-2.066-0.191-2.988-0.579c-0.924-0.39-1.74-0.935-2.439-1.64c-0.707-0.703-1.252-1.52-1.643-2.443 s-0.584-1.893-0.584-2.916v-10.86c0-1.015,0.211-1.99,0.619-2.912c0.416-0.922,0.961-1.74,1.641-2.444 c0.682-0.703,1.496-1.249,2.439-1.641c0.951-0.388,1.934-0.581,2.955-0.581c1.068,0,2.062,0.193,2.986,0.581 c0.926,0.393,1.738,0.938,2.443,1.641c0.703,0.704,1.252,1.521,1.641,2.444c0.389,0.922,0.58,1.896,0.58,2.912V34.837z M140.816,34.837c0,1.023-0.193,1.992-0.58,2.916c-0.393,0.924-0.939,1.74-1.641,2.443c-0.705,0.705-1.523,1.25-2.443,1.64 c-0.922,0.388-1.92,0.579-2.986,0.579c-1.021,0-2.004-0.191-2.955-0.579c-0.943-0.39-1.758-0.935-2.438-1.64 c-0.682-0.703-1.23-1.52-1.643-2.443s-0.619-1.893-0.619-2.916v-10.86c0-1.015,0.193-1.99,0.584-2.912 c0.387-0.922,0.934-1.74,1.639-2.444c0.703-0.703,1.518-1.249,2.441-1.641c0.924-0.388,1.92-0.581,2.99-0.581 c1.02,0,2.004,0.193,2.949,0.581c0.949,0.393,1.764,0.938,2.441,1.641c0.682,0.704,1.225,1.521,1.643,2.444 c0.412,0.922,0.617,1.896,0.617,2.912V34.837z"/></g></symbol>
+  <!-- Hugging Face logo (as shipped in gradio/icons/huggingface-logo.svg) -->
+  <symbol id="i-hf" viewBox="0 0 95 88"><path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z" /><path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z" /><path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z" /><path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z" /><path fill="#3A3B45" fill-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z" clip-rule="evenodd" /><path fill="#FF9D0B" d="M70.71 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM24.21 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM17.52 48c-1.62 0-3.06.66-4.07 1.87a5.97 5.97 0 0 0-1.33 3.76 7.1 7.1 0 0 0-1.94-.3c-1.55 0-2.95.59-3.94 1.66a5.8 5.8 0 0 0-.8 7 5.3 5.3 0 0 0-1.79 2.82c-.24.9-.48 2.8.8 4.74a5.22 5.22 0 0 0-.37 5.02c1.02 2.32 3.57 4.14 8.52 6.1 3.07 1.22 5.89 2 5.91 2.01a44.33 44.33 0 0 0 10.93 1.6c5.86 0 10.05-1.8 12.46-5.34 3.88-5.69 3.33-10.9-1.7-15.92-2.77-2.78-4.62-6.87-5-7.77-.78-2.66-2.84-5.62-6.25-5.62a5.7 5.7 0 0 0-4.6 2.46c-1-1.26-1.98-2.25-2.86-2.82A7.4 7.4 0 0 0 17.52 48Zm0 4c.51 0 1.14.22 1.82.65 2.14 1.36 6.25 8.43 7.76 11.18.5.92 1.37 1.31 2.14 1.31 1.55 0 2.75-1.53.15-3.48-3.92-2.93-2.55-7.72-.68-8.01.08-.02.17-.02.24-.02 1.7 0 2.45 2.93 2.45 2.93s2.2 5.52 5.98 9.3c3.77 3.77 3.97 6.8 1.22 10.83-1.88 2.75-5.47 3.58-9.16 3.58-3.81 0-7.73-.9-9.92-1.46-.11-.03-13.45-3.8-11.76-7 .28-.54.75-.76 1.34-.76 2.38 0 6.7 3.54 8.57 3.54.41 0 .7-.17.83-.6.79-2.85-12.06-4.05-10.98-8.17.2-.73.71-1.02 1.44-1.02 3.14 0 10.2 5.53 11.68 5.53.11 0 .2-.03.24-.1.74-1.2.33-2.04-4.9-5.2-5.21-3.16-8.88-5.06-6.8-7.33.24-.26.58-.38 1-.38 3.17 0 10.66 6.82 10.66 6.82s2.02 2.1 3.25 2.1c.28 0 .52-.1.68-.38.86-1.46-8.06-8.22-8.56-11.01-.34-1.9.24-2.85 1.31-2.85Z" /><path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12Z" /><path fill="#FF9D0B" d="M77.4 48c1.62 0 3.07.66 4.07 1.87a5.97 5.97 0 0 1 1.33 3.76 7.1 7.1 0 0 1 1.95-.3c1.55 0 2.95.59 3.94 1.66a5.8 5.8 0 0 1 .8 7 5.3 5.3 0 0 1 1.78 2.82c.24.9.48 2.8-.8 4.74a5.22 5.22 0 0 1 .37 5.02c-1.02 2.32-3.57 4.14-8.51 6.1-3.08 1.22-5.9 2-5.92 2.01a44.33 44.33 0 0 1-10.93 1.6c-5.86 0-10.05-1.8-12.46-5.34-3.88-5.69-3.33-10.9 1.7-15.92 2.78-2.78 4.63-6.87 5.01-7.77.78-2.66 2.83-5.62 6.24-5.62a5.7 5.7 0 0 1 4.6 2.46c1-1.26 1.98-2.25 2.87-2.82A7.4 7.4 0 0 1 77.4 48Zm0 4c-.51 0-1.13.22-1.82.65-2.13 1.36-6.25 8.43-7.76 11.18a2.43 2.43 0 0 1-2.14 1.31c-1.54 0-2.75-1.53-.14-3.48 3.91-2.93 2.54-7.72.67-8.01a1.54 1.54 0 0 0-.24-.02c-1.7 0-2.45 2.93-2.45 2.93s-2.2 5.52-5.97 9.3c-3.78 3.77-3.98 6.8-1.22 10.83 1.87 2.75 5.47 3.58 9.15 3.58 3.82 0 7.73-.9 9.93-1.46.1-.03 13.45-3.8 11.76-7-.29-.54-.75-.76-1.34-.76-2.38 0-6.71 3.54-8.57 3.54-.42 0-.71-.17-.83-.6-.8-2.85 12.05-4.05 10.97-8.17-.19-.73-.7-1.02-1.44-1.02-3.14 0-10.2 5.53-11.68 5.53-.1 0-.19-.03-.23-.1-.74-1.2-.34-2.04 4.88-5.2 5.23-3.16 8.9-5.06 6.8-7.33-.23-.26-.57-.38-.98-.38-3.18 0-10.67 6.82-10.67 6.82s-2.02 2.1-3.24 2.1a.74.74 0 0 1-.68-.38c-.87-1.46 8.05-8.22 8.55-11.01.34-1.9-.24-2.85-1.31-2.85Z" /><path fill="#FFD21E" d="M56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z" /></symbol>
   <symbol id="i-res-paper" viewBox="0 0 24 24"><path d="M6 2.8h8.2L19 7.6v13.6H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4.8h4.8M9 12h7M9 15.5h7M9 19h4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-res-code" viewBox="0 0 24 24"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-res-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
@@ -166,14 +174,20 @@
         <a href="https://www.bifold.berlin/" title="BIFOLD"><img src="logos/bifold.svg" alt="BIFOLD"></a>
       </div>
       <div class="actions">
-        <a class="btn primary" href="https://arxiv.org/abs/2608.30795">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
-        <a class="btn" href="https://doi.org/10.5281/zenodo.24534696">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
-        <a class="btn" href="https://doi.org/10.57967/hf/11853">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-data"/></svg>Weights &amp; Data</a>
-        <a class="btn" href="#cite">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cite"/></svg>Cite</a>
+        <!-- external links carry their host in brackets and an "opens elsewhere" arrow (i-ext);
+             Cite stays on the page and carries a down arrow (i-down) to the Cite & Resources section -->
+        <a class="btn primary" href="https://arxiv.org/abs/2608.30795" aria-label="Paper on arXiv (external site)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-paper"/></svg>Paper
+          <svg class="btn-logo btn-word btn-logo-arxiv" viewBox="0 0 246.978 111.119" role="img" aria-label="arXiv"><use href="#i-arxiv"/></svg><svg class="btn-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
+        <a class="btn" href="https://doi.org/10.5281/zenodo.24534696" aria-label="Code on Zenodo (external site)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>Code
+          <svg class="btn-logo btn-word btn-logo-zenodo" viewBox="0 0 146.355 47.955" role="img" aria-label="Zenodo"><use href="#i-zenodo"/></svg><svg class="btn-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
+        <a class="btn" href="https://doi.org/10.57967/hf/11853" aria-label="Weights and data on Hugging Face (external site)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-data"/></svg>Weights &amp; Data
+          <svg class="btn-logo" viewBox="0 0 95 88" role="img" aria-label="Hugging Face"><use href="#i-hf"/></svg><svg class="btn-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
+        <a class="btn" href="#cite" aria-label="Cite: jump to Cite and Resources on this page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cite"/></svg>Cite
+          <svg class="btn-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></a>
       </div>
     </header>
 
@@ -214,7 +228,7 @@
           <dt data-zone="obs">Nine observation streams</dt>
           <dd>HadISD weather stations, IGRA radiosondes and ICOADS ships and buoys, 
             plus IASI, ASCAT, AMSU-A, MHS and HIRS on the MetOp satellites, AMSU-A, AMSU-B and HIRS
-              on theNOAA polar orbiters and GridSat imagery from geostationary
+              on the NOAA polar orbiters and GridSat imagery from geostationary
             satellites. In the second run IASI, the infrared sounder on MetOp, is
               withheld.</dd>
           <dt data-zone="enc">Encoder: learned noise</dt>
@@ -228,11 +242,11 @@
           <dt data-zone="proc">Processor: Monte Carlo dropout</dt>
           <dd>The processor rolls out every analysis forward one day at a time, out to day 10. Each analysis
             gets
-            seven passes with fresh dropout masks (the red squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
+            seven passes with fresh dropout masks (the orange squares), so 7&nbsp;×&nbsp;7&nbsp;=&nbsp;49
               members. This is the
             <span class="drop">dropout</span> branch of the uncertainty.</dd>
           <dt data-zone="fan">49-member ensemble</dt>
-          <dd>Red lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
+          <dd>Orange lines are the dropout rollouts, the blue band the spread of the seven analyses; both widen
             with lead time. After IASI is withheld the new ensemble starts wider.</dd>
           <dt data-zone="bar">Spread by source</dt>
           <dd>A nested analysis of variance splits the spread into its two branches. At day 1,
@@ -261,10 +275,14 @@
           <span data-key="box-encoder">Encoder</span>
           <span data-key="box-encoder-sub">Learned noise</span>
           <span data-key="members">7 members</span>
-          <span data-key="legend-hadisd">HadISD stations</span>
-          <span data-key="legend-igra">IGRA radiosondes</span>
-          <span data-key="legend-icoads">ICOADS ships &amp; buoys</span>
-          <span data-key="legend-gridsat">GridSat</span>
+          <!-- stream legend: plain names only (the hover text lists datasets and instruments) -->
+          <span data-key="legend-hadisd">Weather stations</span>
+          <span data-key="legend-igra">Radiosondes</span>
+          <span data-key="legend-icoads">Buoys</span>
+          <span data-key="legend-gridsat">Geostationary imagery</span>
+          <span data-key="legend-metop">MetOp satellites</span>
+          <span data-key="legend-noaa">NOAA satellites</span>
+          <span data-key="stage-withheld">Observation stream withheld</span>
           <span data-key="aria-banner">Visual abstract: the nine observation streams at their real locations
             and orbits (HadISD stations, IGRA radiosondes, ICOADS ships and buoys, IASI, ASCAT, AMSU-A, MHS
             and HIRS on MetOp, AMSU-A, AMSU-B and HIRS on NOAA polar orbiters, GridSat from geostationary
@@ -277,7 +295,7 @@
           <span data-key="bar-encoder-sub">(≈ observations)</span>
           <span data-key="bar-day">Day {n}</span>
           <span data-key="bar-increase">+{pct} %</span>
-          <span data-key="bar-withheld">IASI withheld</span>
+          <span data-key="bar-withheld">Satellite withheld</span>
           <span data-key="play-aria">Play animation</span>
           <span data-key="pause-aria">Pause animation</span>
           <span data-key="play-tip">Play</span>
@@ -502,7 +520,7 @@
         economic value (REV) between the ensemble and Aardvark for events above the 90th or below the
         10th climatological percentile. <strong>c</strong> CRPS of the E2E ensemble relative to the
         operational IFS ENS (positive = IFS better). <strong>d</strong> Spread–skill ratio:
-        switch between variable mean, single variables and the two branches. Shaded bands: 95 %
+        switch between variable mean and single variables. Shaded bands: 95 %
         confidence intervals; hollow markers: difference to the
         reference not significant at the 5 % level. Lead 0 is the encoder analysis.
         <a href="figures/nature_e2e_skill_calibration_v2.pdf">[PDF]</a></figcaption>
@@ -516,7 +534,6 @@
         <span data-key="group-show">Show</span>
         <span data-key="show-mean">Variable mean</span>
         <span data-key="show-vars">Per variable</span>
-        <span data-key="show-branches">Branches</span>
         <span data-key="note-a"><b>{better} of {total}</b> variable–lead pairs significantly better than
           Aardvark</span>
         <span data-key="note-c">IFS ENS ahead by <b>{day1} %</b> at day 1, <b>{day10} %</b> at day 10</span>
@@ -544,9 +561,6 @@
         <span data-key="hover-ifs">IFS ENS: %{y:.2f}<extra></extra></span>
         <span data-key="ifs-analysis">IFS ENS vs own analysis</span>
         <span data-key="hover-ifs-analysis">IFS vs analysis: %{y:.2f}<extra></extra></span>
-        <span data-key="total">Total</span>
-        <span data-key="dropout-branch">Dropout branch</span>
-        <span data-key="encoder-branch">Encoder branch</span>
         <span data-key="title-d">Calibration</span>
         <span data-key="y-d">Spread–skill ratio</span>
         <span data-key="y-d-note">(1 = calibrated)</span>
@@ -785,19 +799,22 @@
         <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-res-paper"/></svg>
         <span class="res-title">Paper</span>
         <span class="res-desc">The full preprint with methods and supplementary material</span>
-        <span class="res-id">arXiv:2608.30795</span>
+        <span class="res-link"><svg class="res-logo res-logo-arxiv" viewBox="0 0 246.978 111.119" role="img" aria-label="arXiv"><use href="#i-arxiv"/></svg>
+          <span class="res-id">arXiv:2608.30795</span></span>
       </a>
       <a class="resource" href="https://doi.org/10.5281/zenodo.24534696">
         <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-res-code"/></svg>
         <span class="res-title">Code</span>
         <span class="res-desc">Training, evaluation and figure code, archived on Zenodo</span>
-        <span class="res-id">doi:10.5281/zenodo.24534696</span>
+        <span class="res-link"><svg class="res-logo res-logo-zenodo" viewBox="0 0 146.355 47.955" role="img" aria-label="Zenodo"><use href="#i-zenodo"/></svg>
+          <span class="res-id">doi:10.5281/zenodo.24534696</span></span>
       </a>
       <a class="resource" href="https://doi.org/10.57967/hf/11853">
         <svg class="res-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-res-data"/></svg>
         <span class="res-title">Weights &amp; Data</span>
         <span class="res-desc">Finetuned model weights and evaluation data on Hugging Face</span>
-        <span class="res-id">doi:10.57967/hf/11853</span>
+        <span class="res-link"><svg class="res-logo res-logo-hf" viewBox="0 0 95 88" role="img" aria-label="Hugging Face"><use href="#i-hf"/></svg>
+          <span class="res-id">doi:10.57967/hf/11853</span></span>
       </a>
     </div>
 <div class="bib-wrap">
