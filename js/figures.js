@@ -1221,8 +1221,9 @@
     }, reduce ? 50 : 900);
   }
 
-  /** Clicks on figure links and headline cards jump to their panel; a floating button then brings the
-   *  reader back to where they were (the cards, or the sentence of the link) and flashes the link. */
+  /** Clicks on figure links and headline cards jump to their panel, and the header's in-page buttons
+   *  (Cite) to their section; a floating button then brings the reader back to where they were (the cards,
+   *  the top of the page, or the sentence of the link) and flashes the link. */
   function wireFigLinks() {
     const back = el("button", { type: "button", class: "back-to-top" });
     document.body.append(back);
@@ -1233,10 +1234,12 @@
       // cards return to the card row; a link inside a tooltip to its figure; any other link to itself
       home = a.matches("a.finding") ? document.getElementById("highlights") || a
            : a.closest(".va-tip, .fig-tip") ? a.closest("figure") : a;
-      const toCards = a.matches("a.finding");
+      const kind = a.matches("a.finding") ? "highlights" : a.closest(".actions") ? "top" : "text";
+      if (kind === "top") home = a.closest(".actions");
+      back.dataset.kind = kind;
       back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
-                     + hPage(toCards ? "back-to-highlights" : "back-to-text");
-      back.setAttribute("aria-label", tPage(toCards ? "back-to-highlights-aria" : "back-to-text-aria"));
+                     + hPage(`back-to-${kind}`);
+      back.setAttribute("aria-label", tPage(`back-to-${kind}-aria`));
       if (io) io.disconnect();
       homeVisible = false;
       if ("IntersectionObserver" in window) {
@@ -1251,15 +1254,41 @@
       update();
       if (!a) return;
       const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      if (back.dataset.kind === "top") window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      else target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
       a.focus({ preventScroll: true });
       flashWhenSettled(a);
     });
 
     document.addEventListener("click", (ev) => {
-      const a = ev.target.closest("a.fig-ref, a.finding");
+      const a = ev.target.closest("a.fig-ref, a.finding, .actions a[href^='#']");
       if (!a || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-      const href = a.getAttribute("href"), target = parseFigHash(href);
+      const href = a.getAttribute("href");
+      if (a.closest(".actions")) {   // header button to a section of the page (Cite)
+        const sec = document.getElementById(href.slice(1));
+        if (!sec) return;
+        ev.preventDefault();
+        if (location.hash !== href) history.pushState(null, "", href);
+        setHome(a);
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        // figures drawn on the way push the section down while the page scrolls: keep re-aiming at it
+        // for a few seconds, unless the reader takes over with the wheel, touch or keys
+        let userMoved = false;
+        const stop = () => { userMoved = true; };
+        ["wheel", "touchstart", "keydown"].forEach((t) => window.addEventListener(t, stop, { once: true, passive: true }));
+        const t0 = performance.now();
+        const settle = () => {
+          if (userMoved) return;
+          const rest = parseFloat(getComputedStyle(sec).scrollMarginTop) || 0;   // where "start" leaves it
+          const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+          if (!atBottom && Math.abs(sec.getBoundingClientRect().top - rest) > 4) sec.scrollIntoView({ block: "start" });
+          if (performance.now() - t0 < 3000) setTimeout(settle, 300);
+        };
+        setTimeout(settle, reduce ? 50 : 900);
+        return;
+      }
+      const target = parseFigHash(href);
       if (!target) return;
       ev.preventDefault();
       if (location.hash !== href) history.pushState(null, "", href);
